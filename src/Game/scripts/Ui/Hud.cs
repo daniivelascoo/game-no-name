@@ -12,7 +12,8 @@ namespace LaUltimaLlama.Game.Ui;
 /// <summary>Interfaz durante la partida. Se dibuja a la resolución interna (384×216) y se escala sin suavizado.</summary>
 public partial class Hud : Control
 {
-    private static readonly string[] Keys = ["", "", "Q", "R"];
+    private const float Slot = 20, SlotGap = 3, BarY = 216 - Slot - 4;
+    private static readonly string[] Keys = ["1", "2", "3", "4"];
     private Texture2D _full = null!, _half = null!, _empty = null!;
     private Label _banner = null!;
     private float _bannerTime;
@@ -66,39 +67,107 @@ public partial class Hud : Control
         DrawRect(new Rect2(6, 15, 52, 4), new Color(0.04f, 0.03f, 0.06f));
         DrawRect(new Rect2(7, 16, 50 * player.Light / player.MaxLight, 2), new Color("FFD58A"));
 
-        for (var slot = 0; slot < 4; slot++)
-        {
-            var x = 6 + slot * 94;
-            var y = 216 - 18;
-            DrawRect(new Rect2(x, y, 90, 13), new Color(0.06f, 0.05f, 0.08f, 0.85f));
-            if (Run.Loadout.Active[slot] is not { } id) continue;
-            var attack = Content.GetAttack(id);
-            DrawRect(new Rect2(x, y, 3, 13), UiStyle.For(attack.Type));
-            var cooldown = player.CooldownLeft(id) / (float)Math.Max(0.01, attack.Cooldown.TotalSeconds);
-            var usable = player.Light >= attack.Cost && cooldown <= 0;
-            if (slot < 2) DrawMouse(new Vector2(x + 7, y + 2), left: slot == 0);
-            else DrawString(font, new Vector2(x + 6, y + 10), Keys[slot], HorizontalAlignment.Left, -1, 8, UiStyle.Gold);
-            DrawString(font, new Vector2(x + 18, y + 10), AttackVisuals.For(id).Short, HorizontalAlignment.Left, -1, 8,
-                usable ? UiStyle.Ink : UiStyle.Muted);
-            if (cooldown > 0) DrawRect(new Rect2(x + 3, y + 11, 87 * cooldown, 2), UiStyle.Muted);
-        }
+        DrawToolbar();
 
         DrawMinimap();
         if (Boss is { } boss && !boss.Model.IsDefeated) DrawBossBar(boss);
 
         if (SanctuaryHold > 0)
         {
-            DrawString(font, new Vector2(120, 170), "Al Santuario...", HorizontalAlignment.Left, -1, 8, UiStyle.Gold);
-            DrawRect(new Rect2(120, 174, 144, 3), new Color(0.04f, 0.03f, 0.06f));
-            DrawRect(new Rect2(120, 174, 144 * SanctuaryHold, 3), UiStyle.Gold);
+            DrawString(font, new Vector2(120, 160), "Al Santuario...", HorizontalAlignment.Left, -1, 8, UiStyle.Gold);
+            DrawRect(new Rect2(120, 164, 144, 3), new Color(0.04f, 0.03f, 0.06f));
+            DrawRect(new Rect2(120, 164, 144 * SanctuaryHold, 3), UiStyle.Gold);
         }
         if (Hint.Length > 0)
-            DrawString(font, new Vector2(192 - Hint.Length * 4, 186), Hint, HorizontalAlignment.Left, -1, 8, UiStyle.Ink);
+            DrawString(font, new Vector2(192 - Hint.Length * 4, 178), Hint, HorizontalAlignment.Left, -1, 8, UiStyle.Ink);
     }
 
-    /// <summary>Icono de ratón de 6×9 px con el botón del ataque iluminado.</summary>
+    // ---------------------------------------------------------------- barra de herramientas
+
+    /// <summary>Hueco <paramref name="index"/> de la barra: 0 es el básico (clic) y 1-4 las habilidades.</summary>
+    private static Rect2 ToolbarSlot(int index)
+    {
+        var width = 5 * Slot + 4 * SlotGap + 4; // separación extra tras el básico
+        var x = (384 - width) / 2 + index * (Slot + SlotGap) + (index > 0 ? 4 : 0);
+        return new Rect2(x, BarY, Slot, Slot);
+    }
+
+    /// <summary>
+    /// Barra compacta abajo en el centro (GDD §10): básico con clic y habilidades 1-4. Cada hueco muestra el icono,
+    /// la tecla y la recarga en barrido; el nombre solo aparece al pasar el ratón por encima.
+    /// </summary>
+    private void DrawToolbar()
+    {
+        var run = Run!;
+        string? tooltip = null;
+        var mouse = GetLocalMousePosition();
+        for (var i = 0; i < 5; i++)
+        {
+            var id = i == 0 ? run.Basic : run.Loadout.Active[i - 1];
+            var rect = ToolbarSlot(i);
+            DrawSlot(rect, id, i == 0 ? null : Keys[i - 1]);
+            if (id is { } hovered && rect.HasPoint(mouse)) tooltip = Content!.GetAttack(hovered).Name;
+        }
+        if (tooltip is not null) DrawTooltip(tooltip, ToolbarSlot(0).Position.Y - 4);
+    }
+
+    private void DrawSlot(Rect2 rect, AttackId? id, string? key)
+    {
+        var dark = new Color(0.05f, 0.04f, 0.07f, 0.9f);
+        DrawRect(rect.Grow(1), new Color(0.02f, 0.02f, 0.03f, 0.9f));
+        DrawRect(rect, dark);
+        if (id is not { } attackId)
+        {
+            DrawRect(rect, new Color(0.25f, 0.22f, 0.3f), false, 1);
+            if (key is not null) DrawKey(rect, key, UiStyle.Muted);
+            return;
+        }
+
+        var attack = Content!.GetAttack(attackId);
+        var player = Run!.Player;
+        var cooldown = Math.Clamp(player.CooldownLeft(attackId) / (float)Math.Max(0.01, attack.Cooldown.TotalSeconds), 0, 1);
+        var affordable = player.Light >= attack.Cost;
+        var ready = cooldown <= 0 && affordable;
+
+        DrawRect(rect, UiStyle.For(attack.Type), false, 1);
+        if (Fx.Icon(attackId.Value) is { } icon)
+            DrawTexture(icon, rect.Position + (rect.Size - icon.GetSize()) / 2, ready ? Colors.White : new Color(0.55f, 0.55f, 0.6f));
+        if (cooldown > 0)
+        {
+            // Barrido de recarga: la parte oscura baja a medida que se recupera.
+            var h = MathF.Ceiling((rect.Size.Y - 2) * cooldown);
+            DrawRect(new Rect2(rect.Position + new Vector2(1, 1), new Vector2(rect.Size.X - 2, h)), new Color(0, 0, 0, 0.6f));
+        }
+        else if (!affordable)
+        {
+            DrawRect(new Rect2(rect.Position + new Vector2(1, rect.Size.Y - 3), new Vector2(rect.Size.X - 2, 2)), new Color("5A94F0"));
+        }
+        if (key is not null) DrawKey(rect, key, ready ? UiStyle.Gold : UiStyle.Muted);
+        else DrawMouse(rect.Position + new Vector2(-3, -4), left: true);
+    }
+
+    /// <summary>Tecla en una pastilla pequeña sobre la esquina superior izquierda del hueco.</summary>
+    private void DrawKey(Rect2 rect, string key, Color color)
+    {
+        var at = rect.Position + new Vector2(-3, -4);
+        DrawRect(new Rect2(at, new Vector2(9, 9)), new Color(0.02f, 0.02f, 0.03f));
+        DrawString(UiStyle.Font, at + new Vector2(1, 8), key, HorizontalAlignment.Left, -1, 8, color);
+    }
+
+    private void DrawTooltip(string text, float bottom)
+    {
+        var width = text.Length * 8 + 6;
+        var at = new Vector2((384 - width) / 2, bottom - 12);
+        DrawRect(new Rect2(at, new Vector2(width, 12)), new Color(0.03f, 0.02f, 0.05f, 0.92f));
+        DrawRect(new Rect2(at, new Vector2(width, 12)), UiStyle.Gold, false, 1);
+        DrawString(UiStyle.Font, at + new Vector2(3, 10), text, HorizontalAlignment.Left, -1, 8, UiStyle.Ink);
+    }
+
+    /// <summary>Icono de ratón de 7×9 px con el botón izquierdo iluminado.</summary>
     private void DrawMouse(Vector2 at, bool left)
     {
+        DrawRect(new Rect2(at, new Vector2(9, 11)), new Color(0.02f, 0.02f, 0.03f));
+        at += new Vector2(1, 1);
         var body = new Color("D8D0C0");
         DrawRect(new Rect2(at + new Vector2(0, 1), new Vector2(7, 8)), body);
         DrawRect(new Rect2(at + new Vector2(1, 0), new Vector2(5, 1)), body);

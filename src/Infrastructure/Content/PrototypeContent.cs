@@ -34,6 +34,7 @@ public sealed class PrototypeContent : IContentCatalog
     {
         _attacks = new[]
         {
+            Attack("baston", "Golpe de bastón", Slash, power: 8, guard: 4, cost: 0, cooldown: 0.35, basic: true),
             Attack("tajo", "Tajo de farol", Slash, power: 10, guard: 5, cost: 0, cooldown: 0.4),
             Attack("volteo", "Golpe de volteo", Impact, power: 14, guard: 30, cost: 10, cooldown: 3),
             Attack("lanza_luz", "Lanza de luz", Pierce, power: 16, guard: 10, cost: 15, cooldown: 4),
@@ -70,8 +71,9 @@ public sealed class PrototypeContent : IContentCatalog
         _characters = new[]
         {
             new CharacterClass(Tilo, "Tilo", "El Farolero", CharacterRole.Balanced, "Luz del farol", "revelar",
-                [new("tajo"), new("volteo"), new("llamarada"), new("destello")])
+                [new("volteo"), new("lanza_luz"), new("llamarada"), new("destello")])
             {
+                BasicAttack = new("baston"),
                 PassiveText = "Revelar: el farol muestra el punto débil de los enemigos cercanos.",
                 Goal = "Encontrar a su abuelo, que bajó al Abismo y no volvió.",
                 Difficulty = 1,
@@ -129,8 +131,8 @@ public sealed class PrototypeContent : IContentCatalog
 
     private static AttackDefinition Attack(
         string id, string name, DamageType type, int power, int guard, int cost, double cooldown,
-        StatusEffect? applies = null, string? unlockedBy = null) =>
-        new(new AttackId(id), name, type, power, guard, cost, TimeSpan.FromSeconds(cooldown), applies, unlockedBy);
+        StatusEffect? applies = null, string? unlockedBy = null, bool basic = false) =>
+        new(new AttackId(id), name, type, power, guard, cost, TimeSpan.FromSeconds(cooldown), applies, unlockedBy, basic);
 
     private static EnemyForm Form(string name, int min, int max, int health, int guard, Resistances resistances, string behaviour) =>
         new(name, new LevelRange(min, max), health, health / 10, guard, guard / 20, resistances, behaviour, StatusSet.Empty);

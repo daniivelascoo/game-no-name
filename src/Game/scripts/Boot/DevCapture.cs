@@ -101,6 +101,7 @@ public partial class DevCapture : Node
     {
         foreach (var a in new[] { InputSetup.Left, InputSetup.Right, InputSetup.Up, InputSetup.Down }) Input.ActionRelease(a);
         for (var i = 1; i <= 4; i++) Input.ActionRelease($"attack_{i}");
+        Input.ActionRelease(InputSetup.Basic);
         if (GetTree().Root.GetNodeOrNull<GameRoot>("Main") is not { } root || root.Room is null || root.Hero is null) return;
         var hero = root.Hero.Position;
         var target = root.Room.Enemies.Where(e => !e.Model.IsDefeated).OrderBy(e => e.Position.DistanceTo(hero)).FirstOrDefault();
@@ -127,7 +128,7 @@ public partial class DevCapture : Node
         if (target is not null && (int)(_time * 4) != _attack)
         {
             _attack = (int)(_time * 4);
-            Input.ActionPress($"attack_{_attack % 4 + 1}");
+            Input.ActionPress(_attack % 2 == 0 ? InputSetup.Basic : $"attack_{_attack / 2 % 4 + 1}");
         }
     }
 }

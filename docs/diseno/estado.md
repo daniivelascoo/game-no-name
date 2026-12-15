@@ -14,6 +14,7 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⚠️ el código contrad
 | Generador de mapas por semilla y salas `.room` de forma libre | ✅ | 13 salas del Bosque |
 | Enemigos del Bosque (6) y el Guardián Musgoso con 3 fases | ✅ | |
 | Animaciones de Tilo y de los enemigos, y puntería con ratón y stick | ✅ | |
+| Barra de herramientas 1–4 con iconos, ataque básico con clic y controles del GDD §4 | ✅ | Falta la pausa (tarea 03) |
 | Santuario y Mesa de Ataques | 🟡 | Funciona, pero elige entre habilidades fijas, no entre las conseguidas en la partida |
 | Flujo de partida: elegir Portador, semilla guardada, reintentar o reiniciar | ✅ | |
 | Muerte y pago (tienda de prueba) y tickets | ✅ | Faltan las tiendas reales |
@@ -24,7 +25,6 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⚠️ el código contrad
 | Id | Contradicción | Decisión |
 | --- | --- | --- |
 | 01 | ⚠️ Brena, Ix, Nox y Maela están bloqueados como «Próximamente» | D-016 |
-| 02 | ⚠️ Los ataques van con clic izquierdo, clic derecho, Q y R; no hay ataque básico ni barra con iconos; el HUD ocupa demasiado | D-019 |
 | 03 | ⚠️ No hay pausa | D-018 |
 | 04 | ⚠️ El menú de muerte dice «Conservas todo lo aprendido» | D-022 |
 | 05 | ⚠️ Cada enemigo del Bosque tiene una sola forma de vencerlo | D-023 |
@@ -34,9 +34,9 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⚠️ el código contrad
 
 | Id | Tarea | Rama | Estado |
 | --- | --- | --- | --- |
-| 00 | Estructura de `.claude`, documento de diseño único y flujo de ramas | `feature/00-claude-setup` | 🟡 en curso |
+| 00 | Estructura de `.claude`, documento de diseño único y flujo de ramas | `feature/00-claude-setup` | ✅ |
 | 01 | Los cinco Portadores jugables: recurso, pasiva, ataque básico y 4 habilidades base, con sprites y animaciones | `feature/01-portadores` | ⬜ |
-| 02 | Barra de herramientas 1–4 con iconos, ataque básico con clic y HUD compacto | `feature/02-barra-habilidades` | ⬜ |
+| 02 | Barra de herramientas 1–4 con iconos, ataque básico con clic y HUD compacto | `feature/02-barra-habilidades` | ✅ Tilo; los básicos y los iconos de los demás Portadores llegan con la tarea 01 |
 | 03 | Menú de pausa: reordenar la barra, ajustes y guardar y salir | `feature/03-pausa` | ⬜ |
 | 04 | Botín al azar por semilla, rarezas, pérdida al morir y Códice | `feature/04-botin-y-codice` | ⬜ |
 | 05 | Segunda solución para cada enemigo del Bosque y pista al azar | `feature/05-dos-soluciones` | ⬜ |

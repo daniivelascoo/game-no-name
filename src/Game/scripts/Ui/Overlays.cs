@@ -152,7 +152,7 @@ public partial class VictoryOverlay : Overlay
 /// </summary>
 public partial class LoadoutOverlay(EquipAttack equip, IContentCatalog content, Loadout loadout, IReadOnlySet<AttackId> learned, WorldId world) : Overlay
 {
-    private static readonly string[] Slots = ["Izq", "Der", "Q", "R"];
+    private static readonly string[] Slots = ["1", "2", "3", "4"];
     private readonly List<AttackId> _all = learned.OrderBy(id => content.GetAttack(id).Type).ThenBy(id => content.GetAttack(id).Name).ToList();
     private int _slot;
     private int _cursor;

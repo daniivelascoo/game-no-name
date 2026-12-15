@@ -14,4 +14,14 @@ public static class Fx
     public static Texture2D Roots => _roots ??= GD.Load<Texture2D>("res://art/fx/roots.png");
 
     public static Texture2D Sprite(string name) => GD.Load<Texture2D>($"res://art/sprites/{name}.png");
+
+    private static readonly Dictionary<string, Texture2D?> Icons = [];
+
+    /// <summary>Icono 16×16 de una habilidad (art/icons/&lt;id&gt;.png), o null si aún no tiene.</summary>
+    public static Texture2D? Icon(string attackId)
+    {
+        if (Icons.TryGetValue(attackId, out var cached)) return cached;
+        var path = $"res://art/icons/{attackId}.png";
+        return Icons[attackId] = ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
+    }
 }
