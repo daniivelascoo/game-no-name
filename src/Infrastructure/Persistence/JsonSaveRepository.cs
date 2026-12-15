@@ -15,8 +15,13 @@ public sealed class JsonSaveRepository(string folder) : ISaveRepository
     private string OrderPath => Path.Combine(folder, "orden.json");
     private string ExpeditionPath => Path.Combine(folder, "expedicion.json");
 
-    public async Task<OrderSave> LoadOrderAsync(CancellationToken ct = default) =>
-        await ReadAsync<OrderSave>(OrderPath, ct) is { } save ? Migrate(save) : OrderSave.New();
+    public async Task<OrderSave> LoadOrderAsync(CancellationToken ct = default)
+    {
+        if (await ReadAsync<OrderSave>(OrderPath, ct) is not { } save) return OrderSave.New();
+        var migrated = await MigrateAsync(save, ct);
+        if (migrated.Version != save.Version) await SaveOrderAsync(migrated, ct);
+        return migrated;
+    }
 
     public Task SaveOrderAsync(OrderSave save, CancellationToken ct = default) => WriteAsync(OrderPath, save, ct);
 
@@ -32,12 +37,22 @@ public sealed class JsonSaveRepository(string folder) : ISaveRepository
         return Task.CompletedTask;
     }
 
-    /// <summary>Aquí se encadenan las migraciones cuando cambie el formato (v1 → v2…).</summary>
-    private static OrderSave Migrate(OrderSave save) => save.Version switch
+    /// <summary>
+    /// Migraciones encadenadas: cada paso sube una versión hasta la actual.
+    /// v1 → v2: aparece la semilla en la Orden; se toma la de la expedición en curso si la hay.
+    /// </summary>
+    private async Task<OrderSave> MigrateAsync(OrderSave save, CancellationToken ct)
     {
-        OrderSave.CurrentVersion => save,
-        _ => throw new InvalidDataException($"Versión de guardado desconocida: {save.Version}."),
-    };
+        while (save.Version != OrderSave.CurrentVersion)
+        {
+            save = save.Version switch
+            {
+                1 => save with { Version = 2, Seed = (await LoadExpeditionAsync(ct))?.Seed ?? 0 },
+                _ => throw new InvalidDataException($"Versión de guardado desconocida: {save.Version}."),
+            };
+        }
+        return save;
+    }
 
     private static async Task<T?> ReadAsync<T>(string path, CancellationToken ct)
     {

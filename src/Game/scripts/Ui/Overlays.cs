@@ -45,7 +45,7 @@ public abstract partial class PaymentOverlay(Price price, int seed, bool already
 
     private string[] Options =>
     [
-        $"Reintentar · misma semilla {seed}",
+        seed == 0 ? "Empezar · semilla nueva" : $"Reintentar · misma semilla {seed}",
         "Reiniciar semilla · mapa nuevo",
     ];
 
