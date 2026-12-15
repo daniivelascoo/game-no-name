@@ -7,8 +7,11 @@ using LaUltimaLlama.Domain.Shared;
 namespace LaUltimaLlama.Game.World;
 
 /// <summary>Estado de la expedición en curso: mapa, salas visitadas y despejadas, jugador y configuración.</summary>
-public sealed class RunState(Expedition expedition, FloorPlan plan, Player player, Loadout loadout, IReadOnlySet<AttackId> learned)
+public sealed class RunState(Expedition expedition, FloorPlan plan, Player player, Loadout loadout, IReadOnlySet<AttackId> learned, AttackId? basic)
 {
+    /// <summary>Ataque básico del Portador (clic izquierdo). No está en la barra.</summary>
+    public AttackId? Basic { get; } = basic;
+
     public Expedition Expedition { get; } = expedition;
     public FloorPlan Plan { get; } = plan;
     public Player Player { get; } = player;

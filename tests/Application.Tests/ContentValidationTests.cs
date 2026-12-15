@@ -32,6 +32,19 @@ public class ContentValidationTests
     }
 
     [Fact]
+    public void Every_available_portador_has_a_free_basic_attack_outside_the_bar()
+    {
+        foreach (var character in _content.AllCharacters.Where(c => c.IsAvailable))
+        {
+            Assert.NotNull(character.BasicAttack);
+            var basic = _content.GetAttack(character.BasicAttack!.Value);
+            Assert.True(basic.IsBasic);
+            Assert.Equal(0, basic.Cost);
+            Assert.DoesNotContain(character.BasicAttack.Value, character.StartingAttacks);
+        }
+    }
+
+    [Fact]
     public void Every_world_has_advice_for_its_key_damage_types()
     {
         Assert.NotEmpty(_content.GetWorld(PrototypeContent.Forest).AdviceRules);

@@ -21,6 +21,9 @@ public sealed record CharacterClass(
     string PassiveId,
     IReadOnlyList<AttackId> StartingAttacks)
 {
+    /// <summary>Ataque básico del clic izquierdo: sin coste y siempre a mano. No ocupa hueco en la barra.</summary>
+    public AttackId? BasicAttack { get; init; }
+
     /// <summary>Texto de la pasiva para la pantalla de selección.</summary>
     public string PassiveText { get; init; } = "";
 

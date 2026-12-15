@@ -12,7 +12,8 @@ public sealed record AttackDefinition(
     int Cost,
     TimeSpan Cooldown,
     StatusEffect? AppliesStatus = null,
-    string? UnlockedBy = null);
+    string? UnlockedBy = null,
+    bool IsBasic = false);
 
 /// <summary>Ataque que se comporta según sus datos. Cubre la mayoría de ataques sin escribir clases nuevas.</summary>
 public sealed class DataDrivenAttack(AttackDefinition definition) : IAttack

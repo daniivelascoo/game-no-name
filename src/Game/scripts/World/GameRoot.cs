@@ -144,7 +144,7 @@ public partial class GameRoot : Node2D, IArena
     {
         var character = _services.Content.GetCharacter(expedition.Character);
         var learned = ((PrototypeContent)_services.Content).AllAttacks
-            .Where(a => a.UnlockedBy is null).Select(a => a.Id).ToHashSet();
+            .Where(a => a.UnlockedBy is null && !a.IsBasic).Select(a => a.Id).ToHashSet();
         var loadout = new Loadout();
         for (var i = 0; i < character.StartingAttacks.Count && i < Loadout.ActiveSlots; i++)
             loadout.Equip(i, character.StartingAttacks[i], learned);
@@ -152,7 +152,7 @@ public partial class GameRoot : Node2D, IArena
         // Misma semilla = misma partida: el número de expedición no cambia el mapa ni los niveles.
         var settings = new FloorSettings(_world.Definition.Families, ExpeditionNumber: 1);
         var plan = _generator.Generate(seed, settings);
-        _run = new RunState(expedition, plan, new Player(), loadout, learned);
+        _run = new RunState(expedition, plan, new Player(), loadout, learned, character.BasicAttack);
         _hud.Run = _run;
         _overlay?.QueueFree();
         _overlay = null;
@@ -275,8 +275,10 @@ public partial class GameRoot : Node2D, IArena
             return;
         }
 
+        // El básico se repite mientras se mantiene el clic; su recarga marca el ritmo.
+        if (Input.IsActionPressed(InputSetup.Basic) && _run.Basic is { } basic) UseAttack(basic, quiet: true);
         for (var slot = 0; slot < 4; slot++)
-            if (Input.IsActionJustPressed($"attack_{slot + 1}")) UseAttack(slot);
+            if (Input.IsActionJustPressed($"attack_{slot + 1}") && _run.Loadout.Active[slot] is { } id) UseAttack(id);
 
         CleanupDefeated();
         TryLeaveRoom();
@@ -367,15 +369,14 @@ public partial class GameRoot : Node2D, IArena
 
     // ---------------------------------------------------------------- combate
 
-    private void UseAttack(int slot)
+    private void UseAttack(AttackId id, bool quiet = false)
     {
         var run = _run!;
-        if (run.Loadout.Active[slot] is not { } id) return;
         var definition = _services.Content.GetAttack(id);
         var attack = new DataDrivenAttack(definition);
         if (!run.Player.Use(attack))
         {
-            if (run.Player.Light < attack.Cost) Popup("Sin luz", _hero.Position + new Vector2(0, -16), UiStyle.Muted);
+            if (!quiet && run.Player.Light < attack.Cost) Popup("Sin luz", _hero.Position + new Vector2(0, -16), UiStyle.Muted);
             return;
         }
         var hit = attack.Resolve(new AttackContext());

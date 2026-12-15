@@ -17,6 +17,7 @@ public static class AttackVisuals
 {
     private static readonly Dictionary<string, AttackVisual> Table = new()
     {
+        ["baston"] = new(AttackShape.Arc, 18, 55, 0, false, "Bastón"),
         ["tajo"] = new(AttackShape.Arc, 24, 65, 0, false, "Tajo"),
         ["volteo"] = new(AttackShape.Arc, 22, 50, 0, false, "Volteo"),
         ["lanza_luz"] = new(AttackShape.Projectile, 200, 0, 230, true, "Lanza"),
