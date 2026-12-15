@@ -1,0 +1,96 @@
+using LaUltimaLlama.Application.Ports;
+using LaUltimaLlama.Domain.Characters;
+using LaUltimaLlama.Domain.Combat;
+using LaUltimaLlama.Domain.Enemies;
+using LaUltimaLlama.Domain.Loadouts;
+using LaUltimaLlama.Domain.Shared;
+using LaUltimaLlama.Domain.Worlds;
+using static LaUltimaLlama.Domain.Shared.DamageType;
+
+namespace LaUltimaLlama.Infrastructure.Content;
+
+/// <summary>
+/// Contenido del primer prototipo (Bosque Umbrío) escrito en código.
+/// En el juego, el mismo contenido sale de los recursos .tres; esta clase sirve para pruebas y para arrancar.
+/// </summary>
+public sealed class PrototypeContent : IContentCatalog
+{
+    public static readonly WorldId Forest = new("bosque");
+    public static readonly EnemyFamilyId Mushrooms = new("setas");
+    public static readonly EnemyFamilyId Beetles = new("escarabajos");
+    public static readonly CharacterClassId Tilo = new("tilo");
+
+    private readonly Dictionary<AttackId, AttackDefinition> _attacks;
+    private readonly Dictionary<EnemyFamilyId, EnemyFamily> _families;
+    private readonly Dictionary<CharacterClassId, CharacterClass> _characters;
+    private readonly Dictionary<WorldId, WorldDefinition> _worlds;
+
+    public PrototypeContent()
+    {
+        _attacks = new[]
+        {
+            Attack("tajo", "Tajo de farol", Slash, power: 10, guard: 5, cost: 0, cooldown: 0.4),
+            Attack("volteo", "Golpe de volteo", Impact, power: 14, guard: 30, cost: 10, cooldown: 3),
+            Attack("lanza_luz", "Lanza de luz", Pierce, power: 16, guard: 10, cost: 15, cooldown: 4),
+            Attack("llamarada", "Llamarada", Fire, power: 18, guard: 8, cost: 20, cooldown: 6),
+            Attack("ventisca", "Ventisca corta", Frost, power: 12, guard: 8, cost: 20, cooldown: 6),
+            Attack("chispa", "Chispa encadenada", Lightning, power: 16, guard: 10, cost: 25, cooldown: 8),
+            Attack("destello", "Destello", Light, power: 8, guard: 15, cost: 30, cooldown: 12),
+            Attack("esporas", "Frasco de esporas", Poison, power: 6, guard: 0, cost: 15, cooldown: 5, applies: StatusEffect.Poisoned),
+            Attack("raices", "Raíces atrapadoras", Impact, power: 12, guard: 40, cost: 25, cooldown: 10, unlockedBy: "Derrota al Guardián Musgoso"),
+            Attack("marea", "Marea", Impact, power: 10, guard: 20, cost: 30, cooldown: 10, applies: StatusEffect.Wet, unlockedBy: "Derrota a la Sacerdotisa Ahogada"),
+        }.ToDictionary(a => a.Id);
+
+        _families = new[]
+        {
+            new EnemyFamily(Mushrooms, "Setas",
+            [
+                Form("Brotín", 1, 19, health: 20, guard: 10, Resistances.None, "explota_al_morir"),
+                Form("Seta Agria", 20, 39, health: 60, guard: 40, Resistances.Of((Slash, 0.5)), "bloquea_de_frente"),
+                Form("Rey Moho", 40, 60, health: 220, guard: 120, Resistances.Of((Poison, 0), (Slash, 0.5)), "regenera_en_moho"),
+            ]),
+            new EnemyFamily(Beetles, "Escarabajos",
+            [
+                Form("Escarabajo Verde", 1, 19, health: 30, guard: 30, Resistances.Of((Slash, 0)), "voltear_para_exponer"),
+                Form("Escarabajo Cornudo", 20, 39, health: 90, guard: 60, Resistances.Of((Slash, 0), (Pierce, 0.5)), "embiste"),
+                Form("Escarabajo Rúnico", 40, 60, health: 260, guard: 140, Resistances.Of((Slash, 0)), "runa_refleja"),
+            ]),
+        }.ToDictionary(f => f.Id);
+
+        _characters = new[]
+        {
+            new CharacterClass(Tilo, "Tilo", "El Farolero", CharacterRole.Balanced, "Luz del farol", "revelar",
+                [new("tajo"), new("volteo"), new("llamarada"), new("destello")]),
+        }.ToDictionary(c => c.Id);
+
+        _worlds = new Dictionary<WorldId, WorldDefinition>
+        {
+            [Forest] = new(Forest, "Bosque Umbrío", WorldAffinity.Of((Fire, 1.5), (Poison, 0.5)), [Mushrooms, Beetles],
+            [
+                new RequiresDamageTypeRule(Impact, "Sin Impacto: los Escarabajos y la Seta Agria serán muy difíciles."),
+                new RequiresDamageTypeRule(Fire, "Sin Fuego: el Rey Moho se regenerará sobre el moho."),
+                new RequiresDamageTypeRule(Pierce, "Sin Perforación: no podrás apagar las runas del Guardián desde lejos."),
+            ]),
+        };
+    }
+
+    public IReadOnlyList<CharacterClass> AllCharacters => [.. _characters.Values];
+
+    public AttackDefinition GetAttack(AttackId id) => Find(_attacks, id, "ataque");
+    public EnemyFamily GetFamily(EnemyFamilyId id) => Find(_families, id, "familia");
+    public CharacterClass GetCharacter(CharacterClassId id) => Find(_characters, id, "Portador");
+    public WorldDefinition GetWorld(WorldId id) => Find(_worlds, id, "mundo");
+
+    public IEnumerable<AttackDefinition> AllAttacks => _attacks.Values;
+
+    private static TValue Find<TKey, TValue>(Dictionary<TKey, TValue> source, TKey key, string what) where TKey : notnull =>
+        source.TryGetValue(key, out var value) ? value : throw new KeyNotFoundException($"No existe el {what} «{key}».");
+
+    private static AttackDefinition Attack(
+        string id, string name, DamageType type, int power, int guard, int cost, double cooldown,
+        StatusEffect? applies = null, string? unlockedBy = null) =>
+        new(new AttackId(id), name, type, power, guard, cost, TimeSpan.FromSeconds(cooldown), applies, unlockedBy);
+
+    private static EnemyForm Form(string name, int min, int max, int health, int guard, Resistances resistances, string behaviour) =>
+        new(name, new LevelRange(min, max), health, health / 10, guard, guard / 20, resistances, behaviour, StatusSet.Empty);
+}

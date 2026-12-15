@@ -1,0 +1,30 @@
+; Proyecto Godot 4 (.NET). Ábrelo desde el editor de Godot con soporte C#.
+
+config_version=5
+
+[application]
+
+config/name="La Última Llama"
+run/main_scene="res://scenes/Main.tscn"
+config/features=PackedStringArray("4.3", "C#")
+
+[autoload]
+
+CompositionRoot="*res://Composition/CompositionRoot.cs"
+
+[display]
+
+window/size/viewport_width=384
+window/size/viewport_height=216
+window/size/window_width_override=1152
+window/size/window_height_override=648
+window/stretch/mode="viewport"
+window/stretch/scale_mode="integer"
+
+[dotnet]
+
+project/assembly_name="Game"
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
