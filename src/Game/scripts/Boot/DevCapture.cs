@@ -22,8 +22,8 @@ public partial class DevCapture : Node
     private bool _god;
     private bool _mesa;
     private Vector2? _mouse;
-    private float _dieAt = -1;
-    private float _payAt = -1;
+    private readonly List<float> _deaths = [];
+    private readonly List<(float At, string Action)> _keys = [];
 
     /// <summary>True si la herramienta controla la partida (no se esconde el cursor).</summary>
     public static bool Active { get; private set; }
@@ -41,10 +41,15 @@ public partial class DevCapture : Node
             if (arg == "--mesa") _mesa = true;
             if (arg.StartsWith("--die="))
             {
-                var t = arg["--die=".Length..].Split(',');
-                _dieAt = float.Parse(t[0], System.Globalization.CultureInfo.InvariantCulture);
-                _payAt = t.Length > 1 ? float.Parse(t[1], System.Globalization.CultureInfo.InvariantCulture) : -1;
+                foreach (var t in arg["--die=".Length..].Split(','))
+                    _deaths.Add(float.Parse(t, System.Globalization.CultureInfo.InvariantCulture));
             }
+            if (arg.StartsWith("--keys="))
+                foreach (var pair in arg["--keys=".Length..].Split(','))
+                {
+                    var kv = pair.Split(':');
+                    _keys.Add((float.Parse(kv[0], System.Globalization.CultureInfo.InvariantCulture), kv[1]));
+                }
             if (arg.StartsWith("--mouse="))
             {
                 var xy = arg["--mouse=".Length..].Split(',');
@@ -71,16 +76,16 @@ public partial class DevCapture : Node
             _mesa = false;
         }
         if (_mouse is { } m) GetViewport().WarpMouse(m);
-        if (root is not null && _dieAt >= 0 && _time > _dieAt)
+        if (root is not null && _deaths.Count > 0 && _time > _deaths[0])
         {
             root.DebugKill();
-            _dieAt = -1;
+            _deaths.RemoveAt(0);
         }
-        if (_payAt >= 0 && _time > _payAt)
+        foreach (var key in _keys.Where(k => _time > k.At).ToList())
         {
-            Input.ActionPress(InputSetup.Interact);
-            _payAt = -1;
-            GetTree().CreateTimer(0.1).Timeout += () => Input.ActionRelease(InputSetup.Interact);
+            _keys.Remove(key);
+            Input.ActionPress(key.Action);
+            GetTree().CreateTimer(0.1).Timeout += () => Input.ActionRelease(key.Action);
         }
         if (_autoplay) Drive();
         if (_folder is null) return;

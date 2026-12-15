@@ -1,6 +1,7 @@
 using LaUltimaLlama.Game.Dev;
 using Godot;
 using LaUltimaLlama.Application.Ports;
+using LaUltimaLlama.Application.UseCases;
 using LaUltimaLlama.Domain.Ai;
 using LaUltimaLlama.Domain.Combat;
 using LaUltimaLlama.Domain.Combat.Combos;
@@ -88,26 +89,29 @@ public partial class GameRoot : Node2D, IArena
 
     // ---------------------------------------------------------------- expedición
 
+    /// <summary>
+    /// Primera pantalla al abrir el juego: continuar la expedición a medias, elegir Portador
+    /// (primera partida o pago ya hecho) o el menú de la llama apagada.
+    /// </summary>
     private async Task BeginExpeditionAsync()
     {
         try
         {
-            if (await _services.ResumeExpedition.ExecuteAsync() is { } resumed)
+            var launch = await _services.GetLaunchState.ExecuteAsync();
+            switch (launch.Step)
             {
-                NewRun(resumed.Expedition, resumed.Seed);
-                return;
+                case LaunchStep.Resume:
+                    NewRun(launch.Resumed!.Expedition, launch.Resumed.Seed);
+                    break;
+                case LaunchStep.ChooseCharacter:
+                    ShowCharacterSelect(launch.Seed);
+                    break;
+                default:
+                    var overlay = new RekindleOverlay(launch.Price, launch.Seed);
+                    overlay.PayRequested += async newSeed => await PayAndContinueAsync(overlay, false, newSeed, launch.Seed);
+                    ShowOverlay(overlay);
+                    break;
             }
-            var seed = NewSeed();
-            var started = await _services.StartExpedition.ExecuteAsync(PrototypeContent.Tilo, _worldId, seed);
-            if (started.IsSuccess)
-            {
-                NewRun(started.Value!, seed);
-                return;
-            }
-            var price = await _services.Purchases.GetExpeditionPriceAsync();
-            var overlay = new RekindleOverlay(price);
-            overlay.PayRequested += async () => await PayAndRestartAsync(overlay, hasTicket: false);
-            ShowOverlay(overlay);
         }
         catch (Exception e)
         {
@@ -115,7 +119,26 @@ public partial class GameRoot : Node2D, IArena
         }
     }
 
-    private static int NewSeed() => (int)(Time.GetTicksUsec() % int.MaxValue) ^ (int)(Time.GetUnixTimeFromSystem() % 100000);
+    private void ShowCharacterSelect(int seed)
+    {
+        var overlay = new CharacterSelectOverlay(_services.Content.AllCharacters, seed);
+        overlay.Chosen += async character => await StartExpeditionAsync(overlay, character);
+        ShowOverlay(overlay);
+    }
+
+    private async Task StartExpeditionAsync(CharacterSelectOverlay overlay, CharacterClassId character)
+    {
+        overlay.Busy = true;
+        overlay.Status = "Encendiendo el farol...";
+        var started = await _services.StartExpedition.ExecuteAsync(character, _worldId);
+        if (!started.IsSuccess)
+        {
+            overlay.Status = started.Error ?? "";
+            overlay.Busy = false;
+            return;
+        }
+        NewRun(started.Value!.Expedition, started.Value.Seed);
+    }
 
     private void NewRun(Expedition expedition, int seed)
     {
@@ -126,7 +149,8 @@ public partial class GameRoot : Node2D, IArena
         for (var i = 0; i < character.StartingAttacks.Count && i < Loadout.ActiveSlots; i++)
             loadout.Equip(i, character.StartingAttacks[i], learned);
 
-        var settings = new FloorSettings(_world.Definition.Families, ExpeditionNumber: expedition.Number);
+        // Misma semilla = misma partida: el número de expedición no cambia el mapa ni los niveles.
+        var settings = new FloorSettings(_world.Definition.Families, ExpeditionNumber: 1);
         var plan = _generator.Generate(seed, settings);
         _run = new RunState(expedition, plan, new Player(), loadout, learned);
         _hud.Run = _run;
@@ -172,7 +196,7 @@ public partial class GameRoot : Node2D, IArena
             foreach (var spawn in planned.Spawns) SpawnEnemy(spawn.Family, spawn.Level, RoomView.TileCenter(spawn.Tile), false, null);
             if (planned.Type == RoomType.Boss && planned.Template.BossSpawn is { } bossTile)
             {
-                var level = Math.Clamp(1 + planned.Depth * 3 + (run.Expedition.Number - 1) * 2, 1, 60);
+                var level = Math.Clamp(1 + planned.Depth * 3, 1, 60);
                 var boss = SpawnEnemy(PrototypeContent.Guardian, level, RoomView.TileCenter(bossTile), true, null);
                 _hud.Boss = boss;
                 _hud.ShowBanner("El Guardián Musgoso");
@@ -528,7 +552,8 @@ public partial class GameRoot : Node2D, IArena
             if (!result.IsSuccess) return;
             var hint = killer is null ? "" : HintFor(killer.Model.Form.BehaviourId);
             var overlay = new DeathOverlay(result.Value!, hint);
-            overlay.PayRequested += async () => await PayAndRestartAsync(overlay, result.Value!.HasUnusedTicket);
+            var screen = result.Value!;
+            overlay.PayRequested += async newSeed => await PayAndContinueAsync(overlay, screen.HasUnusedTicket, newSeed, screen.Seed);
             ShowOverlay(overlay);
         }
         catch (Exception e)
@@ -537,7 +562,11 @@ public partial class GameRoot : Node2D, IArena
         }
     }
 
-    private async Task PayAndRestartAsync(PaymentOverlay overlay, bool hasTicket)
+    /// <summary>
+    /// Pago desde el menú de muerte. Con «Reiniciar semilla» se genera un mapa nuevo tras pagar;
+    /// en los dos casos se vuelve a elegir Portador y se empieza desde cero.
+    /// </summary>
+    private async Task PayAndContinueAsync(PaymentOverlay overlay, bool hasTicket, bool newSeed, int seed)
     {
         overlay.Busy = true;
         overlay.Status = "Conectando con la tienda...";
@@ -551,15 +580,18 @@ public partial class GameRoot : Node2D, IArena
                 return;
             }
         }
-        var seed = NewSeed();
-        var started = await _services.StartExpedition.ExecuteAsync(PrototypeContent.Tilo, _worldId, seed);
-        if (!started.IsSuccess)
+        if (newSeed)
         {
-            overlay.Status = started.Error ?? "";
-            overlay.Busy = false;
-            return;
+            var rerolled = await _services.RerollSeed.ExecuteAsync();
+            if (!rerolled.IsSuccess)
+            {
+                overlay.Status = rerolled.Error ?? "";
+                overlay.Busy = false;
+                return;
+            }
+            seed = rerolled.Value;
         }
-        NewRun(started.Value!, seed);
+        ShowCharacterSelect(seed);
     }
 
     private static string HintFor(string behaviour) => behaviour switch
@@ -621,6 +653,7 @@ public partial class GameRoot : Node2D, IArena
 
     private void ShowOverlay(Overlay overlay)
     {
+        if (_overlay is not null && _overlay != overlay) _overlay.QueueFree();
         _overlay = overlay;
         _ui.AddChild(overlay);
         _ui.MoveChild(_fade, -1);

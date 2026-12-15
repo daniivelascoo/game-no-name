@@ -23,7 +23,7 @@ public class ContentValidationTests
     [Fact]
     public void Every_starting_attack_exists_and_is_not_locked()
     {
-        foreach (var character in _content.AllCharacters)
+        foreach (var character in _content.AllCharacters.Where(c => c.IsAvailable))
         {
             Assert.Equal(4, character.StartingAttacks.Count);
             foreach (var attack in character.StartingAttacks)

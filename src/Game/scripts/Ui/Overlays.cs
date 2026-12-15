@@ -26,57 +26,102 @@ public abstract partial class Overlay : Control
     public override void _Process(double delta) => QueueRedraw();
 }
 
-/// <summary>Pantalla que lleva al pago: muestra el estado de la compra y espera la tecla E.</summary>
-public abstract partial class PaymentOverlay : Overlay
+/// <summary>
+/// Menú de muerte: dos opciones, las dos de pago. «Misma semilla» repite el mismo mapa desde cero;
+/// «Nueva semilla» genera otro. Se elige con W/S, el ratón o el mando y se confirma con E o clic.
+/// </summary>
+public abstract partial class PaymentOverlay(Price price, int seed, bool alreadyPaid) : Overlay
 {
-    public event Action? PayRequested;
+    private const float OptionX = 52, OptionWidth = 280, OptionHeight = 15;
+    private int _option;
+
+    /// <summary>Se pide pagar y continuar; el argumento indica si se quiere una semilla nueva.</summary>
+    public event Action<bool>? PayRequested;
     public string Status { get; set; } = "";
     public bool Busy { get; set; }
+
+    /// <summary>Altura de la primera opción; cada pantalla la coloca donde le cabe.</summary>
+    protected abstract float OptionsY { get; }
+
+    private string[] Options =>
+    [
+        $"Reintentar · misma semilla {seed}",
+        "Reiniciar semilla · mapa nuevo",
+    ];
+
+    private Rect2 OptionRect(int i) => new(OptionX, OptionsY + i * (OptionHeight + 4), OptionWidth, OptionHeight);
 
     public override void _Process(double delta)
     {
         base._Process(delta);
         if (Busy) return;
-        if (Input.IsActionJustPressed(InputSetup.Interact)) PayRequested?.Invoke();
+        if (Input.IsActionJustPressed(InputSetup.Up) || Input.IsActionJustPressed(InputSetup.Down)) _option = 1 - _option;
+        if (Input.IsActionJustPressed(InputSetup.Interact)) PayRequested?.Invoke(_option == 1);
+    }
+
+    public override void _GuiInput(InputEvent @event)
+    {
+        if (Busy) return;
+        for (var i = 0; i < 2; i++)
+        {
+            if (!OptionRect(i).HasPoint(GetLocalMousePosition())) continue;
+            _option = i;
+            if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) PayRequested?.Invoke(i == 1);
+        }
+    }
+
+    protected void DrawOptions()
+    {
+        var cost = alreadyPaid ? "ya pagado" : price.Display;
+        for (var i = 0; i < 2; i++)
+        {
+            var r = OptionRect(i);
+            var selected = i == _option;
+            DrawRect(r, selected ? UiStyle.Gold : new Color(0.08f, 0.06f, 0.1f));
+            DrawRect(r, UiStyle.Gold, false, 1);
+            Text(Options[i], r.Position.X + 6, r.Position.Y + 11, selected ? new Color(0.04f, 0.03f, 0.06f) : UiStyle.Ink);
+        }
+        var y = OptionsY + 2 * (OptionHeight + 4) + 9;
+        Centered(Busy ? Status : $"[E] Reavivar la llama · {cost}", y, Busy ? UiStyle.Muted : UiStyle.Gold);
+        if (!Busy && Status.Length > 0) Centered(Status, y + 12, UiStyle.Danger);
     }
 }
 
-/// <summary>Al abrir el juego con la llama apagada y sin expedición en curso.</summary>
-public partial class RekindleOverlay(Price price) : PaymentOverlay
+/// <summary>Al abrir el juego con la llama apagada: el mismo menú de muerte, sin el resumen.</summary>
+public partial class RekindleOverlay(Price price, int seed) : PaymentOverlay(price, seed, alreadyPaid: false)
 {
+    protected override float OptionsY => 110;
+
     public override void _Draw()
     {
         DrawRect(new Rect2(0, 0, 384, 216), new Color(0.03f, 0.02f, 0.04f, 0.95f));
-        Centered("La llama está apagada", 70, UiStyle.Ink);
-        Centered("Lo aprendido sigue contigo.", 92, UiStyle.Muted);
-        DrawRect(new Rect2(70, 150, 244, 16), UiStyle.Gold);
-        Centered($"[E] Reavivar la llama · {price.Display}", 162, new Color(0.04f, 0.03f, 0.06f));
-        if (Status.Length > 0) Centered(Status, 186, UiStyle.Muted);
+        Centered("La llama está apagada", 60, UiStyle.Ink);
+        Centered("Lo aprendido sigue contigo.", 82, UiStyle.Muted);
+        DrawOptions();
     }
 }
 
-/// <summary>«Tu farol se ha apagado»: resumen, pista y el pago para reavivar la llama.</summary>
-public partial class DeathOverlay(DeathScreen screen, string hint) : PaymentOverlay
+/// <summary>«Tu farol se ha apagado»: resumen, pista y el menú para volver a empezar.</summary>
+public partial class DeathOverlay(DeathScreen screen, string hint)
+    : PaymentOverlay(screen.ExpeditionPrice, screen.Seed, screen.HasUnusedTicket)
 {
+    protected override float OptionsY => 146;
 
     public override void _Draw()
     {
         DrawRect(new Rect2(0, 0, 384, 216), new Color(0.03f, 0.02f, 0.04f, 0.92f));
         var s = screen.Summary;
-        Centered("Tu farol se ha apagado", 34, UiStyle.Ink, 8);
-        Centered($"Sala {s.Room} · Expedición {s.ExpeditionNumber}", 50, UiStyle.Muted);
-        Text($"Tiempo  {s.Duration:mm\\:ss}", 40, 76, UiStyle.Ink);
-        Text($"Enemigos  {s.EnemiesDefeated}", 40, 90, UiStyle.Ink);
-        Text($"Salas  {s.RoomsCleared}", 220, 76, UiStyle.Ink);
-        Text($"Guardias  {s.GuardsBroken}", 220, 90, UiStyle.Ink);
-        Text("Te derrotó", 40, 114, UiStyle.Danger);
-        Text($"{s.KilledBy} · Nv {s.KillerLevel}", 40, 128, UiStyle.Ink);
-        if (hint.Length > 0) Text(hint, 40, 142, new Color("B8F818"));
-        Centered("Conservas todo lo aprendido.", 162, UiStyle.Muted);
-        var action = screen.HasUnusedTicket ? "[E] Empezar nueva expedición" : $"[E] Reavivar la llama · {screen.ExpeditionPrice.Display}";
-        DrawRect(new Rect2(70, 176, 244, 16), UiStyle.Gold);
-        Centered(action, 188, new Color(0.04f, 0.03f, 0.06f));
-        if (Status.Length > 0) Centered(Status, 206, UiStyle.Muted);
+        Centered("Tu farol se ha apagado", 22, UiStyle.Ink);
+        Centered($"Sala {s.Room} · Expedición {s.ExpeditionNumber}", 36, UiStyle.Muted);
+        Text($"Tiempo  {s.Duration:mm\\:ss}", 40, 58, UiStyle.Ink);
+        Text($"Enemigos  {s.EnemiesDefeated}", 40, 70, UiStyle.Ink);
+        Text($"Salas  {s.RoomsCleared}", 220, 58, UiStyle.Ink);
+        Text($"Guardias  {s.GuardsBroken}", 220, 70, UiStyle.Ink);
+        Text("Te derrotó", 40, 92, UiStyle.Danger);
+        Text($"{s.KilledBy} · Nv {s.KillerLevel}", 40, 104, UiStyle.Ink);
+        if (hint.Length > 0) Text(hint, 40, 116, new Color("B8F818"));
+        Centered("Conservas todo lo aprendido.", 136, UiStyle.Muted);
+        DrawOptions();
     }
 }
 

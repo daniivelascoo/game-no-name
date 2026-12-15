@@ -16,8 +16,10 @@ public sealed record GameServices(
     EquipAttack EquipAttack,
     StartExpedition StartExpedition,
     ResumeExpedition ResumeExpedition,
+    GetLaunchState GetLaunchState,
     ResolveDeath ResolveDeath,
-    PurchaseExpedition PurchaseExpedition);
+    PurchaseExpedition PurchaseExpedition,
+    RerollSeed RerollSeed);
 
 /// <summary>
 /// Raíz de composición: el único sitio que conoce las implementaciones concretas.
@@ -35,16 +37,20 @@ public partial class CompositionRoot : Node
         var content = new PrototypeContent(); // TODO: GodotContentCatalog cuando estén los .tres
         var events = new InMemoryEventBus();
         var clock = new SystemClock();
+        var seeds = new RandomSeedSource();
+        var resume = new ResumeExpedition(saves);
 
         Services = new GameServices(
             content,
             purchases,
             events,
             new EquipAttack(content),
-            new StartExpedition(saves, issuer, content, clock),
-            new ResumeExpedition(saves),
+            new StartExpedition(saves, issuer, content, clock, seeds),
+            resume,
+            new GetLaunchState(saves, resume, purchases),
             new ResolveDeath(saves, purchases, events, clock),
-            new PurchaseExpedition(purchases, issuer, saves));
+            new PurchaseExpedition(purchases, issuer, saves),
+            new RerollSeed(saves, seeds));
     }
 
     private static IPurchaseService CreatePurchaseService()

@@ -20,6 +20,10 @@ public sealed class PrototypeContent : IContentCatalog
     public static readonly EnemyFamilyId Beetles = new("escarabajos");
     public static readonly EnemyFamilyId Guardian = new("guardian_musgoso");
     public static readonly CharacterClassId Tilo = new("tilo");
+    public static readonly CharacterClassId Brena = new("brena");
+    public static readonly CharacterClassId Ix = new("ix");
+    public static readonly CharacterClassId Nox = new("nox");
+    public static readonly CharacterClassId Maela = new("maela");
 
     private readonly Dictionary<AttackId, AttackDefinition> _attacks;
     private readonly Dictionary<EnemyFamilyId, EnemyFamily> _families;
@@ -66,7 +70,36 @@ public sealed class PrototypeContent : IContentCatalog
         _characters = new[]
         {
             new CharacterClass(Tilo, "Tilo", "El Farolero", CharacterRole.Balanced, "Luz del farol", "revelar",
-                [new("tajo"), new("volteo"), new("llamarada"), new("destello")]),
+                [new("tajo"), new("volteo"), new("llamarada"), new("destello")])
+            {
+                PassiveText = "Revelar: el farol muestra el punto débil de los enemigos cercanos.",
+                Goal = "Encontrar a su abuelo, que bajó al Abismo y no volvió.",
+                Difficulty = 1,
+            },
+            new CharacterClass(Brena, "Brena", "La Guardiana", CharacterRole.Defender, "Guardia", "parada_perfecta", [])
+            {
+                PassiveText = "Parada perfecta: bloquear a tiempo aturde y devuelve el golpe.",
+                Goal = "Rescatar lo que quede de la ciudad que el Abismo se tragó.",
+                Difficulty = 2, IsAvailable = false,
+            },
+            new CharacterClass(Ix, "Ix", "El Arcanista de Ceniza", CharacterRole.Elementalist, "Maná", "resonancia", [])
+            {
+                PassiveText = "Resonancia: dos elementos distintos seguidos hacen un 30 % más.",
+                Goal = "Demostrar que el poder del Abismo se puede dominar.",
+                Difficulty = 3, IsAvailable = false,
+            },
+            new CharacterClass(Nox, "Nox", "La Acechadora", CharacterRole.Assassin, "Sombra", "penumbra", [])
+            {
+                PassiveText = "Penumbra: invisible en la oscuridad; su primer golpe es crítico.",
+                Goal = "Recuperar el fragmento de la Llama que robó y perdió.",
+                Difficulty = 3, IsAvailable = false,
+            },
+            new CharacterClass(Maela, "Maela", "La Alquimista", CharacterRole.Support, "Reactivos", "destilacion", [])
+            {
+                PassiveText = "Destilación: cada poción tiene doble efecto y se puede lanzar.",
+                Goal = "Encontrar la cura de la corrupción que crea a los monstruos.",
+                Difficulty = 2, IsAvailable = false,
+            },
         }.ToDictionary(c => c.Id);
 
         _worlds = new Dictionary<WorldId, WorldDefinition>

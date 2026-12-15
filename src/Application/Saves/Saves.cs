@@ -10,16 +10,20 @@ public sealed record CharacterProgress(
     IReadOnlyList<string> Relics,
     IReadOnlyList<string> EquippedAttacks);
 
-/// <summary>Guardado permanente de la Orden.</summary>
+/// <summary>
+/// Guardado permanente de la Orden. <see cref="Seed"/> es la semilla del mapa: se mantiene entre muertes
+/// y solo cambia cuando el jugador elige «Reiniciar semilla» (0 = aún no hay ninguna).
+/// </summary>
 public sealed record OrderSave(
     int Version,
     int ExpeditionsStarted,
     IReadOnlyList<CharacterProgress> Characters,
     IReadOnlyList<string> DiscoveredWeaknesses,
     IReadOnlyList<string> DefeatedBosses,
-    IReadOnlyList<ExpeditionTicket> Tickets)
+    IReadOnlyList<ExpeditionTicket> Tickets,
+    int Seed = 0)
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     public static OrderSave New() => new(CurrentVersion, 0, [], [], [], []);
 }

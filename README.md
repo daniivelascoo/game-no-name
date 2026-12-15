@@ -46,6 +46,18 @@ Abrir el juego: en Godot, «Importar» y elegir `src/Game/project.godot`. La pri
 | Ir al Santuario / volver | Mantener F (2 s) en una sala despejada | Select |
 | Mapa grande | Mantener Tab | Start |
 
+## Flujo de partida
+
+1. Primera partida (gratis): **Elige a tu Portador** y empieza la expedición. Ahí se crea la semilla del mapa.
+2. Al morir, el menú de muerte ofrece dos opciones, las dos de pago (0,99 €):
+   - **Reintentar · misma semilla**: el mismo mapa, desde cero.
+   - **Reiniciar semilla**: un mapa nuevo. Es el único sitio donde cambia la semilla.
+3. Tras pagar se vuelve a elegir Portador y se empieza desde cero.
+
+La semilla se guarda: si cierras el juego en el menú de muerte o tras pagar, al volver sigue siendo la misma.
+Una expedición a medias se continúa al abrir el juego sin pagar. Por ahora solo Tilo es jugable;
+Brena, Ix, Nox y Maela aparecen como «Próximamente».
+
 ## Cómo se juega el Bosque Umbrío
 
 - Cada expedición genera un mapa nuevo de 12 salas a partir de una semilla: sala inicial, salas de combate, una de tesoro y la arena del Guardián en el callejón más lejano.
@@ -117,7 +129,8 @@ Argumentos al arrancar, después de `--` (por ejemplo `godot --path src/Game -- 
 | `--god` | El jugador no pierde vida |
 | `--autoplay` | Tilo va solo hacia los enemigos y ataca |
 | `--mesa` | Abre la Mesa de Ataques |
-| `--die=2,4.5` | Mata a Tilo en el segundo 2 y pulsa «pagar» en el 4,5 (prueba la muerte y el reinicio) |
+| `--die=2,10` | Mata a Tilo en esos segundos (prueba la muerte y el reinicio) |
+| `--keys=4:interact,5:move_down` | Pulsa esas acciones en esos segundos |
 | `--mouse=x,y` | Fija el ratón en ese punto de la pantalla (384×216) para probar la puntería |
 | `--capture=<carpeta> --at=1,3,6` | Hace capturas en esos segundos y cierra |
 
