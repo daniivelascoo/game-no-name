@@ -18,6 +18,7 @@ public sealed class PrototypeContent : IContentCatalog
     public static readonly WorldId Forest = new("bosque");
     public static readonly EnemyFamilyId Mushrooms = new("setas");
     public static readonly EnemyFamilyId Beetles = new("escarabajos");
+    public static readonly EnemyFamilyId Guardian = new("guardian_musgoso");
     public static readonly CharacterClassId Tilo = new("tilo");
 
     private readonly Dictionary<AttackId, AttackDefinition> _attacks;
@@ -55,6 +56,11 @@ public sealed class PrototypeContent : IContentCatalog
                 Form("Escarabajo Cornudo", 20, 39, health: 90, guard: 60, Resistances.Of((Slash, 0), (Pierce, 0.5)), "embiste"),
                 Form("Escarabajo Rúnico", 40, 60, health: 260, guard: 140, Resistances.Of((Slash, 0)), "runa_refleja"),
             ]),
+            new EnemyFamily(Guardian, "El Guardián Musgoso",
+            [
+                new EnemyForm("El Guardián Musgoso", new LevelRange(1, 60), 900, 25, 200, 4,
+                    Resistances.Of((Poison, 0), (Slash, 0.75)), "guardian_musgoso", StatusSet.Empty),
+            ]),
         }.ToDictionary(f => f.Id);
 
         _characters = new[]
@@ -82,6 +88,8 @@ public sealed class PrototypeContent : IContentCatalog
     public WorldDefinition GetWorld(WorldId id) => Find(_worlds, id, "mundo");
 
     public IEnumerable<AttackDefinition> AllAttacks => _attacks.Values;
+
+    public IEnumerable<EnemyFamily> AllFamilies => _families.Values;
 
     private static TValue Find<TKey, TValue>(Dictionary<TKey, TValue> source, TKey key, string what) where TKey : notnull =>
         source.TryGetValue(key, out var value) ? value : throw new KeyNotFoundException($"No existe el {what} «{key}».");

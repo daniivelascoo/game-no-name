@@ -35,5 +35,69 @@ public sealed class Enemy : ICombatTarget
         Health = Math.Max(0, Health - amount);
     }
 
-    public void SetStatuses(StatusSet statuses) => Statuses = statuses;
+    private readonly Dictionary<StatusEffect, float> _timers = [];
+    private float _guardBrokenFor;
+    private float _poisonAccumulator;
+
+    /// <summary>Guarda los estados nuevos y arranca su temporizador según <see cref="StatusDurations"/>.</summary>
+    public void SetStatuses(StatusSet statuses)
+    {
+        foreach (var added in statuses.All.Where(e => !Statuses.Has(e)))
+        {
+            if (StatusDurations.For(added) is { } seconds) _timers[added] = seconds;
+        }
+        foreach (var removed in Statuses.All.Where(e => !statuses.Has(e))) _timers.Remove(removed);
+        Statuses = statuses;
+    }
+
+    /// <summary>Alarga o fija la duración de un estado activo (por ejemplo, volteado durante 3 s).</summary>
+    public void AddStatus(StatusEffect effect, float seconds)
+    {
+        SetStatuses(Statuses.With(effect));
+        _timers[effect] = seconds;
+    }
+
+    public bool IsStunned => Statuses.Has(StatusEffect.Stunned) || Statuses.Has(StatusEffect.Frozen);
+
+    /// <summary>Avanza el tiempo: caducan estados, el veneno hace daño y la guardia rota se recupera.</summary>
+    public void Tick(float dt)
+    {
+        foreach (var effect in _timers.Keys.ToList())
+        {
+            _timers[effect] -= dt;
+            if (_timers[effect] <= 0)
+            {
+                _timers.Remove(effect);
+                Statuses = Statuses.Without(effect);
+            }
+        }
+
+        if (Statuses.Has(StatusEffect.Poisoned) && !IsDefeated)
+        {
+            _poisonAccumulator += dt * StatusDurations.PoisonPerSecond;
+            var whole = (int)_poisonAccumulator;
+            if (whole > 0)
+            {
+                _poisonAccumulator -= whole;
+                TakeDamage(whole);
+            }
+        }
+
+        if (Guard.IsBroken && Guard.Max > 0)
+        {
+            _guardBrokenFor += dt;
+            if (_guardBrokenFor >= StatusDurations.GuardBreakWindow)
+            {
+                Guard.Restore();
+                _guardBrokenFor = 0;
+            }
+        }
+        else
+        {
+            _guardBrokenFor = 0;
+        }
+    }
+
+    /// <summary>Recupera vida (por ejemplo, el Rey Moho sobre el musgo). Nunca supera el máximo.</summary>
+    public void Heal(int amount) => Health = Math.Min(MaxHealth, Health + Math.Max(0, amount));
 }

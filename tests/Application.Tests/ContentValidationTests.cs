@@ -1,3 +1,4 @@
+using LaUltimaLlama.Domain.Ai;
 using LaUltimaLlama.Infrastructure.Content;
 
 namespace LaUltimaLlama.Application.Tests;
@@ -34,5 +35,13 @@ public class ContentValidationTests
     public void Every_world_has_advice_for_its_key_damage_types()
     {
         Assert.NotEmpty(_content.GetWorld(PrototypeContent.Forest).AdviceRules);
+    }
+
+    [Fact]
+    public void Every_enemy_form_has_a_registered_behaviour()
+    {
+        var brains = BrainRegistry.Default();
+        foreach (var form in _content.AllFamilies.SelectMany(f => f.Forms))
+            Assert.True(brains.Has(form.BehaviourId), $"{form.Name} usa «{form.BehaviourId}», que no existe.");
     }
 }
