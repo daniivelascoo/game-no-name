@@ -133,7 +133,17 @@ public partial class GameRoot : Node2D, IArena
         _overlay?.QueueFree();
         _overlay = null;
 
+        // Estado de la partida anterior: la cámara se rescata antes de borrar al Tilo viejo,
+        // si no, se destruye con él y la nueva partida se queda sin cámara.
+        _camera.GetParent()?.RemoveChild(_camera);
         if (_hero is not null) _hero.QueueFree();
+        _fadeTween?.Kill();
+        _fade.Color = new Color(0, 0, 0, 0);
+        _inSanctuary = false;
+        _transitioning = false;
+        _lanternHold = 0;
+        _hud.Boss = null;
+        _hud.SanctuaryHold = 0;
         _hero = new PlayerNode { Name = "Tilo" };
         _hero.Setup(_run.Player);
         _hero.AddChild(_camera);
@@ -599,6 +609,13 @@ public partial class GameRoot : Node2D, IArena
     }
 
     public void DebugOpenLoadout() => OpenLoadout();
+
+    /// <summary>Solo para pruebas: mata a Tilo para probar la muerte y el pago.</summary>
+    public void DebugKill()
+    {
+        DebugGodMode = false;
+        _run?.Player.TakeHit(999);
+    }
 
     // ---------------------------------------------------------------- utilidades
 

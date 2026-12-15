@@ -22,6 +22,8 @@ public partial class DevCapture : Node
     private bool _god;
     private bool _mesa;
     private Vector2? _mouse;
+    private float _dieAt = -1;
+    private float _payAt = -1;
 
     /// <summary>True si la herramienta controla la partida (no se esconde el cursor).</summary>
     public static bool Active { get; private set; }
@@ -37,6 +39,12 @@ public partial class DevCapture : Node
             if (arg.StartsWith("--goto=")) _goto = arg["--goto=".Length..];
             if (arg == "--god") _god = true;
             if (arg == "--mesa") _mesa = true;
+            if (arg.StartsWith("--die="))
+            {
+                var t = arg["--die=".Length..].Split(',');
+                _dieAt = float.Parse(t[0], System.Globalization.CultureInfo.InvariantCulture);
+                _payAt = t.Length > 1 ? float.Parse(t[1], System.Globalization.CultureInfo.InvariantCulture) : -1;
+            }
             if (arg.StartsWith("--mouse="))
             {
                 var xy = arg["--mouse=".Length..].Split(',');
@@ -63,6 +71,17 @@ public partial class DevCapture : Node
             _mesa = false;
         }
         if (_mouse is { } m) GetViewport().WarpMouse(m);
+        if (root is not null && _dieAt >= 0 && _time > _dieAt)
+        {
+            root.DebugKill();
+            _dieAt = -1;
+        }
+        if (_payAt >= 0 && _time > _payAt)
+        {
+            Input.ActionPress(InputSetup.Interact);
+            _payAt = -1;
+            GetTree().CreateTimer(0.1).Timeout += () => Input.ActionRelease(InputSetup.Interact);
+        }
         if (_autoplay) Drive();
         if (_folder is null) return;
         if (_shots.Count > 0 && _time >= _shots.Peek())

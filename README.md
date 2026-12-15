@@ -117,6 +117,7 @@ Argumentos al arrancar, después de `--` (por ejemplo `godot --path src/Game -- 
 | `--god` | El jugador no pierde vida |
 | `--autoplay` | Tilo va solo hacia los enemigos y ataca |
 | `--mesa` | Abre la Mesa de Ataques |
+| `--die=2,4.5` | Mata a Tilo en el segundo 2 y pulsa «pagar» en el 4,5 (prueba la muerte y el reinicio) |
 | `--mouse=x,y` | Fija el ratón en ese punto de la pantalla (384×216) para probar la puntería |
 | `--capture=<carpeta> --at=1,3,6` | Hace capturas en esos segundos y cierra |
 
