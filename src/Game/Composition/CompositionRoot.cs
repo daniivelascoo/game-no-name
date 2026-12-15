@@ -11,9 +11,11 @@ namespace LaUltimaLlama.Game.Composition;
 /// <summary>Servicios ya montados que usa la capa de presentación.</summary>
 public sealed record GameServices(
     IContentCatalog Content,
+    IPurchaseService Purchases,
     IEventBus Events,
     EquipAttack EquipAttack,
     StartExpedition StartExpedition,
+    ResumeExpedition ResumeExpedition,
     ResolveDeath ResolveDeath,
     PurchaseExpedition PurchaseExpedition);
 
@@ -36,9 +38,11 @@ public partial class CompositionRoot : Node
 
         Services = new GameServices(
             content,
+            purchases,
             events,
             new EquipAttack(content),
             new StartExpedition(saves, issuer, content, clock),
+            new ResumeExpedition(saves),
             new ResolveDeath(saves, purchases, events, clock),
             new PurchaseExpedition(purchases, issuer, saves));
     }

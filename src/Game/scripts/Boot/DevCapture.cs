@@ -1,0 +1,94 @@
+using Godot;
+using LaUltimaLlama.Game.Boot;
+using LaUltimaLlama.Domain.Shared;
+using LaUltimaLlama.Game.World;
+
+namespace LaUltimaLlama.Game.Dev;
+
+/// <summary>
+/// Herramienta de desarrollo. Solo actúa si se arranca con argumentos tras «--»:
+/// --capture=carpeta --at=1,3,6 hace capturas en esos segundos y cierra;
+/// --autoplay mueve a Tilo hacia el enemigo más cercano y ataca, para probar el combate sin manos.
+/// </summary>
+public partial class DevCapture : Node
+{
+    private string? _folder;
+    private readonly Queue<float> _shots = new();
+    private bool _autoplay;
+    private float _time;
+    private int _index;
+    private int _attack;
+    private string? _goto;
+    private bool _god;
+    private bool _mesa;
+
+    public override void _Ready()
+    {
+        ProcessMode = ProcessModeEnum.Always;
+        foreach (var arg in OS.GetCmdlineUserArgs())
+        {
+            if (arg.StartsWith("--capture=")) _folder = arg["--capture=".Length..];
+            if (arg.StartsWith("--at=")) foreach (var s in arg[5..].Split(',')) _shots.Enqueue(float.Parse(s, System.Globalization.CultureInfo.InvariantCulture));
+            if (arg == "--autoplay") _autoplay = true;
+            if (arg.StartsWith("--goto=")) _goto = arg["--goto=".Length..];
+            if (arg == "--god") _god = true;
+            if (arg == "--mesa") _mesa = true;
+        }
+        if (_folder is not null) DirAccess.MakeDirRecursiveAbsolute(_folder);
+    }
+
+    public override void _Process(double delta)
+    {
+        _time += (float)delta;
+        var root = GetTree().Root.GetNodeOrNull<GameRoot>("Main");
+        if (root is not null && _god) root.DebugGodMode = true;
+        if (root is not null && _goto is not null && _time > 1.2f && root.Room is not null)
+        {
+            root.DebugGoTo(_goto);
+            _goto = null;
+        }
+        if (root is not null && _mesa && _time > 3f)
+        {
+            root.DebugOpenLoadout();
+            _mesa = false;
+        }
+        if (_autoplay) Drive();
+        if (_folder is null) return;
+        if (_shots.Count > 0 && _time >= _shots.Peek())
+        {
+            _shots.Dequeue();
+            GetViewport().GetTexture().GetImage().SavePng($"{_folder}/captura_{_index++:00}.png");
+        }
+        if (_shots.Count == 0) GetTree().Quit();
+    }
+
+    private void Drive()
+    {
+        foreach (var a in new[] { InputSetup.Left, InputSetup.Right, InputSetup.Up, InputSetup.Down }) Input.ActionRelease(a);
+        for (var i = 1; i <= 4; i++) Input.ActionRelease($"attack_{i}");
+        if (GetTree().Root.GetNodeOrNull<GameRoot>("Main") is not { } root || root.Room is null || root.Hero is null) return;
+        var hero = root.Hero.Position;
+        var target = root.Room.Enemies.Where(e => !e.Model.IsDefeated).OrderBy(e => e.Position.DistanceTo(hero)).FirstOrDefault();
+        Vector2 goal;
+        if (target is not null) goal = target.Position;
+        else
+        {
+            var door = root.Room.Template.Doors.Where(d => root.Room.UsedDoors.Contains(d.Direction)).OrderBy(d => (int)d.Direction).LastOrDefault();
+            if (door is null) return;
+            goal = RoomView.TileCenter(door.Tiles[0]) + new Vector2(door.Direction.Delta().X, door.Direction.Delta().Y) * 12;
+        }
+        var to = goal - hero;
+        if (to.Length() > (target is null ? 2 : 20))
+        {
+            if (to.X < -4) Input.ActionPress(InputSetup.Left);
+            if (to.X > 4) Input.ActionPress(InputSetup.Right);
+            if (to.Y < -4) Input.ActionPress(InputSetup.Up);
+            if (to.Y > 4) Input.ActionPress(InputSetup.Down);
+        }
+        if (target is not null && (int)(_time * 4) != _attack)
+        {
+            _attack = (int)(_time * 4);
+            Input.ActionPress($"attack_{_attack % 4 + 1}");
+        }
+    }
+}

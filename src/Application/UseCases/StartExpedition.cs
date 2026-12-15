@@ -12,7 +12,7 @@ namespace LaUltimaLlama.Application.UseCases;
 public sealed class StartExpedition(ISaveRepository saves, ITicketIssuer issuer, IContentCatalog content, IClock clock)
 {
     public async Task<Result<Expedition>> ExecuteAsync(
-        CharacterClassId character, WorldId world, CancellationToken ct = default)
+        CharacterClassId character, WorldId world, int seed = 0, CancellationToken ct = default)
     {
         _ = content.GetCharacter(character);
         var order = await saves.LoadOrderAsync(ct);
@@ -31,7 +31,7 @@ public sealed class StartExpedition(ISaveRepository saves, ITicketIssuer issuer,
         var tickets = isFirst ? order.Tickets : order.Tickets.Select(t => t == ticket ? t.Consume() : t).ToList();
         await saves.SaveOrderAsync(order with { ExpeditionsStarted = number, Tickets = tickets }, ct);
         await saves.SaveExpeditionAsync(new ExpeditionSave(
-            1, number, character.Value, world.Value, expedition.CurrentRoom, expedition.StartedAt, 0, 0, 0, [], 0), ct);
+            1, number, character.Value, world.Value, expedition.CurrentRoom, expedition.StartedAt, 0, 0, 0, [], 0, seed), ct);
 
         return Result<Expedition>.Ok(expedition);
     }

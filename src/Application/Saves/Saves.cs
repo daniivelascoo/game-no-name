@@ -36,4 +36,5 @@ public sealed record ExpeditionSave(
     int EnemiesDefeated,
     int GuardsBroken,
     IReadOnlyList<string> Potions,
-    int Coins);
+    int Coins,
+    int Seed);

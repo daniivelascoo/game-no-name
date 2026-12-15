@@ -99,4 +99,27 @@ public class ExpeditionFlowTests
         Assert.Equal(1, delivered);
         Assert.Single((await game.Saves.LoadOrderAsync()).Tickets);
     }
+
+    [Fact]
+    public async Task An_unfinished_expedition_is_resumed_with_its_seed_and_without_paying()
+    {
+        using var game = new TestGame();
+        var started = await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest, seed: 1234);
+
+        var resumed = await new ResumeExpedition(game.Saves).ExecuteAsync();
+
+        Assert.NotNull(resumed);
+        Assert.Equal(started.Value!.Number, resumed!.Expedition.Number);
+        Assert.Equal(1234, resumed.Seed);
+    }
+
+    [Fact]
+    public async Task Nothing_to_resume_after_dying()
+    {
+        using var game = new TestGame();
+        var first = (await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest)).Value!;
+        await Death(game).ExecuteAsync(first, "Brotín", 3);
+
+        Assert.Null(await new ResumeExpedition(game.Saves).ExecuteAsync());
+    }
 }

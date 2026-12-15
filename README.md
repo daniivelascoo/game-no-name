@@ -32,7 +32,31 @@ Ejecutar las pruebas (no hace falta Godot):
 dotnet test
 ```
 
-Abrir el juego: en Godot, «Importar» y elegir `src/Game/project.godot`. La primera vez, pulsa «Build» para compilar el C#.
+Abrir el juego: en Godot, «Importar» y elegir `src/Game/project.godot`. La primera vez, pulsa «Build» para compilar el C#, y después F5 para jugar.
+
+## Controles
+
+| Acción | Teclado | Mando |
+| --- | --- | --- |
+| Moverse | WASD o flechas | Stick izquierdo |
+| Ataques 1–4 | J, K, L, I | X, A, B, Y |
+| Esquivar | Espacio | RB |
+| Interactuar (cofre, Mesa, pagar) | E | LB |
+| Ir al Santuario / volver | Mantener F (2 s) en una sala despejada | Select |
+| Mapa grande | Mantener Tab | Start |
+
+## Cómo se juega el Bosque Umbrío
+
+- Cada expedición genera un mapa nuevo de 12 salas a partir de una semilla: sala inicial, salas de combate, una de tesoro y la arena del Guardián en el callejón más lejano.
+- Las puertas se cierran con zarzas hasta despejar la sala.
+- Los enemigos suben de nivel con la distancia a la salida y con cada expedición, y cambian de forma cada 20 niveles. Cada forma tiene su defensa:
+  - El Escarabajo Verde es inmune a Corte, pero el Impacto lo voltea.
+  - La Seta Agria para los golpes de frente.
+  - El Rey Moho se regenera sobre el musgo hasta que lo quemas.
+  - El Cornudo embiste y se aturde si choca contra un muro.
+  - El Rúnico refleja un elemento que va cambiando.
+- El Guardián Musgoso tiene 3 fases. En la segunda, sus runas lo protegen hasta que las apagas con la Lanza de luz.
+- Al morir verás el resumen, una pista para vencer al enemigo que te derrotó y el pago para reavivar la llama. Si cierras el juego a mitad de una expedición, al volver la continúas con el mismo mapa.
 
 ## Qué hay hecho
 
@@ -43,21 +67,56 @@ Abrir el juego: en Godot, «Importar» y elegir `src/Game/project.godot`. La pri
 - **Guardado** en JSON con versión y escritura segura (no queda a medias si se corta).
 - **Contenido del Bosque** en código (`PrototypeContent`) y recursos de Godot listos para editarlo en el inspector (`AttackResource`, `EnemyFamilyResource`).
 - **Raíz de composición** que elige la tienda según la plataforma.
+- **Mundo 1 jugable**: 13 salas con forma libre, generador de mapas, los seis enemigos del Bosque con su comportamiento, el Guardián Musgoso, Santuario con Mesa de Ataques, interfaz con minimapa, luces 2D y pantalla de muerte con pago.
 
 ## Qué falta (siguiente fase)
 
 - [ ] Adaptadores reales de Steam, Google Play y App Store (ahora lanzan `NotImplementedException`).
 - [ ] Servidor de tickets: validar recibos con cada tienda y firmar tickets. `FakeTicketIssuer` lo imita en desarrollo.
 - [ ] `GodotContentCatalog`: cargar los `.tres` de `content/` en lugar de `PrototypeContent`.
-- [ ] Escenas: sala del Bosque, Santuario, Umbral, Mesa de Ataques y pantalla de muerte.
-- [ ] Comportamientos de enemigos (máquinas de estados) y fases de jefes.
+- [ ] Pantalla del Umbral para elegir Portador (ahora se juega siempre con Tilo).
+- [ ] Animaciones de los sprites (ahora: balanceo, giro y tintes de estado), sonido y música.
+- [ ] Búsqueda de caminos para los enemigos (ahora persiguen en línea recta y se deslizan por los obstáculos).
+- [ ] Controles táctiles para móvil.
+- [ ] Reliquias, pociones y recompensas del cofre (ahora el cofre cura).
 - [ ] Pruebas de escenas con GdUnit4.
+- [ ] Al exportar, incluir `*.room` en el filtro de archivos no recursos (Proyecto › Exportar › Recursos).
 
 ## Cómo añadir contenido
 
 - **Ataque nuevo**: un `AttackResource` en `content/`. Solo hace falta código si su efecto no se puede describir con datos (en ese caso, una clase nueva que implemente `IAttack`).
 - **Combinación nueva**: una clase que implemente `IComboRule`, añadida a `ComboResolver.Default()`.
 - **Mundo nuevo**: su carpeta en `content/worlds/`, sus familias de enemigos (tres formas cada una), su afinidad y sus avisos para la Mesa. Las pruebas de contenido avisan si falta algo.
+- **Sala nueva**: un archivo `.room` en `content/worlds/<mundo>/rooms/`. La forma se dibuja con caracteres y no tiene por qué ser rectangular:
+
+  ```
+  id: cruce
+  name: Cruce de senderos
+  type: combat            # start, combat, treasure o boss
+  ---
+       ^^
+     ......
+  <..........e..>
+  <....o........>
+     ..,,..m.
+       vv
+  ```
+
+  `' '` bosque · `#` árbol · `.` suelo · `,` hierba alta · `m` musgo · `o` roca · `w` agua · `^ v < >` puertas (en el borde) · `e` enemigo · `p` inicio · `b` jefe · `c` cofre · `r` runa.
+  Al cargarla se comprueba que las puertas estén en el borde, que todo el suelo esté conectado y que la sala tenga lo que exige su tipo.
+
+## Herramientas de desarrollo
+
+Argumentos al arrancar, después de `--` (por ejemplo `godot --path src/Game -- --goto=jefe --god`):
+
+| Argumento | Qué hace |
+| --- | --- |
+| `--goto=jefe`, `--goto=tesoro`, `--goto=santuario` | Salta a esa sala |
+| `--goto=sala:<id>` | Muestra cualquier plantilla de sala, útil para diseñarlas |
+| `--god` | El jugador no pierde vida |
+| `--autoplay` | Tilo va solo hacia los enemigos y ataca |
+| `--mesa` | Abre la Mesa de Ataques |
+| `--capture=<carpeta> --at=1,3,6` | Hace capturas en esos segundos y cierra |
 
 ## Normas
 
