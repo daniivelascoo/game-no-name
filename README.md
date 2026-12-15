@@ -6,8 +6,8 @@ El diseño del juego y la arquitectura están en dos documentos aparte: «Docume
 
 ## Requisitos
 
-- .NET SDK 8
-- Godot 4.3 o posterior, **versión .NET** (con soporte de C#). Si usas otra versión, cambia `Godot.NET.Sdk/4.3.0` en `src/Game/Game.csproj` para que coincida.
+- **SDK de .NET 10** (versión LTS, con soporte hasta noviembre de 2028). Un SDK más nuevo (por ejemplo, .NET 11) también sirve: `global.json` acepta la 10 o posterior.
+- **Godot 4.8, versión .NET** (con soporte de C#). Si usas otra versión de Godot 4.8.x, cambia `Godot.NET.Sdk/4.8.0` en `src/Game/Game.csproj` para que coincida.
 
 ## Estructura
 

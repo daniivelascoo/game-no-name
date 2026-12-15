@@ -1,0 +1,14 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <!-- La versión del SDK debe coincidir con la del editor de Godot instalado (Godot 4.x, versión .NET). -->
+  <PropertyGroup>
+    <RootNamespace>LaUltimaLlama.Game</RootNamespace>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <!-- El código que genera Godot puede producir avisos: aquí no se tratan como errores. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Domain\Domain.csproj" />
+    <ProjectReference Include="..\Application\Application.csproj" />
+    <ProjectReference Include="..\Infrastructure\Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

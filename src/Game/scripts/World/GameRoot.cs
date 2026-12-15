@@ -51,8 +51,11 @@ public partial class GameRoot : Node2D, IArena
     private float _lanternHold;
     private int _spawnSeed;
     private string _lastHint = "";
+    private Tween? _fadeTween;
+    private double _enteredAt;
 
     public RoomView Room => _room!;
+    public RunState? Run => _run;
     public PlayerNode Hero => _hero;
 
     public override void _Ready()
@@ -201,7 +204,7 @@ public partial class GameRoot : Node2D, IArena
 
     private void TryLeaveRoom()
     {
-        if (_transitioning || _inSanctuary || _room is null || _room.Locked) return;
+        if (_transitioning || _inSanctuary || _room is null || _room.Locked || JustEntered) return;
         var tile = RoomView.TileOf(_hero.Position);
         foreach (var door in _room.Template.Doors.Where(d => _room.UsedDoors.Contains(d.Direction)))
         {
@@ -592,17 +595,27 @@ public partial class GameRoot : Node2D, IArena
     private void FadeOut(Action then)
     {
         _hero.Frozen = true;
-        var tween = CreateTween();
-        tween.TweenProperty(_fade, "color:a", 1f, 0.18f);
-        tween.TweenCallback(Callable.From(then));
+        _fadeTween?.Kill();
+        _fadeTween = CreateTween();
+        _fadeTween.TweenProperty(_fade, "color:a", 1f, 0.18f);
+        _fadeTween.TweenCallback(Callable.From(then));
     }
 
     private void FadeIn()
     {
         _hero.Frozen = false;
-        var tween = CreateTween();
-        tween.TweenProperty(_fade, "color:a", 0f, 0.25f);
+        _enteredAt = Time.GetTicksMsec() / 1000.0;
+        // Se crea en el siguiente fotograma para no competir con el fundido que acaba de llamar a este método.
+        Callable.From(() =>
+        {
+            _fadeTween?.Kill();
+            _fadeTween = CreateTween();
+            _fadeTween.TweenProperty(_fade, "color:a", 0f, 0.25f);
+        }).CallDeferred();
     }
+
+    /// <summary>Recién entrado en una sala no se puede salir: evita idas y venidas por la misma puerta.</summary>
+    private bool JustEntered => Time.GetTicksMsec() / 1000.0 - _enteredAt < 0.5;
 }
 
 /// <summary>Atajo de lectura para los datos del mundo actual.</summary>

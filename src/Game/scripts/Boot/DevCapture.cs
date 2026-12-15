@@ -73,7 +73,10 @@ public partial class DevCapture : Node
         if (target is not null) goal = target.Position;
         else
         {
-            var door = root.Room.Template.Doors.Where(d => root.Room.UsedDoors.Contains(d.Direction)).OrderBy(d => (int)d.Direction).LastOrDefault();
+            var run = root.Run;
+            var door = root.Room.Template.Doors.Where(d => root.Room.UsedDoors.Contains(d.Direction))
+                .OrderBy(d => run is not null && run.Visited.Contains(run.Current.Step(d.Direction)) ? 1 : 0)
+                .ThenBy(d => (int)d.Direction).FirstOrDefault();
             if (door is null) return;
             goal = RoomView.TileCenter(door.Tiles[0]) + new Vector2(door.Direction.Delta().X, door.Direction.Delta().Y) * 12;
         }
