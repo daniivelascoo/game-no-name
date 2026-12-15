@@ -39,7 +39,8 @@ Abrir el juego: en Godot, «Importar» y elegir `src/Game/project.godot`. La pri
 | Acción | Teclado | Mando |
 | --- | --- | --- |
 | Moverse | WASD o flechas | Stick izquierdo |
-| Ataques 1–4 | J, K, L, I | X, A, B, Y |
+| Apuntar (Tilo mira y ataca hacia ahí) | Ratón | Stick derecho |
+| Ataques 1–4 | Clic izquierdo, clic derecho, Q, R (también J, K, L, I) | X, A, B, Y |
 | Esquivar | Espacio | RB |
 | Interactuar (cofre, Mesa, pagar) | E | LB |
 | Ir al Santuario / volver | Mantener F (2 s) en una sala despejada | Select |
@@ -116,6 +117,7 @@ Argumentos al arrancar, después de `--` (por ejemplo `godot --path src/Game -- 
 | `--god` | El jugador no pierde vida |
 | `--autoplay` | Tilo va solo hacia los enemigos y ataca |
 | `--mesa` | Abre la Mesa de Ataques |
+| `--mouse=x,y` | Fija el ratón en ese punto de la pantalla (384×216) para probar la puntería |
 | `--capture=<carpeta> --at=1,3,6` | Hace capturas en esos segundos y cierra |
 
 ## Normas

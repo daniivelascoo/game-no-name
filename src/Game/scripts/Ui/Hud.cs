@@ -12,7 +12,7 @@ namespace LaUltimaLlama.Game.Ui;
 /// <summary>Interfaz durante la partida. Se dibuja a la resolución interna (384×216) y se escala sin suavizado.</summary>
 public partial class Hud : Control
 {
-    private static readonly string[] Keys = ["J", "K", "L", "I"];
+    private static readonly string[] Keys = ["", "", "Q", "R"];
     private Texture2D _full = null!, _half = null!, _empty = null!;
     private Label _banner = null!;
     private float _bannerTime;
@@ -76,7 +76,8 @@ public partial class Hud : Control
             DrawRect(new Rect2(x, y, 3, 13), UiStyle.For(attack.Type));
             var cooldown = player.CooldownLeft(id) / (float)Math.Max(0.01, attack.Cooldown.TotalSeconds);
             var usable = player.Light >= attack.Cost && cooldown <= 0;
-            DrawString(font, new Vector2(x + 6, y + 10), Keys[slot], HorizontalAlignment.Left, -1, 8, UiStyle.Gold);
+            if (slot < 2) DrawMouse(new Vector2(x + 7, y + 2), left: slot == 0);
+            else DrawString(font, new Vector2(x + 6, y + 10), Keys[slot], HorizontalAlignment.Left, -1, 8, UiStyle.Gold);
             DrawString(font, new Vector2(x + 18, y + 10), AttackVisuals.For(id).Short, HorizontalAlignment.Left, -1, 8,
                 usable ? UiStyle.Ink : UiStyle.Muted);
             if (cooldown > 0) DrawRect(new Rect2(x + 3, y + 11, 87 * cooldown, 2), UiStyle.Muted);
@@ -93,6 +94,16 @@ public partial class Hud : Control
         }
         if (Hint.Length > 0)
             DrawString(font, new Vector2(192 - Hint.Length * 4, 186), Hint, HorizontalAlignment.Left, -1, 8, UiStyle.Ink);
+    }
+
+    /// <summary>Icono de ratón de 6×9 px con el botón del ataque iluminado.</summary>
+    private void DrawMouse(Vector2 at, bool left)
+    {
+        var body = new Color("D8D0C0");
+        DrawRect(new Rect2(at + new Vector2(0, 1), new Vector2(7, 8)), body);
+        DrawRect(new Rect2(at + new Vector2(1, 0), new Vector2(5, 1)), body);
+        DrawRect(new Rect2(at + new Vector2(left ? 1 : 4, 1), new Vector2(2, 3)), UiStyle.Gold);
+        DrawRect(new Rect2(at + new Vector2(3, 1), new Vector2(1, 3)), new Color(0.06f, 0.05f, 0.08f));
     }
 
     private void DrawMinimap()

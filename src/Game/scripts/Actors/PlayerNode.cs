@@ -5,19 +5,34 @@ using LaUltimaLlama.Game.World;
 
 namespace LaUltimaLlama.Game.Actors;
 
-/// <summary>Tilo en pantalla: movimiento, esquiva, farol y parpadeo al recibir daño.</summary>
+/// <summary>
+/// Tilo en pantalla. Se mueve con WASD o el stick izquierdo y mira hacia donde apunta el ratón
+/// (o el stick derecho): ahí salen sus ataques. Anima en cuatro direcciones, deja estela al esquivar,
+/// se inclina al atacar y da un respingo al recibir daño.
+/// </summary>
 public partial class PlayerNode : CharacterBody2D
 {
     public const float Speed = 88f, DashSpeed = 240f, DashTime = 0.16f, Radius = 5f;
 
-    private Sprite2D _sprite = null!;
+    private AnimatedSprite2D _sprite = null!;
     private PointLight2D _lantern = null!;
     private float _dashLeft;
+    private float _ghostTimer;
     private Vector2 _dashDirection;
-    private float _walk;
+    private Vector2 _lastMouse;
+    private Tween? _poseTween;
 
     public Player Model { get; private set; } = null!;
+
+    /// <summary>Dirección de la mira (normalizada). Los ataques salen hacia aquí.</summary>
     public Vector2 Facing { get; private set; } = Vector2.Down;
+
+    /// <summary>True si se está apuntando con mando; la mira se dibuja entonces junto a Tilo.</summary>
+    public bool AimingWithStick { get; private set; }
+
+    /// <summary>Solo para pruebas automáticas: fija la mira sin ratón.</summary>
+    public Vector2? AimOverride { get; set; }
+
     public bool Frozen { get; set; }
 
     public void Setup(Player model) => Model = model;
@@ -28,9 +43,10 @@ public partial class PlayerNode : CharacterBody2D
         CollisionLayer = 2;
         CollisionMask = 1;
         AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = Radius }, Position = new Vector2(0, 4) });
-        _sprite = new Sprite2D { Texture = Fx.Sprite("tilo"), Offset = new Vector2(0, -2) };
+        _sprite = new AnimatedSprite2D { SpriteFrames = SpriteSheets.Hero(), Animation = "idle_down", Offset = new Vector2(0, -2) };
         AddChild(_sprite);
-        _lantern = new PointLight2D { Texture = Fx.Light, Color = new Color("FFC878"), Energy = 0.7f, TextureScale = 1.4f, ShadowEnabled = false };
+        _sprite.Play();
+        _lantern = new PointLight2D { Texture = Fx.Light, Color = new Color("FFC878"), Energy = 0.7f, TextureScale = 1.4f };
         AddChild(_lantern);
     }
 
@@ -38,15 +54,15 @@ public partial class PlayerNode : CharacterBody2D
     {
         var dt = (float)delta;
         Model.Tick(dt);
+        UpdateAim();
         if (Frozen || Model.IsDead)
         {
             Velocity = Vector2.Zero;
+            Animate();
             return;
         }
 
         var input = Input.GetVector(InputSetup.Left, InputSetup.Right, InputSetup.Up, InputSetup.Down);
-        if (input.Length() > 0.2f) Facing = input.Normalized();
-
         if (Input.IsActionJustPressed(InputSetup.Dash) && Model.TryDash())
         {
             _dashLeft = DashTime;
@@ -57,19 +73,93 @@ public partial class PlayerNode : CharacterBody2D
         {
             _dashLeft -= dt;
             Velocity = _dashDirection * DashSpeed;
+            _ghostTimer -= dt;
+            if (_ghostTimer <= 0)
+            {
+                _ghostTimer = 0.03f;
+                SpawnGhost();
+            }
         }
         else
         {
             Velocity = input.Length() > 0.2f ? input.Normalized() * Speed * Math.Min(1f, input.Length()) : Vector2.Zero;
         }
         MoveAndSlide();
+        Animate();
+        _lantern.Energy = 0.35f + 0.45f * (Model.Light / Model.MaxLight);
+    }
 
-        _walk += Velocity.Length() > 1 ? dt * 10 : 0;
-        _sprite.Position = new Vector2(0, Velocity.Length() > 1 ? -MathF.Abs(MathF.Sin(_walk)) : 0);
-        if (MathF.Abs(Facing.X) > 0.3f) _sprite.FlipH = Facing.X < 0;
+    private void UpdateAim()
+    {
+        if (AimOverride is { } forced)
+        {
+            if (forced.Length() > 0.1f) Facing = forced.Normalized();
+            return;
+        }
+        var stick = Input.GetVector(InputSetup.AimLeft, InputSetup.AimRight, InputSetup.AimUp, InputSetup.AimDown);
+        var mouse = GetViewport().GetMousePosition();
+        if (stick.Length() > 0.35f)
+        {
+            AimingWithStick = true;
+            Facing = stick.Normalized();
+        }
+        else if (!AimingWithStick || mouse.DistanceTo(_lastMouse) > 2)
+        {
+            AimingWithStick = false;
+            var toMouse = GetGlobalMousePosition() - GlobalPosition;
+            if (toMouse.Length() > 3) Facing = toMouse.Normalized();
+        }
+        _lastMouse = mouse;
+    }
+
+    private void Animate()
+    {
+        var dir = MathF.Abs(Facing.X) > MathF.Abs(Facing.Y) * 0.9f ? "side" : Facing.Y > 0 ? "down" : "up";
+        var moving = Velocity.Length() > 1;
+        var anim = $"{(moving ? "walk" : "idle")}_{dir}";
+        if (_sprite.Animation != anim) _sprite.Play(anim);
+        _sprite.SpeedScale = moving ? Math.Clamp(Velocity.Length() / Speed, 0.6f, 1.6f) : 1f;
+        _sprite.FlipH = dir == "side" && Facing.X < 0;
         _sprite.Modulate = Model.IsInvulnerable && _dashLeft <= 0
             ? new Color(1, 1, 1, (int)(Time.GetTicksMsec() / 70) % 2 == 0 ? 0.35f : 1f)
             : Colors.White;
-        _lantern.Energy = 0.35f + 0.45f * (Model.Light / Model.MaxLight);
+    }
+
+    /// <summary>Se inclina hacia la mira al atacar.</summary>
+    public void PlayAttack()
+    {
+        _poseTween?.Kill();
+        _sprite.Position = Vector2.Zero;
+        _sprite.Scale = Vector2.One;
+        _poseTween = CreateTween();
+        _poseTween.TweenProperty(_sprite, "position", Facing * 3, 0.05f);
+        _poseTween.Parallel().TweenProperty(_sprite, "scale", new Vector2(1.1f, 0.92f), 0.05f);
+        _poseTween.TweenProperty(_sprite, "position", Vector2.Zero, 0.12f).SetEase(Tween.EaseType.Out);
+        _poseTween.Parallel().TweenProperty(_sprite, "scale", Vector2.One, 0.12f);
+    }
+
+    /// <summary>Respingo al recibir daño.</summary>
+    public void PlayHurt()
+    {
+        _poseTween?.Kill();
+        _poseTween = CreateTween();
+        _sprite.Scale = new Vector2(0.8f, 1.2f);
+        _sprite.SelfModulate = new Color(1.6f, 0.5f, 0.5f);
+        _poseTween.TweenProperty(_sprite, "scale", Vector2.One, 0.2f).SetTrans(Tween.TransitionType.Back);
+        _poseTween.Parallel().TweenProperty(_sprite, "self_modulate", Colors.White, 0.25f);
+    }
+
+    private void SpawnGhost()
+    {
+        var texture = _sprite.SpriteFrames.GetFrameTexture(_sprite.Animation, _sprite.Frame);
+        var ghost = new Sprite2D
+        {
+            Texture = texture, GlobalPosition = GlobalPosition, Offset = _sprite.Offset, FlipH = _sprite.FlipH,
+            Modulate = new Color(0.6f, 0.8f, 1f, 0.5f), ZIndex = -1,
+        };
+        GetParent().AddChild(ghost);
+        var tween = ghost.CreateTween();
+        tween.TweenProperty(ghost, "modulate:a", 0f, 0.2f);
+        tween.TweenCallback(Callable.From(ghost.QueueFree));
     }
 }

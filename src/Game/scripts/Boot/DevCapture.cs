@@ -21,6 +21,10 @@ public partial class DevCapture : Node
     private string? _goto;
     private bool _god;
     private bool _mesa;
+    private Vector2? _mouse;
+
+    /// <summary>True si la herramienta controla la partida (no se esconde el cursor).</summary>
+    public static bool Active { get; private set; }
 
     public override void _Ready()
     {
@@ -33,7 +37,13 @@ public partial class DevCapture : Node
             if (arg.StartsWith("--goto=")) _goto = arg["--goto=".Length..];
             if (arg == "--god") _god = true;
             if (arg == "--mesa") _mesa = true;
+            if (arg.StartsWith("--mouse="))
+            {
+                var xy = arg["--mouse=".Length..].Split(',');
+                _mouse = new Vector2(float.Parse(xy[0]), float.Parse(xy[1]));
+            }
         }
+        Active = _folder is not null || _autoplay;
         if (_folder is not null) DirAccess.MakeDirRecursiveAbsolute(_folder);
     }
 
@@ -52,6 +62,7 @@ public partial class DevCapture : Node
             root.DebugOpenLoadout();
             _mesa = false;
         }
+        if (_mouse is { } m) GetViewport().WarpMouse(m);
         if (_autoplay) Drive();
         if (_folder is null) return;
         if (_shots.Count > 0 && _time >= _shots.Peek())
@@ -81,6 +92,7 @@ public partial class DevCapture : Node
             goal = RoomView.TileCenter(door.Tiles[0]) + new Vector2(door.Direction.Delta().X, door.Direction.Delta().Y) * 12;
         }
         var to = goal - hero;
+        root.Hero.AimOverride = _mouse is not null ? null : target is not null ? target.Position - hero : to;
         if (to.Length() > (target is null ? 2 : 20))
         {
             if (to.X < -4) Input.ActionPress(InputSetup.Left);

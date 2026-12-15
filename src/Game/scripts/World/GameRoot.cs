@@ -1,3 +1,4 @@
+using LaUltimaLlama.Game.Dev;
 using Godot;
 using LaUltimaLlama.Application.Ports;
 using LaUltimaLlama.Domain.Ai;
@@ -53,6 +54,7 @@ public partial class GameRoot : Node2D, IArena
     private string _lastHint = "";
     private Tween? _fadeTween;
     private double _enteredAt;
+    private Reticle _reticle = null!;
 
     public RoomView Room => _room!;
     public RunState? Run => _run;
@@ -75,6 +77,8 @@ public partial class GameRoot : Node2D, IArena
         AddChild(_ui);
         _hud = new Hud { Content = _services.Content };
         _ui.AddChild(_hud);
+        _reticle = new Reticle();
+        _ui.AddChild(_reticle);
         _fade = new ColorRect { Color = new Color(0, 0, 0, 0), MouseFilter = Control.MouseFilterEnum.Ignore };
         _fade.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         _ui.AddChild(_fade);
@@ -226,6 +230,7 @@ public partial class GameRoot : Node2D, IArena
 
     public override void _Process(double delta)
     {
+        UpdateReticle();
         if (_run is null || _room is null || _overlay is not null) return;
         var dt = (float)delta;
         _hud.BigMap = Input.IsActionPressed(InputSetup.Map);
@@ -245,6 +250,18 @@ public partial class GameRoot : Node2D, IArena
         HandleLantern(dt);
     }
 
+    /// <summary>En juego el cursor es la mira; con un menú abierto vuelve el cursor normal.</summary>
+    private void UpdateReticle()
+    {
+        var playing = _run is not null && _overlay is null && _hero is { Frozen: false } && !_run.Player.IsDead;
+        Input.MouseMode = playing && !DevCapture.Active ? Input.MouseModeEnum.Hidden : Input.MouseModeEnum.Visible;
+        _reticle.Visible = playing;
+        if (!playing) return;
+        _reticle.Position = _hero.AimingWithStick || _hero.AimOverride is not null
+            ? _hero.GetGlobalTransformWithCanvas().Origin + _hero.Facing * 28
+            : GetViewport().GetMousePosition();
+    }
+
     private void CleanupDefeated()
     {
         var room = _room!;
@@ -252,9 +269,7 @@ public partial class GameRoot : Node2D, IArena
         {
             room.Enemies.Remove(enemy);
             _run!.Expedition.RecordEnemyDefeated();
-            var tween = enemy.CreateTween();
-            tween.TweenProperty(enemy, "modulate:a", 0f, 0.25f);
-            tween.TweenCallback(Callable.From(enemy.QueueFree));
+            enemy.PlayDeath();
             if (enemy.IsBoss) OnBossDefeated();
         }
         if (room.Locked && room.Enemies.Count == 0 && !_inSanctuary)
@@ -330,6 +345,7 @@ public partial class GameRoot : Node2D, IArena
             return;
         }
         var hit = attack.Resolve(new AttackContext());
+        _hero.PlayAttack();
         var visual = AttackVisuals.For(id);
         var facing = _hero.Facing;
         var origin = _hero.Position;
@@ -421,6 +437,7 @@ public partial class GameRoot : Node2D, IArena
     {
         if (_run!.Player.TakeHit(halfHearts))
         {
+            _hero.PlayHurt();
             Popup($"-{halfHearts}", _hero.Position + new Vector2(0, -14), UiStyle.Danger);
             _camera.Offset = new Vector2((float)GD.RandRange(-2, 2), (float)GD.RandRange(-2, 2));
             GetTree().CreateTimer(0.08).Timeout += () => _camera.Offset = Vector2.Zero;

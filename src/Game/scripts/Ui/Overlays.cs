@@ -107,7 +107,7 @@ public partial class VictoryOverlay : Overlay
 /// </summary>
 public partial class LoadoutOverlay(EquipAttack equip, IContentCatalog content, Loadout loadout, IReadOnlySet<AttackId> learned, WorldId world) : Overlay
 {
-    private static readonly string[] Slots = ["J", "K", "L", "I"];
+    private static readonly string[] Slots = ["Izq", "Der", "Q", "R"];
     private readonly List<AttackId> _all = learned.OrderBy(id => content.GetAttack(id).Type).ThenBy(id => content.GetAttack(id).Name).ToList();
     private int _slot;
     private int _cursor;
@@ -163,8 +163,8 @@ public partial class LoadoutOverlay(EquipAttack equip, IContentCatalog content, 
             if (view.Active[i] is { } id)
             {
                 var a = content.GetAttack(id);
-                DrawRect(new Rect2(28, y + 3, 3, 9), UiStyle.For(a.Type));
-                Text(AttackVisuals.For(id).Short, 36, y + 11, UiStyle.Ink);
+                DrawRect(new Rect2(44, y + 3, 3, 9), UiStyle.For(a.Type));
+                Text(AttackVisuals.For(id).Short, 52, y + 11, UiStyle.Ink);
             }
         }
         for (var i = 0; i < _all.Count; i++)
