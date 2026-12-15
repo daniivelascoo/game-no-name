@@ -1,0 +1,71 @@
+# Arquitectura técnica
+
+Godot 4.8 (.NET) con C# 13 sobre .NET 10. Arquitectura limpia con cuatro proyectos y una regla:
+**las dependencias solo apuntan hacia dentro.**
+
+```
+Game (Godot) ──► Application ──► Domain
+     │                ▲
+     └──► Infrastructure (implementa los puertos de Application)
+```
+
+| Proyecto | Qué contiene | Puede usar | No puede usar |
+| --- | --- | --- | --- |
+| `src/Domain` | Reglas del juego en C# puro: combate, enemigos y su IA, jugador, salas, generador, expediciones y configuración | Nada más que .NET | Godot, Application, Infrastructure, Game |
+| `src/Application` | Casos de uso (`UseCases/`), puertos (`Ports/`) y formato de guardado (`Saves/`) | Domain | Godot, Infrastructure, Game |
+| `src/Infrastructure` | Adaptadores: tiendas, guardado JSON, contenido, eventos, reloj y semillas | Application, Domain | Godot, Game |
+| `src/Game` | Proyecto Godot: escenas, nodos, interfaz, efectos y raíz de composición | Todo | — |
+
+El hook `.claude/hooks/capas-limpias.mjs` rechaza cualquier edición que rompa esta tabla.
+
+## Principios
+
+- **SOLID.** Una responsabilidad por clase; las extensiones se hacen añadiendo clases, no editando `switch`.
+- **Patrones en uso**:
+  - *Strategy*: `IAttack`, `IEnemyBrain`.
+  - *Chain of Responsibility*: `IComboRule` con `ComboResolver`.
+  - *Specification*: `ILoadoutAdviceRule`.
+  - *Registro*: `BrainRegistry`, que asocia el id de comportamiento con su cerebro.
+  - *Puertos y adaptadores*: `IPurchaseService`, `ISaveRepository`, `ITicketIssuer`, `ISeedSource`, `IClock`.
+- **Basado en datos.** El contenido (ataques, enemigos, Portadores, mundos y salas) se describe con datos. El código
+  solo se toca cuando aparece una mecánica nueva.
+- **Determinismo.** Todo lo aleatorio de una expedición sale de la semilla, mediante `System.Random(seed)` o un
+  generador derivado de ella. Nunca se usa `Random.Shared` ni `GD.Randi()` para nada que afecte a la partida
+  (mapa, botín, niveles o eventos). Lo puramente visual (partículas, temblores) sí puede ser aleatorio.
+- **El dominio decide; Godot dibuja.** Los nodos de `Game` piden decisiones al dominio (`Brain.Think`,
+  `CombatResolver`…) y se limitan a moverse, dibujar y reproducir efectos.
+- **Raíz de composición única**: `src/Game/Composition/CompositionRoot.cs` es el único sitio que crea
+  implementaciones concretas.
+
+## Carpetas de `src/Game`
+
+```
+Composition/        Raíz de composición (autoload).
+ContentResources/   Recursos de Godot (.tres) para editar contenido en el inspector.
+content/worlds/     Salas .room y el contenido de cada mundo.
+art/                Sprites, tiles, fx, ui y fuentes (se generan con tools/art).
+scripts/Boot/       InputSetup (acciones) y DevCapture (opciones de desarrollo).
+scripts/World/      GameRoot (flujo de partida), RoomView, RunState, TileAtlas y SpriteSheets.
+scripts/Actors/     PlayerNode y EnemyNode.
+scripts/Combat/     AttackVisuals y efectos de combate.
+scripts/Ui/         HUD, pantallas superpuestas, selección de Portador, mira y estilo.
+```
+
+## Guardado
+
+- `orden.json` (permanente) y `expedicion.json` (se borra al morir), en `user://saves`.
+- Cada formato lleva `Version`. **Si cambias un record de `Saves/`, sube `CurrentVersion` y añade el paso de
+  migración** en `JsonSaveRepository.MigrateAsync`, con su prueba en `SaveMigrationTests`.
+- La escritura es segura: se escribe en un `.tmp` y se renombra.
+
+## Pruebas
+
+- `tests/Domain.Tests` y `tests/Application.Tests` usan xUnit y se ejecutan con `dotnet test`.
+- Cada regla del dominio y cada caso de uso nuevo llegan con sus pruebas. Los nombres de las pruebas describen el
+  comportamiento en inglés (`Rerolling_the_seed_requires_paying`).
+- Las escenas se verifican ejecutando Godot con las opciones de desarrollo y revisando capturas (skill `verificar-en-godot`).
+
+## Opciones de desarrollo (`DevCapture`)
+
+Se pasan tras `--` al ejecutar Godot: `--capture=<carpeta> --at=1,3`, `--autoplay`, `--god`,
+`--goto=jefe|tesoro|santuario|sala:<id>`, `--mesa`, `--mouse=x,y`, `--die=2,10` y `--keys=4:interact`.

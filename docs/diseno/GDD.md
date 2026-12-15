@@ -1,0 +1,238 @@
+# La Última Llama · Documento de diseño
+
+> **Fuente única de verdad del juego.** Si algo del código, de un documento antiguo o de una conversación
+> contradice este archivo, manda este archivo. Para cambiar el diseño se edita aquí, se registra en
+> [`decisiones.md`](decisiones.md) y se actualiza [`estado.md`](estado.md) en la misma PR.
+> Este documento describe **cómo es el juego**, no qué está hecho: lo que falta va en `estado.md`.
+
+Versión del documento: 2 · Última revisión: 15-12-2026
+
+---
+
+## 1. Visión
+
+Roguelike 2D de salas, vista cenital, pixel art con acabado moderno. Es muy difícil, cada partida se resuelve
+de una forma distinta y morir cuesta dinero: **0,99 € por cada nueva expedición** tras la primera.
+
+### Pilares
+
+1. **Ninguna partida se gana igual.** El botín, las rutas, los eventos y los Portadores cambian tanto que no
+   sirve copiar la partida de otro. Ningún enemigo ni jefe tiene una única forma de vencerlo.
+2. **Dificultad alta y justa.** Todo ataque enemigo se avisa antes de golpear. Si mueres, es porque podías leerlo.
+3. **Mucho estímulo.** Salas llenas de cosas con las que interactuar, botín que brilla, combos con nombre, PNJ
+   que te retan y casetas con sorpresas. Siempre hay algo que mirar, romper o abrir.
+4. **Retro moderno.** Estética de 8 bits inspirada en la NES, con luz dinámica, partículas, animaciones fluidas
+   e interfaz limpia. Si algo parece demasiado antiguo, se corrige.
+5. **Contenido ampliable.** La historia no depende de los mundos: se pueden añadir mundos, enemigos y jefes sin
+   romperla. Todo el contenido se describe con datos.
+
+---
+
+## 2. Flujo de partida
+
+1. **Primera partida (gratis).** Pantalla **Elige a tu Portador** con los **cinco Portadores disponibles desde
+   el principio**. Al empezar se crea la **semilla** del mapa.
+2. **Expedición.** Se recorren las salas del mundo: combate, botín, eventos, PNJ, casetas, Santuario y jefe.
+3. **Muerte.** Termina la expedición y se pierde todo lo conseguido en ella (ver §9). El **menú de muerte**
+   muestra el resumen, una pista y dos opciones, **las dos de pago**:
+   - **Reintentar · misma semilla**: el mismo mapa desde cero.
+   - **Reiniciar semilla**: un mapa nuevo. **Es el único sitio donde cambia la semilla.**
+4. Tras pagar se vuelve a **elegir Portador** y se empieza desde cero.
+
+Reglas:
+
+- **Misma semilla = misma partida.** La semilla fija el mapa, las salas, los enemigos y sus niveles, el botín y
+  los eventos. Nada depende del número de expedición.
+- La semilla se guarda: si se cierra el juego en el menú de muerte o tras pagar, al volver sigue siendo la misma.
+- Una expedición a medias se **continúa** al abrir el juego, sin pagar.
+- Si el pago se hizo pero aún no se ha elegido Portador, al volver se va directamente a elegirlo (no se cobra dos veces).
+- Perder un **duelo** contra un PNJ **no** es morir (ver §7).
+
+---
+
+## 3. Portadores
+
+Los cinco están disponibles desde la primera partida. Cada uno juega de forma muy distinta: recurso,
+pasiva, ataque básico y su propio repertorio de habilidades.
+
+| Portador | Título | Rol | Recurso | Pasiva | Ataque básico (clic) | Meta |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Tilo** | El Farolero | Equilibrado · Luz | Luz del farol | **Revelar**: el farol muestra el punto débil y el estado de los enemigos cercanos. | Golpe de bastón (Corte, corto) | Encontrar a su abuelo, que bajó al Abismo y no volvió. |
+| **Brena** | La Guardiana | Defensa · Contraataque | Guardia | **Parada perfecta**: bloquear justo a tiempo aturde y devuelve el golpe. | Escudazo (Impacto, empuja) | Rescatar lo que quede de la ciudad que el Abismo se tragó. |
+| **Ix** | El Arcanista de Ceniza | Hechicero elemental | Maná | **Resonancia**: dos elementos distintos seguidos hacen un 30 % más de daño. | Chispa (proyectil arcano) | Demostrar que el poder del Abismo se puede dominar. |
+| **Nox** | La Acechadora | Asesina · Movilidad | Sombra | **Penumbra**: invisible en zonas oscuras; su primer golpe es crítico. | Puñalada (Corte, muy rápido) | Recuperar el fragmento de la Llama que robó y perdió. |
+| **Maela** | La Alquimista | Apoyo · Trampas | Reactivos | **Destilación**: cada poción tiene doble efecto y se puede lanzar. | Frasco (proyectil que salpica) | Encontrar la cura de la corrupción que crea a los monstruos. |
+
+- Cada Portador **empieza la expedición con 4 habilidades base propias**. El resto se consigue durante la partida (§9).
+- El aspecto del Portador cambia con las mejoras que lleva (reliquias, rango de habilidades).
+
+---
+
+## 4. Controles
+
+| Acción | Teclado y ratón | Mando |
+| --- | --- | --- |
+| Moverse | WASD / flechas | Stick izquierdo |
+| Apuntar (el Portador mira y ataca hacia ahí) | Ratón | Stick derecho |
+| Ataque básico | Clic izquierdo | RT |
+| Habilidades de la barra | **1, 2, 3, 4** | X, A, B, Y |
+| Esquivar | Espacio | RB |
+| Interactuar | E | LB |
+| Ir al Santuario | Mantener F 2 s en sala despejada | Mantener LT 2 s |
+| Mapa | Mantener Tab | Select |
+| **Pausa** | Esc | Start |
+
+El clic derecho queda libre (reservado). En móvil habrá controles táctiles equivalentes.
+
+---
+
+## 5. Combate
+
+- **Tipos de daño**: Corte, Impacto, Perforación, Fuego, Hielo, Rayo, Veneno y Luz.
+- **Resistencias e inmunidades** por enemigo, **afinidad del mundo** (por ejemplo, en el Bosque el Fuego hace ×1,5
+  y el Veneno ×0,5) y **barra de guardia** (mientras aguanta, el daño se reduce al 25 %).
+- **Estados**: mojado, congelado, envenenado, aturdido, expuesto, en llamas…
+- **Combos con nombre** al encadenar tipos y estados: Electrocutado, Congelado, Hecho añicos, Explosión, Quebradizo y Expuesto.
+- **Aviso siempre**: antes de cada ataque fuerte, el enemigo se hincha, parpadea o muestra «!».
+- **Regla de diseño: al menos dos soluciones.** Cada enemigo y cada jefe debe poder vencerse con, como mínimo,
+  dos estrategias distintas (por ejemplo, el Escarabajo Verde: voltearlo con Impacto, o envenenarlo y mantener
+  la distancia). La pista del menú de muerte muestra **una** de ellas, elegida al azar.
+
+---
+
+## 6. Mundos y salas
+
+Cuatro mundos: **Bosque Umbrío**, **Ruinas Anegadas**, **Cripta Profunda** y **Fragua del Abismo**. Cada uno tiene:
+
+- Sus propias familias de enemigos (no son recoloreados), con historia y tres formas por nivel.
+- Su jefe, en una **arena especial**.
+- Su **Santuario** (§8).
+- Salas con forma libre (no todas rectangulares), al aire libre o interiores, con fondos acordes al ambiente.
+
+### Tipos de sala
+
+Inicio, combate, botín, **evento**, **PNJ**, **caseta**, **secreta**, Santuario y jefe. El generador las coloca
+según la semilla, y la estructura del mapa varía entre partidas (más o menos ramas, salas secretas, atajos).
+
+### Salas muy decoradas e interactuables
+
+Cada sala está llena de detalles y **un buen número de ellos se puede usar**:
+
+- **Rompibles**: arbustos, vasijas, barriles y setas. Pueden soltar monedas, corazones, luz o, raramente, una reliquia.
+- **Del entorno**: setas que explotan, charcos que conducen el Rayo, musgo que arde, rocas que se empujan y
+  palancas que abren pasos.
+- **Altares y fuentes**: dan bendiciones temporales a cambio de algo (vida, monedas, una habilidad).
+- **Notas y murales**: lore de la historia.
+- **Secretos**: paredes agrietadas y suelo hueco que llevan a salas secretas.
+
+### Niveles de enemigos
+
+- El nivel se ve sobre el enemigo («Nv 12») y va de 1 a 60.
+- Sube con la profundidad de la sala dentro del mapa y con el mundo; **no** cambia con el número de expedición.
+- Cada 20 niveles el enemigo cambia de forma: 1–19, 20–39 y 40–60, cada vez más temible.
+
+---
+
+## 7. PNJ y duelos
+
+- Algunos PNJ retan al jugador a un **duelo 1 contra 1** en su propia arena.
+- **Si ganas**, consigues un **objeto exclusivo** de ese PNJ, que no se puede obtener de otra forma.
+- **Si pierdes, no mueres**: vuelves a la sala con la vida que tenías antes del duelo y sin el objeto.
+  No se paga nada y la expedición sigue.
+- Cada PNJ tiene su historia, su forma de luchar y un objeto exclusivo distinto.
+- Cada duelo solo se puede jugar una vez por expedición.
+
+---
+
+## 8. Casetas y Santuario
+
+### Casetas
+
+Construcciones dentro de las salas en las que se puede **entrar** (pantalla interior). Dentro puede haber
+objetos, vidas, monedas, habilidades, un comerciante, un PNJ o una trampa. Su contenido depende de la semilla.
+
+### Santuario
+
+- Cada mundo tiene uno. Se llega **en cualquier momento** desde una sala despejada (mantener F / LT) mediante
+  una pantalla de carga; no hay acceso físico en el mapa.
+- **Mesa de Ataques**: decides **qué llevas**: cuáles de las habilidades conseguidas van a los 4 huecos activos,
+  el definitivo, las reliquias y las pociones. Avisa si falta algo importante para el mundo («Sin Impacto…»).
+- Al salir vuelves a la sala desde la que entraste.
+
+---
+
+## 9. Progresión y botín
+
+- **Dentro de una expedición** se consigue todo al azar, según la semilla: habilidades (cofres, casetas, eventos,
+  jefes), reliquias, pociones, monedas y objetos exclusivos de duelo.
+- **Al morir se pierde todo lo de la expedición** (D-022, propuesta pendiente de confirmar): se empieza desde cero con las 4 habilidades base del Portador.
+- **Lo único que se conserva entre expediciones es el conocimiento**: el **Códice** guarda los enemigos vistos y las
+  debilidades descubiertas.
+- Rarezas del botín: común, rara, épica y legendaria, con color y brillo propios.
+- **Sinergias**: las reliquias y habilidades se combinan con las pasivas de cada Portador (por ejemplo, Maela
+  lanza pociones; con Ix, las reliquias elementales potencian la Resonancia).
+
+---
+
+## 10. Interfaz
+
+### En partida (HUD compacto)
+
+- Arriba a la izquierda: corazones y la barra del recurso del Portador.
+- Arriba a la derecha: minimapa.
+- **Abajo, en el centro: barra de herramientas compacta** con el ataque básico y las **4 habilidades (1–4)**.
+  Cada hueco muestra el **icono de la habilidad**, la tecla y la recarga en forma de barrido. El nombre solo
+  aparece en un tooltip, para no ocupar pantalla.
+- Mira pixel art en lugar del cursor.
+
+### Pausa (Esc / Start)
+
+- **Reanudar.**
+- **Barra de habilidades**: mover entre los huecos 1–4 las habilidades que llevas, arrastrando o con teclado y mando.
+  Qué habilidades llevas se cambia en el Santuario.
+- **Ajustes**: volumen de música y de efectos, pantalla completa y escala, sacudida de cámara (sí o no),
+  números de daño (sí o no), parpadeos fuertes (sí o no, por accesibilidad), vibración del mando y ver controles.
+- **Guardar y salir**: la expedición se conserva y se continúa al volver.
+
+### Pantallas
+
+Elige a tu Portador, menú de muerte (§2), victoria contra el jefe, Mesa de Ataques, casetas por dentro y Códice.
+
+---
+
+## 11. Estímulo y sensación de juego
+
+- Números de daño, combos con nombre, «¡Guardia rota!», sacudida de cámara y parones de impacto breves.
+- Botín que salta y brilla según su rareza, y cofres con animación de apertura.
+- Muerte de los enemigos con estallido de partículas.
+- Eventos sorpresa: un comerciante ambulante, un cofre trampa o una sala de desafío.
+- Sonido y música propios de cada mundo.
+
+---
+
+## 12. Monetización
+
+- La **primera expedición es gratis**. Cada **nueva expedición tras morir cuesta 0,99 €**, tanto con la misma
+  semilla como reiniciándola.
+- Perder un duelo no cuesta nada.
+- Compra consumible por tienda (Steam, Google Play y App Store), validada en el servidor, que se convierte en un
+  ticket de expedición.
+
+---
+
+## 13. Historia
+
+La Llama que sostenía el mundo se apagó, y sus fragmentos cayeron al Abismo. Los **Portadores** bajan, cada uno
+con su motivo (§3), para recuperarlos. Cada mundo guarda un fragmento custodiado por su jefe. La historia se
+cuenta con notas, murales, PNJ y los finales de cada Portador, y es **independiente de los mundos**: añadir un
+mundo nuevo no exige cambiarla.
+
+---
+
+## 14. Estilo visual
+
+- Pixel art, viewport de 384×216 con escala entera, paletas limitadas por mundo y contorno oscuro de 1 px.
+- Luz 2D dinámica (farol, runas y luciérnagas), partículas y animaciones de al menos 4 fotogramas.
+- Fuente Press Start 2P. Los textos van en minúsculas con mayúscula inicial, porque las mayúsculas con tilde no se leen bien.
+- Moderno ante todo: si una decisión hace que el juego parezca antiguo de verdad (parpadeos de sprites, paletas
+  sucias, interfaz tosca), se descarta.
