@@ -534,13 +534,13 @@ public partial class GameRoot : Node2D, IArena
 
     private static string HintFor(string behaviour) => behaviour switch
     {
-        "explota_al_morir" => "Pista: mátalo a distancia o quema sus esporas.",
+        "explota_al_morir" => "Pista: de lejos, o quema sus esporas.",
         "bloquea_de_frente" => "Pista: un Impacto de frente la voltea.",
         "regenera_en_moho" => "Pista: quema el musgo y usa Luz.",
-        "voltear_para_exponer" => "Pista: el Corte no le hace nada. Voltéalo.",
-        "embiste" => "Pista: esquiva y que choque contra un muro.",
+        "voltear_para_exponer" => "Pista: inmune al Corte. Voltéalo.",
+        "embiste" => "Pista: que choque contra un muro.",
         "runa_refleja" => "Pista: rompe su runa con Perforación.",
-        "guardian_musgoso" => "Pista: apaga las runas con la Lanza de luz.",
+        "guardian_musgoso" => "Pista: apaga las runas con la Lanza.",
         _ => "",
     };
 
