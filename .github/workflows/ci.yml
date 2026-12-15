@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+jobs:
+  build-and-test:
+    name: Compilar y probar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restaurar
+        run: dotnet restore LaUltimaLlama.sln
+
+      - name: Compilar (incluye el proyecto Godot)
+        run: dotnet build LaUltimaLlama.sln --no-restore -c Release
+
+      - name: Pruebas
+        run: dotnet test LaUltimaLlama.sln --no-build -c Release --logger "console;verbosity=normal"
+
+      - name: Reglas de capas
+        run: |
+          set -e
+          if grep -rln --include=*.cs -E '^\s*using\s+Godot\b' src/Domain src/Application src/Infrastructure; then
+            echo "::error::Solo src/Game puede usar Godot (docs/arquitectura.md)"; exit 1; fi
+          if grep -rln --include=*.cs -E 'LaUltimaLlama\.(Application|Infrastructure|Game)\b' src/Domain; then
+            echo "::error::Domain no puede depender de otros proyectos"; exit 1; fi
+          if grep -rln --include=*.cs -E 'LaUltimaLlama\.(Infrastructure|Game)\b' src/Application; then
+            echo "::error::Application solo puede depender de Domain"; exit 1; fi

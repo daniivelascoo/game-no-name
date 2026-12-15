@@ -4,3 +4,8 @@ obj/
 .vs/
 .idea/
 *.user
+
+# Claude Code: ajustes personales (no se comparten)
+.claude/settings.local.json
+# Python
+__pycache__/
