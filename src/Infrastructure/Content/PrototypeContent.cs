@@ -18,7 +18,12 @@ public sealed class PrototypeContent : IContentCatalog
     public static readonly WorldId Forest = new("bosque");
     public static readonly EnemyFamilyId Mushrooms = new("setas");
     public static readonly EnemyFamilyId Beetles = new("escarabajos");
+    public static readonly EnemyFamilyId Guardian = new("guardian_musgoso");
     public static readonly CharacterClassId Tilo = new("tilo");
+    public static readonly CharacterClassId Brena = new("brena");
+    public static readonly CharacterClassId Ix = new("ix");
+    public static readonly CharacterClassId Nox = new("nox");
+    public static readonly CharacterClassId Maela = new("maela");
 
     private readonly Dictionary<AttackId, AttackDefinition> _attacks;
     private readonly Dictionary<EnemyFamilyId, EnemyFamily> _families;
@@ -55,12 +60,46 @@ public sealed class PrototypeContent : IContentCatalog
                 Form("Escarabajo Cornudo", 20, 39, health: 90, guard: 60, Resistances.Of((Slash, 0), (Pierce, 0.5)), "embiste"),
                 Form("Escarabajo Rúnico", 40, 60, health: 260, guard: 140, Resistances.Of((Slash, 0)), "runa_refleja"),
             ]),
+            new EnemyFamily(Guardian, "El Guardián Musgoso",
+            [
+                new EnemyForm("El Guardián Musgoso", new LevelRange(1, 60), 900, 25, 200, 4,
+                    Resistances.Of((Poison, 0), (Slash, 0.75)), "guardian_musgoso", StatusSet.Empty),
+            ]),
         }.ToDictionary(f => f.Id);
 
         _characters = new[]
         {
             new CharacterClass(Tilo, "Tilo", "El Farolero", CharacterRole.Balanced, "Luz del farol", "revelar",
-                [new("tajo"), new("volteo"), new("llamarada"), new("destello")]),
+                [new("tajo"), new("volteo"), new("llamarada"), new("destello")])
+            {
+                PassiveText = "Revelar: el farol muestra el punto débil de los enemigos cercanos.",
+                Goal = "Encontrar a su abuelo, que bajó al Abismo y no volvió.",
+                Difficulty = 1,
+            },
+            new CharacterClass(Brena, "Brena", "La Guardiana", CharacterRole.Defender, "Guardia", "parada_perfecta", [])
+            {
+                PassiveText = "Parada perfecta: bloquear a tiempo aturde y devuelve el golpe.",
+                Goal = "Rescatar lo que quede de la ciudad que el Abismo se tragó.",
+                Difficulty = 2, IsAvailable = false,
+            },
+            new CharacterClass(Ix, "Ix", "El Arcanista de Ceniza", CharacterRole.Elementalist, "Maná", "resonancia", [])
+            {
+                PassiveText = "Resonancia: dos elementos distintos seguidos hacen un 30 % más.",
+                Goal = "Demostrar que el poder del Abismo se puede dominar.",
+                Difficulty = 3, IsAvailable = false,
+            },
+            new CharacterClass(Nox, "Nox", "La Acechadora", CharacterRole.Assassin, "Sombra", "penumbra", [])
+            {
+                PassiveText = "Penumbra: invisible en la oscuridad; su primer golpe es crítico.",
+                Goal = "Recuperar el fragmento de la Llama que robó y perdió.",
+                Difficulty = 3, IsAvailable = false,
+            },
+            new CharacterClass(Maela, "Maela", "La Alquimista", CharacterRole.Support, "Reactivos", "destilacion", [])
+            {
+                PassiveText = "Destilación: cada poción tiene doble efecto y se puede lanzar.",
+                Goal = "Encontrar la cura de la corrupción que crea a los monstruos.",
+                Difficulty = 2, IsAvailable = false,
+            },
         }.ToDictionary(c => c.Id);
 
         _worlds = new Dictionary<WorldId, WorldDefinition>
@@ -82,6 +121,8 @@ public sealed class PrototypeContent : IContentCatalog
     public WorldDefinition GetWorld(WorldId id) => Find(_worlds, id, "mundo");
 
     public IEnumerable<AttackDefinition> AllAttacks => _attacks.Values;
+
+    public IEnumerable<EnemyFamily> AllFamilies => _families.Values;
 
     private static TValue Find<TKey, TValue>(Dictionary<TKey, TValue> source, TKey key, string what) where TKey : notnull =>
         source.TryGetValue(key, out var value) ? value : throw new KeyNotFoundException($"No existe el {what} «{key}».");

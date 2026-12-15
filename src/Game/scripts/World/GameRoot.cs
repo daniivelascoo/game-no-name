@@ -1,0 +1,689 @@
+using LaUltimaLlama.Game.Dev;
+using Godot;
+using LaUltimaLlama.Application.Ports;
+using LaUltimaLlama.Application.UseCases;
+using LaUltimaLlama.Domain.Ai;
+using LaUltimaLlama.Domain.Combat;
+using LaUltimaLlama.Domain.Combat.Combos;
+using LaUltimaLlama.Domain.Enemies;
+using LaUltimaLlama.Domain.Expeditions;
+using LaUltimaLlama.Domain.Loadouts;
+using LaUltimaLlama.Domain.Players;
+using LaUltimaLlama.Domain.Rooms;
+using LaUltimaLlama.Domain.Shared;
+using LaUltimaLlama.Game.Actors;
+using LaUltimaLlama.Game.Boot;
+using LaUltimaLlama.Game.Combat;
+using LaUltimaLlama.Game.Composition;
+using LaUltimaLlama.Game.Ui;
+using LaUltimaLlama.Infrastructure.Content;
+
+namespace LaUltimaLlama.Game.World;
+
+/// <summary>
+/// Raíz de la partida. Genera el mapa con el dominio, monta cada sala, conecta actores y efectos,
+/// y gestiona los cambios de sala, el Santuario, la muerte y el pago.
+/// </summary>
+public partial class GameRoot : Node2D, IArena
+{
+    private const string World = "bosque";
+    private const float SanctuaryHoldSeconds = 2f;
+
+    private readonly WorldId _worldId = PrototypeContent.Forest;
+    private GameServices _services = null!;
+    private FloorGenerator _generator = null!;
+    private IReadOnlyList<RoomTemplate> _templates = [];
+    private BrainRegistry _brains = null!;
+    private EnemyCombat _combat = null!;
+    private WorldDefinitionView _world = null!;
+    private RoomTemplate _sanctuary = null!;
+
+    private RunState? _run;
+    private RoomView? _room;
+    private PlayerNode _hero = null!;
+    private Camera2D _camera = null!;
+    private Hud _hud = null!;
+    private CanvasLayer _ui = null!;
+    private ColorRect _fade = null!;
+    private Overlay? _overlay;
+    private bool _transitioning;
+    private bool _inSanctuary;
+    private GridPos _returnCell;
+    private Vector2 _returnPosition;
+    private float _lanternHold;
+    private int _spawnSeed;
+    private string _lastHint = "";
+    private Tween? _fadeTween;
+    private double _enteredAt;
+    private Reticle _reticle = null!;
+
+    public RoomView Room => _room!;
+    public RunState? Run => _run;
+    public PlayerNode Hero => _hero;
+
+    public override void _Ready()
+    {
+        InputSetup.Register();
+        _services = CompositionRoot.Services;
+        _templates = ContentFiles.Rooms(World);
+        _generator = new FloorGenerator(_templates);
+        _sanctuary = ContentFiles.Single($"res://content/worlds/{World}/santuario.room");
+        _brains = BrainRegistry.Default();
+        _combat = new EnemyCombat(new CombatResolver(ComboResolver.Default()));
+        _world = new WorldDefinitionView(_services.Content.GetWorld(_worldId));
+
+        AddChild(new CanvasModulate { Color = new Color(0.5f, 0.55f, 0.62f) });
+        _camera = new Camera2D { PositionSmoothingEnabled = true, PositionSmoothingSpeed = 9 };
+        _ui = new CanvasLayer { Layer = 10 };
+        AddChild(_ui);
+        _hud = new Hud { Content = _services.Content };
+        _ui.AddChild(_hud);
+        _reticle = new Reticle();
+        _ui.AddChild(_reticle);
+        _fade = new ColorRect { Color = new Color(0, 0, 0, 0), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _fade.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _ui.AddChild(_fade);
+
+        _ = BeginExpeditionAsync();
+    }
+
+    // ---------------------------------------------------------------- expedición
+
+    /// <summary>
+    /// Primera pantalla al abrir el juego: continuar la expedición a medias, elegir Portador
+    /// (primera partida o pago ya hecho) o el menú de la llama apagada.
+    /// </summary>
+    private async Task BeginExpeditionAsync()
+    {
+        try
+        {
+            var launch = await _services.GetLaunchState.ExecuteAsync();
+            switch (launch.Step)
+            {
+                case LaunchStep.Resume:
+                    NewRun(launch.Resumed!.Expedition, launch.Resumed.Seed);
+                    break;
+                case LaunchStep.ChooseCharacter:
+                    ShowCharacterSelect(launch.Seed);
+                    break;
+                default:
+                    var overlay = new RekindleOverlay(launch.Price, launch.Seed);
+                    overlay.PayRequested += async newSeed => await PayAndContinueAsync(overlay, false, newSeed, launch.Seed);
+                    ShowOverlay(overlay);
+                    break;
+            }
+        }
+        catch (Exception e)
+        {
+            GD.PushError(e.ToString());
+        }
+    }
+
+    private void ShowCharacterSelect(int seed)
+    {
+        var overlay = new CharacterSelectOverlay(_services.Content.AllCharacters, seed);
+        overlay.Chosen += async character => await StartExpeditionAsync(overlay, character);
+        ShowOverlay(overlay);
+    }
+
+    private async Task StartExpeditionAsync(CharacterSelectOverlay overlay, CharacterClassId character)
+    {
+        overlay.Busy = true;
+        overlay.Status = "Encendiendo el farol...";
+        var started = await _services.StartExpedition.ExecuteAsync(character, _worldId);
+        if (!started.IsSuccess)
+        {
+            overlay.Status = started.Error ?? "";
+            overlay.Busy = false;
+            return;
+        }
+        NewRun(started.Value!.Expedition, started.Value.Seed);
+    }
+
+    private void NewRun(Expedition expedition, int seed)
+    {
+        var character = _services.Content.GetCharacter(expedition.Character);
+        var learned = ((PrototypeContent)_services.Content).AllAttacks
+            .Where(a => a.UnlockedBy is null).Select(a => a.Id).ToHashSet();
+        var loadout = new Loadout();
+        for (var i = 0; i < character.StartingAttacks.Count && i < Loadout.ActiveSlots; i++)
+            loadout.Equip(i, character.StartingAttacks[i], learned);
+
+        // Misma semilla = misma partida: el número de expedición no cambia el mapa ni los niveles.
+        var settings = new FloorSettings(_world.Definition.Families, ExpeditionNumber: 1);
+        var plan = _generator.Generate(seed, settings);
+        _run = new RunState(expedition, plan, new Player(), loadout, learned);
+        _hud.Run = _run;
+        _overlay?.QueueFree();
+        _overlay = null;
+
+        // Estado de la partida anterior: la cámara se rescata antes de borrar al Tilo viejo,
+        // si no, se destruye con él y la nueva partida se queda sin cámara.
+        _camera.GetParent()?.RemoveChild(_camera);
+        if (_hero is not null) _hero.QueueFree();
+        _fadeTween?.Kill();
+        _fade.Color = new Color(0, 0, 0, 0);
+        _inSanctuary = false;
+        _transitioning = false;
+        _lanternHold = 0;
+        _hud.Boss = null;
+        _hud.SanctuaryHold = 0;
+        _hero = new PlayerNode { Name = "Tilo" };
+        _hero.Setup(_run.Player);
+        _hero.AddChild(_camera);
+        EnterRoom(plan.Start, null);
+    }
+
+    // ---------------------------------------------------------------- salas
+
+    private void EnterRoom(GridPos cell, Direction? cameFrom)
+    {
+        var run = _run!;
+        run.Current = cell;
+        run.Visited.Add(cell);
+        if (cameFrom is not null) run.Expedition.EnterRoom($"{run.Plan[cell].Depth + 1}-{run.Visited.Count}");
+        var planned = run.Plan[cell];
+        Vector2? spawnAt = null;
+        if (cameFrom is { } dir)
+        {
+            var door = planned.Template.Door(dir.Opposite());
+            spawnAt = RoomView.TileCenter(door.Entry.Step(dir)) + (door.Tiles.Count > 1 ? Half(dir) : Vector2.Zero);
+        }
+        BuildRoom(planned.Template, planned.Doors, run.ChestsOpened.Contains(cell), spawnAt);
+
+        if (!run.IsCleared(cell))
+        {
+            foreach (var spawn in planned.Spawns) SpawnEnemy(spawn.Family, spawn.Level, RoomView.TileCenter(spawn.Tile), false, null);
+            if (planned.Type == RoomType.Boss && planned.Template.BossSpawn is { } bossTile)
+            {
+                var level = Math.Clamp(1 + planned.Depth * 3, 1, 60);
+                var boss = SpawnEnemy(PrototypeContent.Guardian, level, RoomView.TileCenter(bossTile), true, null);
+                _hud.Boss = boss;
+                _hud.ShowBanner("El Guardián Musgoso");
+            }
+            _room!.SetLocked(_room.Enemies.Count > 0);
+        }
+        if (planned.Type != RoomType.Boss) _hud.ShowBanner(planned.Template.Name);
+    }
+
+    private static Vector2 Half(Direction d) => d is Direction.North or Direction.South ? new Vector2(8, 0) : new Vector2(0, 8);
+
+    private void BuildRoom(RoomTemplate template, IReadOnlySet<Direction> doors, bool chestOpened, Vector2? spawnAt)
+    {
+        _room?.QueueFree();
+        _hud.Boss = null;
+        _room = new RoomView { Name = "Sala" };
+        AddChild(_room);
+        _room.Build(template, doors, chestOpened);
+        if (_hero.GetParent() is { } parent) parent.RemoveChild(_hero);
+        _room.Actors.AddChild(_hero);
+        _hero.Position = spawnAt ?? RoomView.TileCenter(template.PlayerStart ?? template.Doors[0].Entry);
+        _hero.Velocity = Vector2.Zero;
+        var b = _room.Bounds;
+        _camera.LimitLeft = (int)b.Position.X;
+        _camera.LimitTop = (int)b.Position.Y;
+        _camera.LimitRight = (int)b.End.X;
+        _camera.LimitBottom = (int)b.End.Y;
+        _camera.ResetSmoothing();
+        FadeIn();
+    }
+
+    private EnemyNode SpawnEnemy(EnemyFamilyId familyId, int level, Vector2 at, bool boss, EnemyNode? summoner)
+    {
+        var family = _services.Content.GetFamily(familyId);
+        var enemy = family.Spawn(Math.Clamp(level, family.Levels.Min, family.Levels.Max));
+        var formIndex = family.Forms.ToList().IndexOf(enemy.Form);
+        var node = new EnemyNode { Position = at, Summoner = summoner };
+        node.Setup(this, enemy, _brains.Create(enemy.Form.BehaviourId, ++_spawnSeed), formIndex, boss);
+        _room!.Enemies.Add(node);
+        _room.Actors.AddChild(node);
+        return node;
+    }
+
+    private void TryLeaveRoom()
+    {
+        if (_transitioning || _inSanctuary || _room is null || _room.Locked || JustEntered) return;
+        var tile = RoomView.TileOf(_hero.Position);
+        foreach (var door in _room.Template.Doors.Where(d => _room.UsedDoors.Contains(d.Direction)))
+        {
+            if (!door.Tiles.Contains(tile)) continue;
+            var dir = door.Direction;
+            var moving = new Vector2(dir.Delta().X, dir.Delta().Y).Dot(_hero.Velocity) > 10;
+            if (!moving) continue;
+            _transitioning = true;
+            FadeOut(() =>
+            {
+                EnterRoom(_run!.Current.Step(dir), dir);
+                _transitioning = false;
+            });
+            return;
+        }
+    }
+
+    // ---------------------------------------------------------------- bucle
+
+    public override void _Process(double delta)
+    {
+        UpdateReticle();
+        if (_run is null || _room is null || _overlay is not null) return;
+        var dt = (float)delta;
+        _hud.BigMap = Input.IsActionPressed(InputSetup.Map);
+
+        if (_run.Player.IsDead)
+        {
+            if (!_hero.Frozen) _ = HandleDeathAsync();
+            return;
+        }
+
+        for (var slot = 0; slot < 4; slot++)
+            if (Input.IsActionJustPressed($"attack_{slot + 1}")) UseAttack(slot);
+
+        CleanupDefeated();
+        TryLeaveRoom();
+        HandleInteract();
+        HandleLantern(dt);
+    }
+
+    /// <summary>En juego el cursor es la mira; con un menú abierto vuelve el cursor normal.</summary>
+    private void UpdateReticle()
+    {
+        var playing = _run is not null && _overlay is null && _hero is { Frozen: false } && !_run.Player.IsDead;
+        Input.MouseMode = playing && !DevCapture.Active ? Input.MouseModeEnum.Hidden : Input.MouseModeEnum.Visible;
+        _reticle.Visible = playing;
+        if (!playing) return;
+        _reticle.Position = _hero.AimingWithStick || _hero.AimOverride is not null
+            ? _hero.GetGlobalTransformWithCanvas().Origin + _hero.Facing * 28
+            : GetViewport().GetMousePosition();
+    }
+
+    private void CleanupDefeated()
+    {
+        var room = _room!;
+        foreach (var enemy in room.Enemies.Where(e => e.Model.IsDefeated).ToList())
+        {
+            room.Enemies.Remove(enemy);
+            _run!.Expedition.RecordEnemyDefeated();
+            enemy.PlayDeath();
+            if (enemy.IsBoss) OnBossDefeated();
+        }
+        if (room.Locked && room.Enemies.Count == 0 && !_inSanctuary)
+        {
+            room.SetLocked(false);
+            _run!.Cleared.Add(_run.Current);
+            _run.Expedition.RecordRoomCleared();
+            _hud.ShowBanner("Sala despejada");
+        }
+    }
+
+    private void HandleInteract()
+    {
+        var hint = "";
+        if (_inSanctuary)
+        {
+            var mesa = _sanctuary.Chests[0];
+            if (_hero.Position.DistanceTo(RoomView.TileCenter(mesa)) < 22)
+            {
+                hint = "[E] Mesa de Ataques";
+                if (Input.IsActionJustPressed(InputSetup.Interact)) OpenLoadout();
+            }
+            else hint = "[F] Volver";
+        }
+        else if (_run!.Room.Type == RoomType.Treasure && !_run.ChestsOpened.Contains(_run.Current))
+        {
+            var chest = _run.Room.Template.Chests[0];
+            if (_hero.Position.DistanceTo(RoomView.TileCenter(chest)) < 22)
+            {
+                hint = "[E] Abrir el cofre";
+                if (Input.IsActionJustPressed(InputSetup.Interact))
+                {
+                    _run.ChestsOpened.Add(_run.Current);
+                    _room!.OpenChest(chest);
+                    _run.Player.Heal(_run.Player.MaxHalfHearts);
+                    Popup("+ Corazones y luz", RoomView.TileCenter(chest), UiStyle.Gold);
+                }
+            }
+        }
+        _hud.Hint = hint;
+        _lastHint = hint;
+    }
+
+    private void HandleLantern(float dt)
+    {
+        var canUse = !_inSanctuary && _run!.IsCleared(_run.Current) && _run.Room.Type != RoomType.Boss;
+        if (_inSanctuary && Input.IsActionJustPressed(InputSetup.Lantern))
+        {
+            LeaveSanctuary();
+            return;
+        }
+        _lanternHold = canUse && Input.IsActionPressed(InputSetup.Lantern) ? _lanternHold + dt : 0;
+        _hud.SanctuaryHold = Math.Clamp(_lanternHold / SanctuaryHoldSeconds, 0, 1);
+        if (_lanternHold >= SanctuaryHoldSeconds)
+        {
+            _lanternHold = 0;
+            _hud.SanctuaryHold = 0;
+            EnterSanctuary();
+        }
+    }
+
+    // ---------------------------------------------------------------- combate
+
+    private void UseAttack(int slot)
+    {
+        var run = _run!;
+        if (run.Loadout.Active[slot] is not { } id) return;
+        var definition = _services.Content.GetAttack(id);
+        var attack = new DataDrivenAttack(definition);
+        if (!run.Player.Use(attack))
+        {
+            if (run.Player.Light < attack.Cost) Popup("Sin luz", _hero.Position + new Vector2(0, -16), UiStyle.Muted);
+            return;
+        }
+        var hit = attack.Resolve(new AttackContext());
+        _hero.PlayAttack();
+        var visual = AttackVisuals.For(id);
+        var facing = _hero.Facing;
+        var origin = _hero.Position;
+        var color = UiStyle.For(definition.Type);
+
+        switch (visual.Shape)
+        {
+            case AttackShape.Projectile:
+                _room!.Effects.AddChild(new PlayerProjectile(this, definition, hit, facing, visual) { Position = origin + facing * 6 });
+                break;
+            case AttackShape.Nova:
+                _room!.Effects.AddChild(new SwingFx(visual.Shape, visual.Range, 0, color) { Position = origin });
+                foreach (var e in _room.Enemies.ToList())
+                    if (e.Position.DistanceTo(origin) <= visual.Range + e.Radius) StrikeEnemy(e, hit, origin);
+                break;
+            default:
+                _room!.Effects.AddChild(new SwingFx(visual.Shape, visual.Range, facing.Angle(), color) { Position = origin });
+                var cos = MathF.Cos(Mathf.DegToRad(visual.HalfAngleDegrees));
+                foreach (var e in _room.Enemies.ToList())
+                {
+                    var to = e.Position - origin;
+                    if (to.Length() > visual.Range + e.Radius) continue;
+                    if (to.Length() > 6 && facing.Dot(to.Normalized()) < cos) continue;
+                    StrikeEnemy(e, hit, origin);
+                }
+                if (definition.Type == DamageType.Fire)
+                {
+                    var center = origin + facing * visual.Range * 0.6f;
+                    _room.BurnMoss(center, visual.Range * 0.6f);
+                    foreach (var cloud in _room.Effects.GetChildren().OfType<SporeCloudNode>())
+                        if (cloud.Position.DistanceTo(center) < visual.Range * 0.7f + cloud.Radius) cloud.Burn();
+                }
+                break;
+        }
+    }
+
+    public void StrikeEnemy(EnemyNode enemy, Hit hit, Vector2 from)
+    {
+        if (enemy.Model.IsDefeated) return;
+        var result = _combat.Strike(hit, enemy.Model, enemy.Brain,
+            new Vec2(from.X, from.Y), new Vec2(enemy.Position.X, enemy.Position.Y), _world.Definition.Affinity);
+        enemy.Flash();
+        var at = enemy.Position + new Vector2(0, -enemy.Radius - 8);
+        if (result.Reflected) Popup("Reflejado", at, UiStyle.Muted);
+        else if (result.Outcome.Nullified) Popup("Inmaterial", at, UiStyle.Muted);
+        else Popup(result.Outcome.DamageDealt.ToString(), at, result.Outcome.DamageDealt == 0 ? UiStyle.Muted : UiStyle.Ink);
+        if (result.Outcome.GuardBroken)
+        {
+            Popup("¡Guardia rota!", at + new Vector2(0, -10), UiStyle.Gold);
+            _run!.Expedition.RecordGuardBroken();
+        }
+        if (result.Outcome.Combo is { } combo) Popup(UiStyle.Name(combo), at + new Vector2(0, -20), new Color("FFE45C"));
+        foreach (var action in result.DeathActions) Execute(action, enemy);
+        var knock = (enemy.Position - from).Normalized() * (enemy.IsBoss ? 2 : 6);
+        enemy.Position += knock;
+    }
+
+    public void Execute(EnemyAction action, EnemyNode source)
+    {
+        var room = _room!;
+        switch (action)
+        {
+            case FireProjectile p:
+                room.Effects.AddChild(new EnemyProjectile(this, new Vector2(p.Direction.X, p.Direction.Y), p.Speed, p.HalfHearts, p.Type)
+                    { Position = source.Position });
+                break;
+            case SporeCloud c:
+                room.Effects.AddChild(new SporeCloudNode(this, c.Radius, c.Duration, c.HalfHeartsPerSecond) { Position = new Vector2(c.At.X, c.At.Y) });
+                break;
+            case RootSpikes r:
+                room.Effects.AddChild(new RootSpikesNode(this, r.Delay, r.Radius, r.HalfHearts) { Position = new Vector2(r.At.X, r.At.Y) });
+                break;
+            case SpawnMinions m:
+                for (var i = 0; i < m.Count; i++)
+                {
+                    var offset = Vector2.FromAngle(i * MathF.Tau / m.Count + (float)GD.RandRange(0, 1)) * 20;
+                    SpawnEnemy(m.Family, m.Level, source.Position + offset, false, source);
+                }
+                room.SetLocked(true);
+                break;
+            case BossPhaseChanged phase:
+                room.SetRunesLit(phase.Phase == 2);
+                _hud.ShowBanner(phase.Phase == 2 ? "¡Las runas se encienden!" : "¡El corazón del Guardián se abre!");
+                break;
+        }
+    }
+
+    public void HurtPlayer(int halfHearts)
+    {
+        if (_run!.Player.TakeHit(halfHearts))
+        {
+            _hero.PlayHurt();
+            Popup($"-{halfHearts}", _hero.Position + new Vector2(0, -14), UiStyle.Danger);
+            _camera.Offset = new Vector2((float)GD.RandRange(-2, 2), (float)GD.RandRange(-2, 2));
+            GetTree().CreateTimer(0.08).Timeout += () => _camera.Offset = Vector2.Zero;
+        }
+    }
+
+    public void Popup(string text, Vector2 at, Color color)
+    {
+        _room?.Effects.AddChild(new FloatingText(text, color) { Position = at });
+    }
+
+    private void OnBossDefeated()
+    {
+        _run!.BossDefeated = true;
+        _room!.SetRunesLit(false);
+        var victory = new VictoryOverlay();
+        victory.Continue += () =>
+        {
+            victory.QueueFree();
+            _overlay = null;
+        };
+        ShowOverlay(victory);
+    }
+
+    // ---------------------------------------------------------------- santuario
+
+    private void EnterSanctuary()
+    {
+        _transitioning = true;
+        FadeOut(() =>
+        {
+            _returnCell = _run!.Current;
+            _returnPosition = _hero.Position;
+            _inSanctuary = true;
+            BuildRoom(_sanctuary, new HashSet<Direction>(), false, null);
+            _room!.OpenChest(_sanctuary.Chests[0]);
+            _hud.ShowBanner("Santuario: la Cabaña de Raíces");
+            _transitioning = false;
+        });
+    }
+
+    private void LeaveSanctuary()
+    {
+        _transitioning = true;
+        FadeOut(() =>
+        {
+            _inSanctuary = false;
+            var planned = _run!.Plan[_returnCell];
+            BuildRoom(planned.Template, planned.Doors, _run.ChestsOpened.Contains(_returnCell), _returnPosition);
+            _transitioning = false;
+        });
+    }
+
+    private void OpenLoadout()
+    {
+        var overlay = new LoadoutOverlay(_services.EquipAttack, _services.Content, _run!.Loadout, _run.Learned, _worldId);
+        overlay.Closed += () =>
+        {
+            overlay.QueueFree();
+            _overlay = null;
+            _hero.Frozen = false;
+        };
+        _hero.Frozen = true;
+        ShowOverlay(overlay);
+    }
+
+    // ---------------------------------------------------------------- muerte y pago
+
+    private async Task HandleDeathAsync()
+    {
+        _hero.Frozen = true;
+        var killer = _room!.Enemies.OrderBy(e => e.Position.DistanceTo(_hero.Position)).FirstOrDefault();
+        var name = killer?.Model.Name ?? "El Bosque";
+        var level = killer?.Model.Level ?? 1;
+        try
+        {
+            var result = await _services.ResolveDeath.ExecuteAsync(_run!.Expedition, name, level);
+            if (!result.IsSuccess) return;
+            var hint = killer is null ? "" : HintFor(killer.Model.Form.BehaviourId);
+            var overlay = new DeathOverlay(result.Value!, hint);
+            var screen = result.Value!;
+            overlay.PayRequested += async newSeed => await PayAndContinueAsync(overlay, screen.HasUnusedTicket, newSeed, screen.Seed);
+            ShowOverlay(overlay);
+        }
+        catch (Exception e)
+        {
+            GD.PushError(e.ToString());
+        }
+    }
+
+    /// <summary>
+    /// Pago desde el menú de muerte. Con «Reiniciar semilla» se genera un mapa nuevo tras pagar;
+    /// en los dos casos se vuelve a elegir Portador y se empieza desde cero.
+    /// </summary>
+    private async Task PayAndContinueAsync(PaymentOverlay overlay, bool hasTicket, bool newSeed, int seed)
+    {
+        overlay.Busy = true;
+        overlay.Status = "Conectando con la tienda...";
+        if (!hasTicket)
+        {
+            var paid = await _services.PurchaseExpedition.ExecuteAsync();
+            if (!paid.IsSuccess)
+            {
+                overlay.Status = paid.Error ?? "No se ha completado el pago.";
+                overlay.Busy = false;
+                return;
+            }
+        }
+        if (newSeed)
+        {
+            var rerolled = await _services.RerollSeed.ExecuteAsync();
+            if (!rerolled.IsSuccess)
+            {
+                overlay.Status = rerolled.Error ?? "";
+                overlay.Busy = false;
+                return;
+            }
+            seed = rerolled.Value;
+        }
+        ShowCharacterSelect(seed);
+    }
+
+    private static string HintFor(string behaviour) => behaviour switch
+    {
+        "explota_al_morir" => "Pista: de lejos, o quema sus esporas.",
+        "bloquea_de_frente" => "Pista: un Impacto de frente la voltea.",
+        "regenera_en_moho" => "Pista: quema el musgo y usa Luz.",
+        "voltear_para_exponer" => "Pista: inmune al Corte. Voltéalo.",
+        "embiste" => "Pista: que choque contra un muro.",
+        "runa_refleja" => "Pista: rompe su runa con Perforación.",
+        "guardian_musgoso" => "Pista: apaga las runas con la Lanza.",
+        _ => "",
+    };
+
+    // ---------------------------------------------------------------- desarrollo
+
+    /// <summary>Solo para pruebas: salta a la arena del jefe, al tesoro o al Santuario.</summary>
+    public void DebugGoTo(string where)
+    {
+        if (_run is null || _transitioning) return;
+        if (where.StartsWith("sala:"))
+        {
+            var template = _templates.First(t => t.Id == where[5..]);
+            BuildRoom(template, template.DoorDirections, false, null);
+            _room!.SetLocked(false);
+            return;
+        }
+        if (where == "santuario")
+        {
+            _run.Cleared.Add(_run.Current);
+            _room!.SetLocked(false);
+            EnterSanctuary();
+            return;
+        }
+        var type = where == "jefe" ? RoomType.Boss : RoomType.Treasure;
+        var target = _run.Plan.Rooms.Values.First(r => r.Type == type);
+        var dir = target.Doors.First();
+        FadeOut(() => EnterRoom(target.Cell, dir.Opposite()));
+    }
+
+    /// <summary>Solo para pruebas: recupera la vida cada fotograma.</summary>
+    public bool DebugGodMode { get; set; }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (DebugGodMode) _run?.Player.Heal(99);
+    }
+
+    public void DebugOpenLoadout() => OpenLoadout();
+
+    /// <summary>Solo para pruebas: mata a Tilo para probar la muerte y el pago.</summary>
+    public void DebugKill()
+    {
+        DebugGodMode = false;
+        _run?.Player.TakeHit(999);
+    }
+
+    // ---------------------------------------------------------------- utilidades
+
+    private void ShowOverlay(Overlay overlay)
+    {
+        if (_overlay is not null && _overlay != overlay) _overlay.QueueFree();
+        _overlay = overlay;
+        _ui.AddChild(overlay);
+        _ui.MoveChild(_fade, -1);
+    }
+
+    private void FadeOut(Action then)
+    {
+        _hero.Frozen = true;
+        _fadeTween?.Kill();
+        _fadeTween = CreateTween();
+        _fadeTween.TweenProperty(_fade, "color:a", 1f, 0.18f);
+        _fadeTween.TweenCallback(Callable.From(then));
+    }
+
+    private void FadeIn()
+    {
+        _hero.Frozen = false;
+        _enteredAt = Time.GetTicksMsec() / 1000.0;
+        // Se crea en el siguiente fotograma para no competir con el fundido que acaba de llamar a este método.
+        Callable.From(() =>
+        {
+            _fadeTween?.Kill();
+            _fadeTween = CreateTween();
+            _fadeTween.TweenProperty(_fade, "color:a", 0f, 0.25f);
+        }).CallDeferred();
+    }
+
+    /// <summary>Recién entrado en una sala no se puede salir: evita idas y venidas por la misma puerta.</summary>
+    private bool JustEntered => Time.GetTicksMsec() / 1000.0 - _enteredAt < 0.5;
+}
+
+/// <summary>Atajo de lectura para los datos del mundo actual.</summary>
+public sealed record WorldDefinitionView(WorldDefinition Definition);

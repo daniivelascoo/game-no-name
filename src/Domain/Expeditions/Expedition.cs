@@ -42,6 +42,18 @@ public sealed class Expedition
     public int EnemiesDefeated { get; private set; }
     public int GuardsBroken { get; private set; }
 
+    /// <summary>Recupera una expedición guardada al volver a abrir el juego.</summary>
+    public static Expedition Restore(
+        int number, CharacterClassId character, WorldId world, DateTimeOffset startedAt,
+        string room, int roomsCleared, int enemiesDefeated, int guardsBroken) =>
+        new(number, character, world, startedAt)
+        {
+            CurrentRoom = room,
+            RoomsCleared = roomsCleared,
+            EnemiesDefeated = enemiesDefeated,
+            GuardsBroken = guardsBroken,
+        };
+
     public void EnterRoom(string room) => CurrentRoom = room;
     public void RecordRoomCleared() => RoomsCleared++;
     public void RecordEnemyDefeated() => EnemiesDefeated++;

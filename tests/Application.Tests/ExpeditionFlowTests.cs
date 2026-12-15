@@ -8,7 +8,7 @@ namespace LaUltimaLlama.Application.Tests;
 
 public class ExpeditionFlowTests
 {
-    private static StartExpedition Start(TestGame g) => new(g.Saves, g.Issuer, g.Content, g.Clock);
+    private static StartExpedition Start(TestGame g) => new(g.Saves, g.Issuer, g.Content, g.Clock, g.Seeds);
     private static ResolveDeath Death(TestGame g) => new(g.Saves, g.Store, g.Events, g.Clock);
     private static PurchaseExpedition Buy(TestGame g) => new(g.Store, g.Issuer, g.Saves);
 
@@ -20,7 +20,7 @@ public class ExpeditionFlowTests
         var result = await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest);
 
         Assert.True(result.IsSuccess);
-        Assert.Equal(1, result.Value!.Number);
+        Assert.Equal(1, result.Value!.Expedition.Number);
     }
 
     [Fact]
@@ -29,7 +29,7 @@ public class ExpeditionFlowTests
         using var game = new TestGame();
         var died = new List<PlayerDied>();
         game.Events.Subscribe<PlayerDied>(died.Add);
-        var expedition = (await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest)).Value!;
+        var expedition = (await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest)).Value!.Expedition;
         expedition.EnterRoom("3-2");
         expedition.RecordEnemyDefeated();
         game.Clock.Now = game.Clock.Now.AddMinutes(24);
@@ -50,7 +50,7 @@ public class ExpeditionFlowTests
     public async Task Second_expedition_needs_a_ticket()
     {
         using var game = new TestGame();
-        var first = (await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest)).Value!;
+        var first = (await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest)).Value!.Expedition;
         await Death(game).ExecuteAsync(first, "Brotín", 3);
 
         var second = await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest);
@@ -62,7 +62,7 @@ public class ExpeditionFlowTests
     public async Task Paying_gives_one_ticket_that_is_consumed_on_start()
     {
         using var game = new TestGame();
-        var first = (await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest)).Value!;
+        var first = (await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest)).Value!.Expedition;
         await Death(game).ExecuteAsync(first, "Brotín", 3);
 
         var paid = await Buy(game).ExecuteAsync();
@@ -71,7 +71,7 @@ public class ExpeditionFlowTests
 
         Assert.True(paid.IsSuccess);
         Assert.True(second.IsSuccess);
-        Assert.Equal(2, second.Value!.Number);
+        Assert.Equal(2, second.Value!.Expedition.Number);
         Assert.False(third.IsSuccess);
     }
 
@@ -98,5 +98,117 @@ public class ExpeditionFlowTests
 
         Assert.Equal(1, delivered);
         Assert.Single((await game.Saves.LoadOrderAsync()).Tickets);
+    }
+
+    [Fact]
+    public async Task An_unfinished_expedition_is_resumed_with_its_seed_and_without_paying()
+    {
+        using var game = new TestGame();
+        var started = await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest);
+
+        var resumed = await new ResumeExpedition(game.Saves).ExecuteAsync();
+
+        Assert.NotNull(resumed);
+        Assert.Equal(started.Value!.Expedition.Number, resumed!.Expedition.Number);
+        Assert.Equal(started.Value.Seed, resumed.Seed);
+    }
+
+    [Fact]
+    public async Task Nothing_to_resume_after_dying()
+    {
+        using var game = new TestGame();
+        var first = (await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest)).Value!.Expedition;
+        await Death(game).ExecuteAsync(first, "Brotín", 3);
+
+        Assert.Null(await new ResumeExpedition(game.Saves).ExecuteAsync());
+    }
+
+    private static RerollSeed Reroll(TestGame g) => new(g.Saves, g.Seeds);
+
+    private static async Task<StartedExpedition> DieAndPay(TestGame game, StartedExpedition run, bool newSeed)
+    {
+        await Death(game).ExecuteAsync(run.Expedition, "Brotín", 3);
+        Assert.True((await Buy(game).ExecuteAsync()).IsSuccess);
+        if (newSeed) Assert.True((await Reroll(game).ExecuteAsync()).IsSuccess);
+        return (await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest)).Value!;
+    }
+
+    [Fact]
+    public async Task The_seed_is_kept_after_dying_unless_the_player_rerolls_it()
+    {
+        using var game = new TestGame();
+        var first = (await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest)).Value!;
+
+        var retry = await DieAndPay(game, first, newSeed: false);
+        Assert.Equal(first.Seed, retry.Seed);
+
+        var fresh = await DieAndPay(game, retry, newSeed: true);
+        Assert.NotEqual(first.Seed, fresh.Seed);
+
+        var retryFresh = await DieAndPay(game, fresh, newSeed: false);
+        Assert.Equal(fresh.Seed, retryFresh.Seed);
+    }
+
+    [Fact]
+    public async Task Rerolling_the_seed_requires_paying()
+    {
+        using var game = new TestGame();
+        var first = (await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest)).Value!;
+        await Death(game).ExecuteAsync(first.Expedition, "Brotín", 3);
+
+        var result = await Reroll(game).ExecuteAsync();
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(first.Seed, (await game.Saves.LoadOrderAsync()).Seed);
+    }
+
+    [Fact]
+    public async Task Rerolling_the_seed_is_not_allowed_during_an_expedition()
+    {
+        using var game = new TestGame();
+        await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest);
+
+        Assert.False((await Reroll(game).ExecuteAsync()).IsSuccess);
+    }
+
+    [Fact]
+    public async Task The_death_screen_shows_the_seed()
+    {
+        using var game = new TestGame();
+        var first = (await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest)).Value!;
+
+        var screen = await Death(game).ExecuteAsync(first.Expedition, "Brotín", 3);
+
+        Assert.Equal(first.Seed, screen.Value!.Seed);
+    }
+
+    [Fact]
+    public async Task A_portador_that_is_not_available_yet_cannot_start()
+    {
+        using var game = new TestGame();
+
+        var result = await Start(game).ExecuteAsync(PrototypeContent.Nox, PrototypeContent.Forest);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(0, (await game.Saves.LoadOrderAsync()).ExpeditionsStarted);
+    }
+
+    [Fact]
+    public async Task Launch_goes_to_character_select_first_then_to_the_death_menu_after_dying()
+    {
+        using var game = new TestGame();
+        var launch = new GetLaunchState(game.Saves, new ResumeExpedition(game.Saves), game.Store);
+        Assert.Equal(LaunchStep.ChooseCharacter, (await launch.ExecuteAsync()).Step);
+
+        var first = (await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest)).Value!;
+        Assert.Equal(LaunchStep.Resume, (await launch.ExecuteAsync()).Step);
+
+        await Death(game).ExecuteAsync(first.Expedition, "Brotín", 3);
+        var afterDeath = await launch.ExecuteAsync();
+        Assert.Equal(LaunchStep.Rekindle, afterDeath.Step);
+        Assert.Equal(first.Seed, afterDeath.Seed);
+
+        await Buy(game).ExecuteAsync();
+        Assert.Equal(LaunchStep.ChooseCharacter, (await launch.ExecuteAsync()).Step);
     }
 }
