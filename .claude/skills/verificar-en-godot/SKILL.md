@@ -14,7 +14,9 @@ godot --headless --path src/Game --import              # importa el arte nuevo (
 - Si borras `src/Game/.godot`, vuelve a compilar antes de ejecutar: el ensamblado compilado vive ahí.
 - Para empezar desde cero, borra el guardado: Linux `~/.local/share/godot/app_userdata/La Última Llama`,
   Windows `%APPDATA%\Godot\app_userdata\La Última Llama`.
-- Sin pantalla (servidor o CI): `xvfb-run -a godot --rendering-driver opengl3 …`. Los avisos de ALSA (audio) no son errores.
+- Sin pantalla (servidor o CI): `xvfb-run -a -s "-screen 0 1920x1080x24" godot --rendering-driver opengl3 …`. Los avisos de ALSA (audio) no son errores.
+- Las capturas salen a 480×270 (la resolución interna). Amplíalas ×2–×4 con NEAREST para revisarlas.
+- Para depurar la presentación HD-2D, vuelca a PNG `Hd2dView.Play` (mundo 2D) o la vista de efectos y compara.
 
 ## Ejecutar con capturas
 
@@ -28,7 +30,7 @@ godot --path src/Game -- --capture=/tmp/cap --at=1.5,3,5 [opciones]
 | `--god` | No pierde vida |
 | `--goto=jefe`, `tesoro`, `santuario` o `sala:<id>` | Salta a esa sala |
 | `--mesa` | Abre la Mesa de Ataques |
-| `--mouse=x,y` | Fija la mira (coordenadas de 384×216) |
+| `--mouse=x,y` | Fija el ratón (coordenadas de 480×270); la mira aparece en el suelo debajo |
 | `--die=2,10` | Muere en esos segundos |
 | `--keys=2:interact,3:move_down` | Pulsa acciones de `InputSetup` en esos segundos |
 

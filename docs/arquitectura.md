@@ -43,13 +43,28 @@ El hook `.claude/hooks/capas-limpias.mjs` rechaza cualquier edición que rompa e
 Composition/        Raíz de composición (autoload).
 ContentResources/   Recursos de Godot (.tres) para editar contenido en el inspector.
 content/worlds/     Salas .room y el contenido de cada mundo.
-art/                Sprites, tiles, fx, ui y fuentes 2D (tools/art), hasta el paso a 3D (tarea 18); luego models/ con .glb.
+art/                Sprites, iconos, héroes, fx, ui y fuentes (tools/art).
+shaders/            pixel_art.gdshader: filtro de pixel art del escenario 3D.
 scripts/Boot/       InputSetup (acciones) y DevCapture (opciones de desarrollo).
-scripts/World/      GameRoot (flujo de partida), RoomView, RunState, TileAtlas y SpriteSheets.
+scripts/World/      GameRoot (flujo de partida), RoomView, RunState, Hd2dView y RoomMeshes (presentación HD-2D), TileAtlas y SpriteSheets.
 scripts/Actors/     PlayerNode y EnemyNode.
 scripts/Combat/     AttackVisuals y efectos de combate.
 scripts/Ui/         HUD, pantallas superpuestas, selección de Portador, mira y estilo.
 ```
+
+## Presentación HD-2D
+
+La lógica del juego (salas, colisiones, IA y efectos) sigue en 2D, en píxeles, dentro de `Hd2dView.Play`, una
+SubViewport que no se ve directamente. `Hd2dView` la enseña en tres capas:
+
+1. **Escenario 3D** (`RoomMeshes`, construido a partir de las casillas de la sala), renderizado a 480×270 y pasado
+   por `shaders/pixel_art.gdshader`.
+2. **Efectos en el suelo**: la imagen de `Play` proyectada sobre un plano en el suelo 3D, en otra vista sin filtro.
+3. **Sprites**: los dibujos de cada actor (sprite, barras y avisos) se llevan a una capa 2D y se colocan cada fotograma
+   en la posición proyectada de sus pies, nítidos y ordenados por Y.
+
+Escala: 1 casilla (16 px) = 1 unidad 3D. `ToWorld`, `ToScreen` y `ToPlay` convierten entre el mundo 2D, el 3D y la
+pantalla; el ratón apunta con un rayo desde la cámara hasta el suelo.
 
 ## Guardado
 
@@ -68,4 +83,4 @@ scripts/Ui/         HUD, pantallas superpuestas, selección de Portador, mira y 
 ## Opciones de desarrollo (`DevCapture`)
 
 Se pasan tras `--` al ejecutar Godot: `--capture=<carpeta> --at=1,3`, `--autoplay`, `--god`,
-`--goto=jefe|tesoro|santuario|sala:<id>`, `--mesa`, `--mouse=x,y`, `--die=2,10` y `--keys=4:interact`.
+`--goto=jefe|tesoro|santuario|sala:<id>`, `--mesa`, `--mouse=x,y` (en 480×270), `--die=2,10` y `--keys=4:interact`.

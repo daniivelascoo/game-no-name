@@ -73,6 +73,7 @@ public partial class EnemyNode : CharacterBody2D
         _warning.Position = new Vector2(-4, -texture.GetHeight() + Radius - 18);
         _warning.Visible = false;
         AddChild(_warning);
+        AddChild(new EnemyBars(this));
         if (!IsBoss) AddChild(new LevelBadge(Model.Level, FormIndex) { Position = new Vector2(0, -texture.GetHeight() + Radius - 6) });
         if (IsBoss) AddChild(new PointLight2D { Texture = Fx.Light, Color = new Color("D8FF60"), Energy = 0.6f, TextureScale = 0.8f });
     }
@@ -181,16 +182,25 @@ public partial class EnemyNode : CharacterBody2D
         QueueRedraw();
     }
 
-    public override void _Draw()
+    /// <summary>Barras de vida y de guardia, bajo el enemigo.</summary>
+    internal void DrawBars(CanvasItem canvas)
     {
         if (IsBoss || Model.Health >= Model.MaxHealth) return;
         var width = 18f;
         var y = Radius + 6;
-        DrawRect(new Rect2(-width / 2 - 1, y - 1, width + 2, 4), new Color(0.04f, 0.03f, 0.06f));
-        DrawRect(new Rect2(-width / 2, y, width * Model.Health / Model.MaxHealth, 2), new Color("E0303C"));
+        canvas.DrawRect(new Rect2(-width / 2 - 1, y - 1, width + 2, 4), new Color(0.04f, 0.03f, 0.06f));
+        canvas.DrawRect(new Rect2(-width / 2, y, width * Model.Health / Model.MaxHealth, 2), new Color("E0303C"));
         if (Model.Guard.Max > 0)
-            DrawRect(new Rect2(-width / 2, y + 2, width * Model.Guard.Current / Model.Guard.Max, 1), new Color("E0A84A"));
+            canvas.DrawRect(new Rect2(-width / 2, y + 2, width * Model.Guard.Current / Model.Guard.Max, 1), new Color("E0A84A"));
     }
+}
+
+/// <summary>Dibuja las barras de su enemigo; es un nodo aparte para poder llevarlo a la capa de sprites (HD-2D).</summary>
+public partial class EnemyBars(EnemyNode owner) : Node2D
+{
+    public override void _Process(double delta) => QueueRedraw();
+
+    public override void _Draw() => owner.DrawBars(this);
 }
 
 /// <summary>Estrellitas que giran sobre la cabeza de un enemigo aturdido.</summary>

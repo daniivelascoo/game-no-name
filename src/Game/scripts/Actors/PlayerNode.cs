@@ -35,6 +35,16 @@ public partial class PlayerNode : CharacterBody2D
 
     public bool Frozen { get; set; }
 
+    /// <summary>Punto del suelo bajo el ratón, en píxeles del mundo 2D. Lo calcula la vista HD-2D.</summary>
+    public Vector2? AimPoint { get; set; }
+
+    /// <summary>Posición del ratón en la pantalla (480×270), para saber si se ha movido.</summary>
+    public Vector2 MouseScreen { get; set; }
+
+    /// <summary>Capa de sprites en pantalla y conversión mundo → pantalla (vista HD-2D), para la estela de la esquiva.</summary>
+    public Node2D? ScreenLayer { get; set; }
+    public Func<Vector2, Vector2>? ScreenOf { get; set; }
+
     public void Setup(Player model) => Model = model;
 
     public override void _Ready()
@@ -97,7 +107,7 @@ public partial class PlayerNode : CharacterBody2D
             return;
         }
         var stick = Input.GetVector(InputSetup.AimLeft, InputSetup.AimRight, InputSetup.AimUp, InputSetup.AimDown);
-        var mouse = GetViewport().GetMousePosition();
+        var mouse = MouseScreen;
         if (stick.Length() > 0.35f)
         {
             AimingWithStick = true;
@@ -106,8 +116,7 @@ public partial class PlayerNode : CharacterBody2D
         else if (!AimingWithStick || mouse.DistanceTo(_lastMouse) > 2)
         {
             AimingWithStick = false;
-            var toMouse = GetGlobalMousePosition() - GlobalPosition;
-            if (toMouse.Length() > 3) Facing = toMouse.Normalized();
+            if (AimPoint is { } aim && (aim - GlobalPosition).Length() > 3) Facing = (aim - GlobalPosition).Normalized();
         }
         _lastMouse = mouse;
     }
@@ -154,10 +163,19 @@ public partial class PlayerNode : CharacterBody2D
         var texture = _sprite.SpriteFrames.GetFrameTexture(_sprite.Animation, _sprite.Frame);
         var ghost = new Sprite2D
         {
-            Texture = texture, GlobalPosition = GlobalPosition, Offset = _sprite.Offset, FlipH = _sprite.FlipH,
+            Texture = texture, Offset = _sprite.Offset, FlipH = _sprite.FlipH,
             Modulate = new Color(0.6f, 0.8f, 1f, 0.5f), ZIndex = -1,
         };
-        GetParent().AddChild(ghost);
+        if (ScreenLayer is not null && ScreenOf is not null)
+        {
+            ghost.Position = ScreenOf(GlobalPosition).Round();
+            ScreenLayer.AddChild(ghost);
+        }
+        else
+        {
+            ghost.GlobalPosition = GlobalPosition;
+            GetParent().AddChild(ghost);
+        }
         var tween = ghost.CreateTween();
         tween.TweenProperty(ghost, "modulate:a", 0f, 0.2f);
         tween.TweenCallback(Callable.From(ghost.QueueFree));

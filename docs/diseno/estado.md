@@ -10,6 +10,7 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⚠️ el código contrad
 | Área | Estado | Notas |
 | --- | --- | --- |
 | Arquitectura limpia (Domain, Application, Infrastructure y Game) | ✅ | .NET 10 y Godot 4.8 |
+| Presentación HD-2D (escenario 3D pixelado, efectos en el suelo, sprites y mira) | ✅ | `Hd2dView` y `RoomMeshes`; la lógica sigue en 2D |
 | Combate: tipos de daño, resistencias, guardia, combos y afinidad | ✅ | |
 | Generador de mapas por semilla y salas `.room` de forma libre | ✅ | 13 salas del Bosque |
 | Enemigos del Bosque (6) y el Guardián Musgoso con 3 fases | ✅ | |
@@ -28,10 +29,10 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⚠️ el código contrad
 | 03 | ⚠️ No hay pausa | D-018 |
 | 04 | ⚠️ El menú de muerte dice «Conservas todo lo aprendido» | D-022 |
 | 05 | ⚠️ Cada enemigo del Bosque tiene una sola forma de vencerlo | D-023 |
-| 07 | ⚠️ El juego en Godot sigue siendo 2D pixel art (viewport de 384×216, sprites y tiles), no HD-2D | D-031 |
 | 08 | ⚠️ Los Portadores del código son Tilo, Brena, Ix, Nox y Maela, no Aegis, Selene, Hollow, Wren y Ash | D-033 |
 | 09 | ⚠️ Los textos del juego están escritos en el código, en español | D-035 |
-| 06 | ⚠️ Hay aleatoriedad fuera de la semilla: la posición de los esbirros invocados usa `GD.RandRange`, y la decoración de `RoomView` usa `string.GetHashCode()`, que cambia en cada ejecución | D-015 |
+| 06 | ⚠️ Hay aleatoriedad fuera de la semilla: la posición de los esbirros invocados usa `GD.RandRange` | D-015 |
+| 10 | ⚠️ La interfaz usa la fuente pixel Press Start 2P dibujada a 480×270, no una serif y una sans a resolución nativa | D-028, GDD §14 |
 
 ## Propuestas pendientes de aprobar
 
@@ -44,7 +45,7 @@ Orden: 18 (paso a HD-2D), 19 (enemigos), 01 (Portadores) y después el resto.
 | Id | Tarea | Rama | Estado |
 | --- | --- | --- | --- |
 | 00 | Estructura de `.claude`, documento de diseño único y flujo de ramas | `feature/00-claude-setup` | ✅ |
-| 18 | **Paso a HD-2D** en Godot: escenario 3D pixelado a 480×270 (caras planas, paleta, contorno y tramado) a partir de los `.room`, cámara cenital fija, luz y niebla por mundo, sprites 2D de los Portadores y enemigos a 27 px por encima del filtro, mira en el suelo y HUD nuevo | `feature/18-paso-a-hd2d` | ⬜ (diseño y concepto listos) |
+| 18 | **Paso a HD-2D** en Godot: escenario 3D pixelado a 480×270 (caras planas, paleta, contorno y tramado) a partir de los `.room`, cámara cenital fija, luz y niebla, efectos proyectados en el suelo, sprites nítidos por encima del filtro y mira en el suelo | `feature/18-paso-a-hd2d` | ✅ Los sprites nuevos llegan con las tareas 19 y 01, y la interfaz nueva queda como deuda 10 |
 | 19 | **Enemigos HD-2D**: rediseño del bestiario del Bosque y su jefe como sprites, a escala (D-032), con al menos dos formas de vencer a cada uno (D-023); propuesta para el autor antes de implementar | `feature/19-enemigos-hd2d` | ⬜ |
 | 01 | Los cinco Portadores jugables (Aegis, Selene, Hollow, Wren y Ash): recurso, pasiva, ataque básico, 4 habilidades base y sprites animados en 4 direcciones. Sprites de concepto en `tools/art/heroes.py` | `feature/01-portadores` | 🟡 concepto aprobado |
 | 20 | Localización: archivos de traducción y los cuatro idiomas (ES, EN, PT, FR) | `feature/20-idiomas` | ⬜ |
