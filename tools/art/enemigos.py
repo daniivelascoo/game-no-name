@@ -10,6 +10,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 from PIL import Image, ImageDraw, ImageFont
 from spr import native, full
+from formas import FORMS_ART
 
 O = "#07060c"
 VOID = ("#5a2a9a", "#8a4ad8", "#c8a0ff")       # cristal del Vacío
@@ -227,54 +228,6 @@ import numpy as np
 WITH_LEGS = {"escarabajo", "corteza", "jabali", "oso", "rey_ciervo"}
 
 
-def _hash(x, y, seed):
-    return ((x * 73856093) ^ (y * 19349663) ^ (seed * 83492791)) & 0xFFFF
-
-
-def _mix(hex_a, hex_b, t):
-    a = [int(hex_a[i:i + 2], 16) for i in (1, 3, 5)]
-    b = [int(hex_b[i:i + 2], 16) for i in (1, 3, 5)]
-    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b))
-
-
-def evolve(grid, pal, stage):
-    """Forma 2 y 3: el Vacío avanza. Brotan cristales del contorno superior y los colores se oscurecen hacia
-    el violeta. stage 0 es la forma base."""
-    w = max(len(r) for r in grid)
-    grid = [r.ljust(w, ".") for r in grid]
-    if stage == 0:
-        return grid, pal
-    pad = 2 * stage
-    rows = [list("." * w) for _ in range(pad)] + [list(r) for r in grid]
-    tops = {}
-    for x in range(w):
-        for y, r in enumerate(rows):
-            if r[x] != ".":
-                tops[x] = y
-                break
-    every = 4 if stage == 1 else 3
-    for x, y in tops.items():
-        if _hash(x, y, stage) % every:
-            continue
-        height = 1 + _hash(x, y, 7) % (stage + 1)
-        for k in range(1, height + 1):
-            if y - k >= 0:
-                rows[y - k][x] = "v" if k < height else "q"
-    tint = 0.22 if stage == 1 else 0.45
-    target = "#2a1446"
-    new = {}
-    for k, v in pal.items():
-        if k in ("O", "v", "q"):
-            new[k] = v
-        elif isinstance(v, tuple):
-            new[k] = tuple(_mix(c, target, tint) for c in v)
-        else:
-            new[k] = v if k in ("e", "w", "c", "k") else _mix(v, target, tint)
-    new["v"] = VOID
-    new["q"] = "#e0c8ff"
-    return ["".join(r) for r in rows], new
-
-
 def _shift_rows(grid, start, dx):
     return [(("." * dx + r[:-dx]) if dx > 0 else (r[-dx:] + "." * (-dx))) if i >= start else r for i, r in enumerate(grid)]
 
@@ -318,8 +271,9 @@ def main():
     sprites = {}
     for eid, (art, pal) in ENEMIES.items():
         grid = art.strip("\n").split("\n")
-        for stage in range(3):
-            g, p = evolve(grid, pal, stage)
+        drawn = [(grid, pal, False)] + FORMS_ART[eid]
+        for stage, (g, p, mirror) in enumerate(drawn):
+            g = full(g.strip("\n").split("\n"), True) if mirror and isinstance(g, str) else (g.strip("\n").split("\n") if isinstance(g, str) else g)
             first = save_sheet(frames(g, eid in WITH_LEGS), p, os.path.join(out, f"{eid}_{stage + 1}_sheet.png"))
             sprites[f"{eid}_{stage + 1}"] = first
         print(eid, sprites[f"{eid}_1"].shape[:2], sprites[f"{eid}_3"].shape[:2])
