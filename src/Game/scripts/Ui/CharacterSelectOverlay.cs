@@ -62,7 +62,7 @@ public partial class CharacterSelectOverlay(IReadOnlyList<CharacterClass> charac
 
     public override void _Draw()
     {
-        DrawRect(new Rect2(0, 0, 384, 216), new Color(0.03f, 0.02f, 0.04f, 0.96f));
+        DrawRect(Screen.FullFromPanel, new Color(0.03f, 0.02f, 0.04f, 0.96f));
         Centered("Elige a tu Portador", 18, UiStyle.Gold);
         Centered(seed == 0 ? "Semilla nueva" : $"Semilla {seed}", 31, UiStyle.Muted);
 

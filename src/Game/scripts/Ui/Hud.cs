@@ -9,10 +9,10 @@ using LaUltimaLlama.Game.World;
 
 namespace LaUltimaLlama.Game.Ui;
 
-/// <summary>Interfaz durante la partida. Se dibuja a la resolución interna (384×216) y se escala sin suavizado.</summary>
+/// <summary>Interfaz durante la partida. Se dibuja a la resolución interna (480×270) y se escala sin suavizado.</summary>
 public partial class Hud : Control
 {
-    private const float Slot = 20, SlotGap = 3, BarY = 216 - Slot - 4;
+    private const float Slot = 20, SlotGap = 3, BarY = Screen.Height - Slot - 4;
     private static readonly string[] Keys = ["1", "2", "3", "4"];
     private Texture2D _full = null!, _half = null!, _empty = null!;
     private Label _banner = null!;
@@ -35,8 +35,8 @@ public partial class Hud : Control
         _empty = GD.Load<Texture2D>("res://art/ui/heart_empty.png");
         _banner = UiStyle.Label("", 8, UiStyle.Ink);
         _banner.HorizontalAlignment = HorizontalAlignment.Center;
-        _banner.Size = new Vector2(384, 12);
-        _banner.Position = new Vector2(0, 30);
+        _banner.Size = new Vector2(Screen.Width, 12);
+        _banner.Position = new Vector2(0, 44);
         AddChild(_banner);
     }
 
@@ -74,12 +74,12 @@ public partial class Hud : Control
 
         if (SanctuaryHold > 0)
         {
-            DrawString(font, new Vector2(120, 160), "Al Santuario...", HorizontalAlignment.Left, -1, 8, UiStyle.Gold);
-            DrawRect(new Rect2(120, 164, 144, 3), new Color(0.04f, 0.03f, 0.06f));
-            DrawRect(new Rect2(120, 164, 144 * SanctuaryHold, 3), UiStyle.Gold);
+            DrawString(font, new Vector2(168, Screen.Height - 56), "Al Santuario...", HorizontalAlignment.Left, -1, 8, UiStyle.Gold);
+            DrawRect(new Rect2(168, Screen.Height - 52, 144, 3), new Color(0.04f, 0.03f, 0.06f));
+            DrawRect(new Rect2(168, Screen.Height - 52, 144 * SanctuaryHold, 3), UiStyle.Gold);
         }
         if (Hint.Length > 0)
-            DrawString(font, new Vector2(192 - Hint.Length * 4, 178), Hint, HorizontalAlignment.Left, -1, 8, UiStyle.Ink);
+            DrawString(font, new Vector2(Screen.Width / 2 - Hint.Length * 4, Screen.Height - 38), Hint, HorizontalAlignment.Left, -1, 8, UiStyle.Ink);
     }
 
     // ---------------------------------------------------------------- barra de herramientas
@@ -88,7 +88,7 @@ public partial class Hud : Control
     private static Rect2 ToolbarSlot(int index)
     {
         var width = 5 * Slot + 4 * SlotGap + 4; // separación extra tras el básico
-        var x = (384 - width) / 2 + index * (Slot + SlotGap) + (index > 0 ? 4 : 0);
+        var x = (Screen.Width - width) / 2 + index * (Slot + SlotGap) + (index > 0 ? 4 : 0);
         return new Rect2(x, BarY, Slot, Slot);
     }
 
@@ -157,7 +157,7 @@ public partial class Hud : Control
     private void DrawTooltip(string text, float bottom)
     {
         var width = text.Length * 8 + 6;
-        var at = new Vector2((384 - width) / 2, bottom - 12);
+        var at = new Vector2((Screen.Width - width) / 2, bottom - 12);
         DrawRect(new Rect2(at, new Vector2(width, 12)), new Color(0.03f, 0.02f, 0.05f, 0.92f));
         DrawRect(new Rect2(at, new Vector2(width, 12)), UiStyle.Gold, false, 1);
         DrawString(UiStyle.Font, at + new Vector2(3, 10), text, HorizontalAlignment.Left, -1, 8, UiStyle.Ink);
@@ -181,8 +181,8 @@ public partial class Hud : Control
         var cell = BigMap ? 14f : 7f;
         var gap = BigMap ? 3f : 2f;
         var known = run.Known.ToList();
-        var center = BigMap ? new Vector2(192, 100) : new Vector2(384 - 40, 26);
-        if (BigMap) DrawRect(new Rect2(40, 20, 304, 160), new Color(0.03f, 0.03f, 0.05f, 0.9f));
+        var center = BigMap ? Screen.Center : new Vector2(Screen.Width - 40, 26);
+        if (BigMap) DrawRect(new Rect2(Screen.Center - new Vector2(152, 80), new Vector2(304, 160)), new Color(0.03f, 0.03f, 0.05f, 0.9f));
         foreach (var c in known)
         {
             var offset = new Vector2(c.X - run.Current.X, c.Y - run.Current.Y) * (cell + gap);
@@ -204,8 +204,8 @@ public partial class Hud : Control
     private void DrawBossBar(EnemyNode boss)
     {
         var font = UiStyle.Font;
-        var x = 72f;
-        var y = 216 - 34f;
+        var x = (Screen.Width - 240) / 2f;
+        var y = 22f;
         DrawString(font, new Vector2(x, y - 2), boss.Model.Name, HorizontalAlignment.Left, -1, 8, UiStyle.Ink);
         DrawRect(new Rect2(x - 1, y + 1, 242, 7), new Color(0.04f, 0.03f, 0.06f));
         DrawRect(new Rect2(x, y + 2, 240f * boss.Model.Health / boss.Model.MaxHealth, 5), new Color("E0303C"));

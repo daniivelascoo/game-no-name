@@ -41,7 +41,7 @@ public partial class GameRoot : Node2D, IArena
     private RunState? _run;
     private RoomView? _room;
     private PlayerNode _hero = null!;
-    private Camera2D _camera = null!;
+    private Hd2dView _hd = null!;
     private Hud _hud = null!;
     private CanvasLayer _ui = null!;
     private ColorRect _fade = null!;
@@ -72,8 +72,8 @@ public partial class GameRoot : Node2D, IArena
         _combat = new EnemyCombat(new CombatResolver(ComboResolver.Default()));
         _world = new WorldDefinitionView(_services.Content.GetWorld(_worldId));
 
-        AddChild(new CanvasModulate { Color = new Color(0.5f, 0.55f, 0.62f) });
-        _camera = new Camera2D { PositionSmoothingEnabled = true, PositionSmoothingSpeed = 9 };
+        _hd = new Hd2dView { Name = "HD2D" };
+        AddChild(_hd);
         _ui = new CanvasLayer { Layer = 10 };
         AddChild(_ui);
         _hud = new Hud { Content = _services.Content };
@@ -157,9 +157,6 @@ public partial class GameRoot : Node2D, IArena
         _overlay?.QueueFree();
         _overlay = null;
 
-        // Estado de la partida anterior: la cámara se rescata antes de borrar al Tilo viejo,
-        // si no, se destruye con él y la nueva partida se queda sin cámara.
-        _camera.GetParent()?.RemoveChild(_camera);
         if (_hero is not null) _hero.QueueFree();
         _fadeTween?.Kill();
         _fade.Color = new Color(0, 0, 0, 0);
@@ -170,7 +167,7 @@ public partial class GameRoot : Node2D, IArena
         _hud.SanctuaryHold = 0;
         _hero = new PlayerNode { Name = "Tilo" };
         _hero.Setup(_run.Player);
-        _hero.AddChild(_camera);
+        _hd.Hero = _hero;
         EnterRoom(plan.Start, null);
     }
 
@@ -213,18 +210,15 @@ public partial class GameRoot : Node2D, IArena
         _room?.QueueFree();
         _hud.Boss = null;
         _room = new RoomView { Name = "Sala" };
-        AddChild(_room);
+        _hd.Play.AddChild(_room);
         _room.Build(template, doors, chestOpened);
+        var firstTime = _hero.GetParent() is null;
         if (_hero.GetParent() is { } parent) parent.RemoveChild(_hero);
         _room.Actors.AddChild(_hero);
+        if (firstTime) _hd.Track(_hero);
         _hero.Position = spawnAt ?? RoomView.TileCenter(template.PlayerStart ?? template.Doors[0].Entry);
         _hero.Velocity = Vector2.Zero;
-        var b = _room.Bounds;
-        _camera.LimitLeft = (int)b.Position.X;
-        _camera.LimitTop = (int)b.Position.Y;
-        _camera.LimitRight = (int)b.End.X;
-        _camera.LimitBottom = (int)b.End.Y;
-        _camera.ResetSmoothing();
+        _hd.ShowRoom(_room);
         FadeIn();
     }
 
@@ -237,6 +231,7 @@ public partial class GameRoot : Node2D, IArena
         node.Setup(this, enemy, _brains.Create(enemy.Form.BehaviourId, ++_spawnSeed), formIndex, boss);
         _room!.Enemies.Add(node);
         _room.Actors.AddChild(node);
+        _hd.Track(node);
         return node;
     }
 
@@ -291,11 +286,16 @@ public partial class GameRoot : Node2D, IArena
     {
         var playing = _run is not null && _overlay is null && _hero is { Frozen: false } && !_run.Player.IsDead;
         Input.MouseMode = playing && !DevCapture.Active ? Input.MouseModeEnum.Hidden : Input.MouseModeEnum.Visible;
-        _reticle.Visible = playing;
-        if (!playing) return;
-        _reticle.Position = _hero.AimingWithStick || _hero.AimOverride is not null
-            ? _hero.GetGlobalTransformWithCanvas().Origin + _hero.Facing * 28
-            : GetViewport().GetMousePosition();
+        _reticle.Visible = false;
+        if (!playing)
+        {
+            _hd.SetAim(null);
+            return;
+        }
+        // Mira en el suelo (GDD §10): bajo el puntero o, con mando, delante del Portador.
+        _hd.SetAim(_hero.AimingWithStick || _hero.AimOverride is not null || _hero.AimPoint is null
+            ? _hero.Position + _hero.Facing * 28
+            : _hero.AimPoint);
     }
 
     private void CleanupDefeated()
@@ -474,8 +474,7 @@ public partial class GameRoot : Node2D, IArena
         {
             _hero.PlayHurt();
             Popup($"-{halfHearts}", _hero.Position + new Vector2(0, -14), UiStyle.Danger);
-            _camera.Offset = new Vector2((float)GD.RandRange(-2, 2), (float)GD.RandRange(-2, 2));
-            GetTree().CreateTimer(0.08).Timeout += () => _camera.Offset = Vector2.Zero;
+            _hd.Shake(1f);
         }
     }
 

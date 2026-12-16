@@ -17,6 +17,14 @@ public partial class RoomView : Node2D
     private TileMapLayer _gates = null!;
     private readonly HashSet<GridPos> _burned = [];
     private readonly Dictionary<GridPos, bool> _runes = [];
+    private readonly HashSet<GridPos> _openChests = [];
+
+    /// <summary>Cambia cada vez que algo visible de la sala cambia (musgo quemado, runas, cofres, zarzas).</summary>
+    public int Version { get; private set; }
+
+    public IReadOnlyDictionary<GridPos, bool> Runes => _runes;
+    public IReadOnlySet<GridPos> OpenChests => _openChests;
+    public IReadOnlySet<GridPos> BurnedMoss => _burned;
 
     public RoomTemplate Template { get; private set; } = null!;
     public IReadOnlySet<Direction> UsedDoors { get; private set; } = new HashSet<Direction>();
@@ -40,6 +48,9 @@ public partial class RoomView : Node2D
         AddChild(_ground);
         AddChild(_rims);
         AddChild(_gates);
+        // HD-2D: la sala se ve en 3D (Hd2dView). Las capas de casillas solo dan colisiones y lógica.
+        _ground.Visible = _rims.Visible = _gates.Visible = false;
+        if (chestOpened) foreach (var chest in template.Chests) _openChests.Add(chest);
 
         for (var y = -Margin; y < template.Height + Margin; y++)
         {
@@ -65,7 +76,6 @@ public partial class RoomView : Node2D
         Effects = new Node2D { Name = "Efectos", ZIndex = 3 };
         AddChild(Actors);
         AddChild(Effects);
-        AddFireflies();
     }
 
     /// <summary>Tipo de casilla, teniendo en cuenta que las puertas que no se usan son bosque.</summary>
@@ -102,6 +112,7 @@ public partial class RoomView : Node2D
                 var p = new GridPos(x, y);
                 if (KindAt(p) != TileKind.Moss || _burned.Contains(p) || TileCenter(p).DistanceTo(center) > radius + 8) continue;
                 _burned.Add(p);
+                Version++;
                 _ground.SetCell(V(p), 0, new Vector2I(TileAtlas.BurnedMoss, 0));
             }
         }
@@ -124,25 +135,22 @@ public partial class RoomView : Node2D
     private void SetRune(GridPos rune, bool lit)
     {
         _runes[rune] = lit;
+        Version++;
         _ground.SetCell(V(rune), 0, new Vector2I(lit ? TileAtlas.RuneOn : TileAtlas.RuneOff, 0));
-        var light = GetNodeOrNull<PointLight2D>($"Runa{rune.X}_{rune.Y}");
-        if (lit && light is null)
-        {
-            AddChild(new PointLight2D
-            {
-                Name = $"Runa{rune.X}_{rune.Y}", Position = TileCenter(rune), Texture = Fx.Light,
-                Color = new Color("D8FF60"), Energy = 0.9f, TextureScale = 0.5f,
-            });
-        }
-        else if (!lit) light?.QueueFree();
     }
 
-    public void OpenChest(GridPos chest) => _ground.SetCell(V(chest), 0, new Vector2I(TileAtlas.ChestOpen, 0));
+    public void OpenChest(GridPos chest)
+    {
+        _openChests.Add(chest);
+        Version++;
+        _ground.SetCell(V(chest), 0, new Vector2I(TileAtlas.ChestOpen, 0));
+    }
 
     /// <summary>Cierra o abre las puertas con zarzas.</summary>
     public void SetLocked(bool locked)
     {
         Locked = locked;
+        Version++;
         _gates.Clear();
         if (!locked) return;
         foreach (var door in Template.Doors.Where(d => UsedDoors.Contains(d.Direction)))
@@ -171,42 +179,6 @@ public partial class RoomView : Node2D
     }
 
     /// <summary>Un árbol rodeado de más árboles se dibuja como bosque espeso, no como árbol suelto.</summary>
-    private bool IsThicket(GridPos p) =>
+    public bool IsThicket(GridPos p) =>
         DirectionExtensions.All.Count(d => KindAt(p.Step(d)) is TileKind.Wall or TileKind.Void) >= 2;
-
-    private void AddFireflies()
-    {
-        var random = new Random(Template.Id.GetHashCode());
-        var floor = new List<GridPos>();
-        for (var y = 0; y < Template.Height; y++)
-            for (var x = 0; x < Template.Width; x++)
-                if (Template.At(new GridPos(x, y)).IsWalkable()) floor.Add(new GridPos(x, y));
-        for (var i = 0; i < Math.Min(7, floor.Count / 40); i++)
-            AddChild(new Firefly(TileCenter(floor[random.Next(floor.Count)]), random.Next()));
-    }
-}
-
-/// <summary>Luciérnaga: una luz pequeña que vaga despacio y parpadea.</summary>
-public partial class Firefly(Vector2 home, int seed) : Node2D
-{
-    private readonly Random _random = new(seed);
-    private float _t;
-    private PointLight2D _light = null!;
-
-    public override void _Ready()
-    {
-        Position = home;
-        ZIndex = 4;
-        AddChild(new Sprite2D { Texture = Fx.Soft, Modulate = new Color("FFF6A0"), Scale = new Vector2(0.5f, 0.5f) });
-        _light = new PointLight2D { Texture = Fx.Light, Color = new Color("E8FF90"), Energy = 0.5f, TextureScale = 0.25f };
-        AddChild(_light);
-        _t = (float)_random.NextDouble() * 10;
-    }
-
-    public override void _Process(double delta)
-    {
-        _t += (float)delta;
-        Position = home + new Vector2(MathF.Sin(_t * 0.7f) * 18, MathF.Sin(_t * 1.1f + 1) * 12);
-        _light.Energy = 0.35f + 0.25f * MathF.Sin(_t * 3);
-    }
 }

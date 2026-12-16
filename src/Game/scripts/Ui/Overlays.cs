@@ -13,7 +13,9 @@ public abstract partial class Overlay : Control
 {
     public override void _Ready()
     {
-        SetAnchorsPreset(LayoutPreset.FullRect);
+        // Las pantallas se diseñan en un panel de 384×216 centrado en la pantalla de 480×270.
+        Position = Screen.Panel;
+        Size = new Vector2(Screen.PanelWidth, Screen.PanelHeight);
         TextureFilter = TextureFilterEnum.Nearest;
     }
 
@@ -94,7 +96,7 @@ public partial class RekindleOverlay(Price price, int seed) : PaymentOverlay(pri
 
     public override void _Draw()
     {
-        DrawRect(new Rect2(0, 0, 384, 216), new Color(0.03f, 0.02f, 0.04f, 0.95f));
+        DrawRect(Screen.FullFromPanel, new Color(0.03f, 0.02f, 0.04f, 0.95f));
         Centered("La llama está apagada", 60, UiStyle.Ink);
         Centered("Lo aprendido sigue contigo.", 82, UiStyle.Muted);
         DrawOptions();
@@ -109,7 +111,7 @@ public partial class DeathOverlay(DeathScreen screen, string hint)
 
     public override void _Draw()
     {
-        DrawRect(new Rect2(0, 0, 384, 216), new Color(0.03f, 0.02f, 0.04f, 0.92f));
+        DrawRect(Screen.FullFromPanel, new Color(0.03f, 0.02f, 0.04f, 0.92f));
         var s = screen.Summary;
         Centered("Tu farol se ha apagado", 22, UiStyle.Ink);
         Centered($"Sala {s.Room} · Expedición {s.ExpeditionNumber}", 36, UiStyle.Muted);
@@ -138,7 +140,7 @@ public partial class VictoryOverlay : Overlay
 
     public override void _Draw()
     {
-        DrawRect(new Rect2(0, 0, 384, 216), new Color(0.06f, 0.05f, 0.02f, 0.9f));
+        DrawRect(Screen.FullFromPanel, new Color(0.06f, 0.05f, 0.02f, 0.9f));
         Centered("¡Fragmento de la Llama recuperado!", 80, UiStyle.Gold);
         Centered("El Guardián Musgoso descansa por fin.", 100, UiStyle.Ink);
         Centered("Fin del Bosque Umbrío (versión de prueba)", 130, UiStyle.Muted);
@@ -194,7 +196,7 @@ public partial class LoadoutOverlay(EquipAttack equip, IContentCatalog content, 
 
     public override void _Draw()
     {
-        DrawRect(new Rect2(0, 0, 384, 216), new Color(0.05f, 0.03f, 0.02f, 0.95f));
+        DrawRect(Screen.FullFromPanel, new Color(0.05f, 0.03f, 0.02f, 0.95f));
         Text("Mesa de Ataques", 12, 18, UiStyle.Gold);
         Text("A/D hueco  W/S ataque  E equipar", 12, 30, UiStyle.Muted);
         var view = equip.Describe(loadout, world);
