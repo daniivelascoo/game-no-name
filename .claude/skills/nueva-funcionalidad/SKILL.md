@@ -28,7 +28,7 @@ git switch -c feature/<id>-<descripcion>     # o fix/<id>-<descripcion>
 2. **Application**: el caso de uso en `UseCases/` y, si necesita algo externo, un puerto en `Ports/`. Pruebas en `tests/Application.Tests`.
 3. **Infrastructure**: el adaptador del puerto o el contenido nuevo en `Content/`.
 4. **Game**: nodos, interfaz y efectos en `src/Game/scripts/`. Si hay servicios nuevos, conéctalos en `src/Game/Composition/CompositionRoot.cs`.
-5. Para el contenido, usa las skills `nuevo-enemigo`, `nueva-sala`, `nueva-habilidad`, `nuevo-portador` y `pixel-art`.
+5. Para el contenido, usa las skills `nuevo-enemigo`, `nueva-sala`, `nueva-habilidad`, `nuevo-portador` y `arte-3d`.
 
 Reglas que no se negocian (las vigilan el hook `capas-limpias` y el agente `revisor-arquitectura`):
 - Las dependencias solo apuntan hacia dentro. `using Godot` solo puede aparecer en `src/Game`.

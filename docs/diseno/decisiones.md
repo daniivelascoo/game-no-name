@@ -9,7 +9,7 @@ Estados: **Vigente** · **Sustituida** · **Propuesta** (pendiente de que la con
 | Id | Fecha | Decisión | Estado |
 | --- | --- | --- | --- |
 | D-001 | 2026-12 | Roguelike 2D de salas, muy difícil; cada expedición tras morir cuesta 0,99 €. | Vigente |
-| D-002 | 2026-12 | Estilo «Opción A»: inspirado en la NES pero moderno (luz, partículas, interfaz limpia). Si algo parece demasiado antiguo, se corrige. | Vigente |
+| D-002 | 2026-12 | Estilo «Opción A»: inspirado en la NES pero moderno (luz, partículas, interfaz limpia). Si algo parece demasiado antiguo, se corrige. | **Sustituida por D-025** |
 | D-003 | 2026-12 | Cuatro mundos: Bosque Umbrío, Ruinas Anegadas, Cripta Profunda y Fragua del Abismo. | Vigente |
 | D-004 | 2026-12 | Enemigos propios de cada mundo, con nivel visible de 1 a 60 y cambio de forma cada 20 niveles. | Vigente |
 | D-005 | 2026-12 | Jefes con arena especial en cada mundo. | Vigente |
@@ -32,3 +32,7 @@ Estados: **Vigente** · **Sustituida** · **Propuesta** (pendiente de que la con
 | D-022 | 2026-12-15 | Al morir se pierde todo lo de la expedición; solo se conserva el conocimiento (Códice). Cada Portador empieza con sus 4 habilidades base. Sustituye a «Conservas todo lo aprendido». | **Propuesta** |
 | D-023 | 2026-12-15 | Cada enemigo y cada jefe tiene al menos dos formas de vencerlo; la pista de muerte muestra una al azar. | Vigente |
 | D-024 | 2026-12-15 | Flujo de trabajo: develop → feature/<id>-<descripcion> → PR → develop → main. El diseño vive en `docs/diseno/`. | Vigente |
+| D-025 | 2026-12-16 | El juego pasa a **3D con cámara cenital fija**, al estilo de LoL o de WoW con la cámara alejada. Sustituye al pixel art 2D. La ambientación nocturna del Bosque y la Cripta se mantiene. | Vigente |
+| D-026 | 2026-12-16 | Portadores, PNJ y enemigos humanoides con **proporciones realistas**, al estilo de WoW (no cabezones). | Vigente |
+| D-027 | 2026-12-16 | Cámara algo más alejada que en la primera prueba 3D, para ver la sala casi entera. | Vigente |
+| D-028 | 2026-12-16 | Se mantiene el estilo de la interfaz de las imágenes de concepto: corazones, barra de recurso, minimapa y barra de habilidades. | Vigente |

@@ -28,15 +28,19 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⚠️ el código contrad
 | 03 | ⚠️ No hay pausa | D-018 |
 | 04 | ⚠️ El menú de muerte dice «Conservas todo lo aprendido» | D-022 |
 | 05 | ⚠️ Cada enemigo del Bosque tiene una sola forma de vencerlo | D-023 |
+| 07 | ⚠️ El juego en Godot sigue siendo 2D pixel art (viewport de 384×216, sprites y tiles) | D-025 |
 | 06 | ⚠️ Hay aleatoriedad fuera de la semilla: la posición de los esbirros invocados usa `GD.RandRange`, y la decoración de `RoomView` usa `string.GetHashCode()`, que cambia en cada ejecución | D-015 |
 
 ## Hoja de ruta (en orden)
 
+La tarea 18 (paso a 3D) va antes que la 01, porque los Portadores se modelan ya en 3D.
+
 | Id | Tarea | Rama | Estado |
 | --- | --- | --- | --- |
 | 00 | Estructura de `.claude`, documento de diseño único y flujo de ramas | `feature/00-claude-setup` | ✅ |
+| 18 | **Paso a 3D** en Godot: salas en 3D a partir de los `.room`, cámara cenital fija, luz y niebla por mundo, Tilo y enemigos del Bosque como prototipos 3D animados, mira en el suelo, HUD en el estilo de las imágenes de concepto | `feature/18-paso-a-3d` | 🟡 diseño registrado; falta la implementación |
 | 01 | Los cinco Portadores jugables: recurso, pasiva, ataque básico y 4 habilidades base, con sprites y animaciones | `feature/01-portadores` | ⬜ |
-| 02 | Barra de herramientas 1–4 con iconos, ataque básico con clic y HUD compacto | `feature/02-barra-habilidades` | ✅ Tilo; los básicos y los iconos de los demás Portadores llegan con la tarea 01 |
+| 02 | Barra de herramientas 1–4 con iconos, ataque básico con clic y HUD compacto | `feature/02-barra-habilidades` | ✅ Tilo. Los iconos pasarán a ser ilustraciones a color en la tarea 18 |
 | 03 | Menú de pausa: reordenar la barra, ajustes y guardar y salir | `feature/03-pausa` | ⬜ |
 | 04 | Botín al azar por semilla, rarezas, pérdida al morir y Códice | `feature/04-botin-y-codice` | ⬜ |
 | 05 | Segunda solución para cada enemigo del Bosque y pista al azar | `feature/05-dos-soluciones` | ⬜ |

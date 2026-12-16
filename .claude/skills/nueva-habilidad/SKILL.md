@@ -18,7 +18,7 @@ description: Añadir una habilidad, un ataque básico, un definitivo o una combi
    clase que implemente `IAttack` en `src/Domain/Combat/`.
 2. **Forma visual**: añade su entrada a `AttackVisuals` (`Arc`, `Cone`, `Projectile` o `Nova`; alcance, ángulo y
    nombre corto). Sale hacia la mira (`PlayerNode.Facing`).
-3. **Icono** de la barra de herramientas (16×16) con la skill `pixel-art`, en `src/Game/art/icons/<id>.png`.
+3. **Icono** de la barra de herramientas con la skill `arte-3d`, en `src/Game/art/icons/<id>.png`.
 4. **Combinación nueva**: una clase que implemente `IComboRule`, registrada en `ComboResolver.Default()`, con su prueba.
 5. **Pruebas** en `tests/Domain.Tests/CombatTests.cs`: daño, resistencias y combos. Si cambian las reglas de la
    Mesa, también en `MesaDeAtaquesTests`.

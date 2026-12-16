@@ -43,7 +43,7 @@ El hook `.claude/hooks/capas-limpias.mjs` rechaza cualquier edición que rompa e
 Composition/        Raíz de composición (autoload).
 ContentResources/   Recursos de Godot (.tres) para editar contenido en el inspector.
 content/worlds/     Salas .room y el contenido de cada mundo.
-art/                Sprites, tiles, fx, ui y fuentes (se generan con tools/art).
+art/                Sprites, tiles, fx, ui y fuentes 2D (tools/art), hasta el paso a 3D (tarea 18); luego models/ con .glb.
 scripts/Boot/       InputSetup (acciones) y DevCapture (opciones de desarrollo).
 scripts/World/      GameRoot (flujo de partida), RoomView, RunState, TileAtlas y SpriteSheets.
 scripts/Actors/     PlayerNode y EnemyNode.

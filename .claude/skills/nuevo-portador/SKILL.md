@@ -17,9 +17,8 @@ La tabla de Portadores del GDD (§3) es la referencia: título, rol, recurso, pa
 3. **Pasiva** en el dominio, como una estrategia identificada por `PassiveId` y con un registro similar a
    `BrainRegistry`, con pruebas. Nada de `if (portador == "brena")` repartidos por el código.
 4. **Ataque básico** (clic izquierdo): una habilidad sin coste, con la skill `nueva-habilidad`.
-5. **Arte** con la skill `pixel-art`: `<id>.png` (retrato de selección) y `<id>_sheet.png` con el mismo formato que
-   Tilo (3 filas, abajo, arriba y lado, × 5 columnas: quieto, respirar, paso A, quieto y paso B).
-   `PlayerNode` elige la hoja según el Portador.
+5. **Arte** con la skill `arte-3d`: modelo de proporciones realistas (D-026) con las animaciones de reposo, caminar,
+   ataque básico, habilidad, esquiva, golpe y muerte, y su pedestal en la selección.
 6. **Pruebas**: `ContentValidationTests` exige que cada Portador tenga 4 habilidades base existentes. Añade las
    de su recurso y su pasiva.
 7. **Verifica** en Godot: selección, movimiento en las 4 direcciones, básico, habilidades, pasiva y muerte.
