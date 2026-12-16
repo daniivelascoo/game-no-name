@@ -5,7 +5,11 @@ description: Crear o cambiar el arte de La Última Llama en 3D (modelos de Porta
 
 # Arte 3D
 
-## Estilo (GDD §14, decisiones D-025 a D-028)
+## Estilo (GDD §14, decisiones D-025 a D-030)
+
+- **3D renderizado como pixel art**: 480×270, caras planas, paleta limitada, contorno de 1 px y tramado. Si algo
+  parece blando o de plastilina, está mal.
+- Portadores de unos 32 px de alto a 480×270.
 
 - 3D con cámara cenital fija, elevada unos 57° y alejada como en un MOBA.
 - Proporciones realistas (unas 7 cabezas), con siluetas que se lean desde arriba. Nada de cabezones.
@@ -20,7 +24,9 @@ Antes de implementar algo visual grande, enséñale al autor cómo se verá:
 
 1. Añade o cambia la escena en `tools/concepto3d/escenas.html`. Cada escena es una función de `SCENES` que monta
    luces, terreno, props, personajes (`PORTADORES`, `humanoid`), enemigos y HUD.
-2. Renderízala con `python3 tools/concepto3d/render.py <escena>`; la imagen sale en `tools/concepto3d/salida/`.
+2. Renderízala en el estilo del juego: `RES=480 CAM=0.68 python3 tools/concepto3d/render.py <escena>`
+   (sin `RES` sale en 3D suave, solo para comparar). La imagen sale en `tools/concepto3d/salida/`.
+   Retratos de criaturas: `retrato:<id>`.
 3. Revisa la imagen (Read). Corrige el brillo quemado, los textos solapados y los personajes que no se leen.
    Después envíala al autor.
 4. `tools/concepto3d/prueba-jugable.html` es la prueba jugable en el navegador (cámara, luz y combate).

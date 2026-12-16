@@ -5,13 +5,13 @@
 > [`decisiones.md`](decisiones.md) y se actualiza [`estado.md`](estado.md) en la misma PR.
 > Este documento describe **cómo es el juego**, no qué está hecho: lo que falta va en `estado.md`.
 
-Versión del documento: 3 · Última revisión: 16-12-2026
+Versión del documento: 4 · Última revisión: 16-12-2026
 
 ---
 
 ## 1. Visión
 
-Roguelike de salas en 3D con cámara cenital fija (como League of Legends o World of Warcraft con la cámara alejada). Es muy difícil, cada partida se resuelve
+Roguelike de salas en 3D renderizado como pixel art, con cámara cenital fija (como League of Legends o World of Warcraft con la cámara alejada). Es muy difícil, cada partida se resuelve
 de una forma distinta y morir cuesta dinero: **0,99 € por cada nueva expedición** tras la primera.
 
 ### Pilares
@@ -21,8 +21,8 @@ de una forma distinta y morir cuesta dinero: **0,99 € por cada nueva expedici�
 2. **Dificultad alta y justa.** Todo ataque enemigo se avisa antes de golpear. Si mueres, es porque podías leerlo.
 3. **Mucho estímulo.** Salas llenas de cosas con las que interactuar, botín que brilla, combos con nombre, PNJ
    que te retan y casetas con sorpresas. Siempre hay algo que mirar, romper o abrir.
-4. **Atmósfera moderna.** 3D estilizado con proporciones realistas, luz dinámica, niebla, partículas y brillo.
-   Cada mundo tiene una paleta y una iluminación propias que se reconocen al instante.
+4. **Pixel art con profundidad.** Escenas 3D con luz, sombras y niebla reales, dibujadas como pixel art: nada de
+   aspecto de plastilina. Cada mundo tiene una paleta y una iluminación propias que se reconocen al instante.
 5. **Contenido ampliable.** La historia no depende de los mundos: se pueden añadir mundos, enemigos y jefes sin
    romperla. Todo el contenido se describe con datos.
 
@@ -231,10 +231,13 @@ mundo nuevo no exige cambiarla.
 
 ## 14. Estilo visual
 
-Referencia: las imágenes de concepto de `tools/concepto3d` (16-12-2026).
+Referencia: las imágenes de concepto de `tools/concepto3d` en modo pixel art (`RES=480`, 16-12-2026).
 
-- **3D con cámara cenital fija**: elevada unos 57°, alejada como en un MOBA y siguiendo al Portador. No se gira.
-  El jugador ve la sala entera o casi entera.
+- **3D renderizado como pixel art.** El juego se dibuja en 3D a una resolución interna de **480×270** y se amplía
+  con escala entera y sin suavizado. Las caras son planas (nada de superficies blandas o redondeadas), la paleta
+  está limitada, hay un contorno oscuro de 1 px y un tramado ordenado suave. **Nunca debe parecer plastilina.**
+- **Cámara cenital fija**: elevada unos 57° y a la distancia a la que un Portador mide **unos 32 px de alto**.
+  Sigue al Portador y no se gira.
 - **Proporciones realistas** (unas 7 cabezas), al estilo de World of Warcraft: siluetas claras y reconocibles
   desde arriba. Nada de personajes cabezones.
 - **Iluminación atmosférica**: noche por defecto en el Bosque y la Cripta. La luz la ponen el farol, las runas, las
@@ -246,5 +249,7 @@ Referencia: las imágenes de concepto de `tools/concepto3d` (16-12-2026).
 - **Interfaz**: corazones y barra de recurso arriba a la izquierda, minimapa arriba a la derecha y barra de
   habilidades abajo en el centro, como en las imágenes de concepto. Títulos en una serif clásica y textos en una
   sans-serif legible. Los iconos de habilidad son ilustraciones a color.
-- **Modelos**: personajes y enemigos animados (reposo, caminar, ataque, golpe, aturdido y muerte). Los prototipos se
-  hacen con formas sencillas generadas por código; el arte final son modelos glTF hechos a mano o comprados.
+- **Modelos**: low poly con caras planas y texturas pequeñas, pensados para verse a 480×270. Personajes y enemigos
+  animados (reposo, caminar, ataque, golpe, aturdido y muerte). Los prototipos se hacen con formas sencillas
+  generadas por código; el arte final son modelos glTF hechos a mano o comprados.
+- **Interfaz**: se dibuja a la resolución de la pantalla, por encima de la imagen pixelada, para que los textos se lean bien.

@@ -34,5 +34,7 @@ Estados: **Vigente** · **Sustituida** · **Propuesta** (pendiente de que la con
 | D-024 | 2026-12-15 | Flujo de trabajo: develop → feature/<id>-<descripcion> → PR → develop → main. El diseño vive en `docs/diseno/`. | Vigente |
 | D-025 | 2026-12-16 | El juego pasa a **3D con cámara cenital fija**, al estilo de LoL o de WoW con la cámara alejada. Sustituye al pixel art 2D. La ambientación nocturna del Bosque y la Cripta se mantiene. | Vigente |
 | D-026 | 2026-12-16 | Portadores, PNJ y enemigos humanoides con **proporciones realistas**, al estilo de WoW (no cabezones). | Vigente |
-| D-027 | 2026-12-16 | Cámara algo más alejada que en la primera prueba 3D, para ver la sala casi entera. | Vigente |
+| D-027 | 2026-12-16 | Cámara algo más alejada que en la primera prueba 3D, para ver la sala casi entera. | **Sustituida por D-030** |
 | D-028 | 2026-12-16 | Se mantiene el estilo de la interfaz de las imágenes de concepto: corazones, barra de recurso, minimapa y barra de habilidades. | Vigente |
+| D-029 | 2026-12-16 | El 3D se **renderiza como pixel art** (baja resolución, caras planas, paleta limitada, contorno y tramado) porque el 3D suave parecía plastilina. | Vigente |
+| D-030 | 2026-12-16 | Más detalle de pixel art: resolución interna de **480×270** y Portadores de **unos 32 px**. La distancia de la cámara se fija para cumplirlo. | Vigente |
