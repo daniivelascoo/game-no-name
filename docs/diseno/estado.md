@@ -31,6 +31,10 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⚠️ el código contrad
 | 07 | ⚠️ El juego en Godot sigue siendo 2D pixel art (viewport de 384×216, sprites y tiles) | D-025 |
 | 06 | ⚠️ Hay aleatoriedad fuera de la semilla: la posición de los esbirros invocados usa `GD.RandRange`, y la decoración de `RoomView` usa `string.GetHashCode()`, que cambia en cada ejecución | D-015 |
 
+## Propuestas pendientes de aprobar
+
+- **Bestiario oscuro del Bosque** (`tools/concepto3d`, retratos `retrato:<id>`): Espora rastrera, Cadáver fúngico, Señor del Moho, Carroñero, Cornamenta, Rúnico y el jefe El Árbol Hueco. Conservan los comportamientos actuales. El autor aún no lo ha aprobado.
+
 ## Hoja de ruta (en orden)
 
 La tarea 18 (paso a 3D) va antes que la 01, porque los Portadores se modelan ya en 3D.
@@ -38,7 +42,7 @@ La tarea 18 (paso a 3D) va antes que la 01, porque los Portadores se modelan ya 
 | Id | Tarea | Rama | Estado |
 | --- | --- | --- | --- |
 | 00 | Estructura de `.claude`, documento de diseño único y flujo de ramas | `feature/00-claude-setup` | ✅ |
-| 18 | **Paso a 3D** en Godot: salas en 3D a partir de los `.room`, cámara cenital fija, luz y niebla por mundo, Tilo y enemigos del Bosque como prototipos 3D animados, mira en el suelo, HUD en el estilo de las imágenes de concepto | `feature/18-paso-a-3d` | 🟡 diseño registrado; falta la implementación |
+| 18 | **Paso a 3D pixelado** en Godot: render a 480×270 con caras planas, paleta, contorno y tramado (D-029, D-030); salas en 3D a partir de los `.room`, cámara cenital fija, luz y niebla por mundo, Tilo y enemigos del Bosque como prototipos 3D animados, mira en el suelo, HUD en el estilo de las imágenes de concepto | `feature/18-paso-a-3d` | 🟡 diseño registrado; falta la implementación |
 | 01 | Los cinco Portadores jugables: recurso, pasiva, ataque básico y 4 habilidades base, con sprites y animaciones | `feature/01-portadores` | ⬜ |
 | 02 | Barra de herramientas 1–4 con iconos, ataque básico con clic y HUD compacto | `feature/02-barra-habilidades` | ✅ Tilo. Los iconos pasarán a ser ilustraciones a color en la tarea 18 |
 | 03 | Menú de pausa: reordenar la barra, ajustes y guardar y salir | `feature/03-pausa` | ⬜ |

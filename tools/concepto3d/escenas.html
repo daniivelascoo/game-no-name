@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><title>Escenas 3D</title>
 <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;font-family:Inter,system-ui,sans-serif;color:#f3ead6}
-canvas{position:fixed;inset:0;width:100%;height:100%}
+canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .hud{position:fixed;z-index:2;pointer-events:none}
 #top{left:22px;top:18px;display:grid;gap:7px}
 .who{font:700 17px Georgia,serif;color:#ffc23c;text-shadow:0 1px 3px #000}
@@ -50,7 +50,11 @@ const ICONS = __ICONS__;
 const SHOT = new URLSearchParams(location.search).get("shot") || "exploracion";
 const W = innerWidth, H = innerHeight;
 const R = new THREE.WebGLRenderer({ canvas: document.getElementById("c"), antialias: true, preserveDrawingBuffer: true });
-R.setSize(W, H, false); R.setPixelRatio(1);
+const Q = new URLSearchParams(location.search);
+const RES = +(Q.get("res") || 0), PIX = RES ? W / RES : +(Q.get("pix") || 0);
+const RW = PIX ? Math.round(W / PIX) : W, RH = PIX ? Math.round(H / PIX) : H;
+const CAM = +(Q.get("cam") || 1);
+R.setSize(RW, RH, false); R.setPixelRatio(1);
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
@@ -76,7 +80,7 @@ function lights(sky, groundC, hemi, moonC, moonI, fog, fogD) {
   m.shadow.mapSize.set(2048, 2048); Object.assign(m.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, far: 90 }); m.shadow.bias = -0.0005; m.shadow.normalBias = 0.03;
   scene.add(m); return m;
 }
-function gameCam(x = 0, z = 0, dist = 1) { cam.position.set(x, 27.5 * dist, z + 18 * dist); cam.lookAt(x, 0, z); }
+function gameCam(x = 0, z = 0, dist = 1) { dist *= CAM; cam.position.set(x, 27.5 * dist, z + 18 * dist); cam.lookAt(x, 0, z); }
 
 // ---------------------------------------------------------------- terreno
 function ground(size, colorFn, heightFn = () => 0) {
@@ -263,6 +267,115 @@ function guardian() {
   return g;
 }
 
+// ---------------------------------------------------------------- bestiario oscuro del Bosque (propuesta)
+// Deforma los vértices para que las formas parezcan orgánicas, no primitivas de juguete.
+function organic(geo, amount = 0.12, freq = 3.1) {
+  const p = geo.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const n = Math.sin(v.x * freq + 1.3) * Math.cos(v.y * freq * 1.3 + 0.7) * Math.sin(v.z * freq * 0.9 + 2.1)
+      + Math.sin(v.x * freq * 2.7 + v.z * 3.1) * 0.35;
+    v.addScaledVector(v.clone().normalize(), n * amount); p.setXYZ(i, v.x, v.y, v.z);
+  }
+  geo.computeVertexNormals(); return geo;
+}
+const ROT = { flesh: 0x5a4a44, bone: 0xc8bca0, rot: 0x3a3a2a, chitin: 0x1a1420, wood: 0x2e2218, moss: 0x24341c };
+const eye = (c = 0xff2a1a, i = 4) => glow(c, i);
+const spike = (r, h, c) => new THREE.Mesh(new THREE.ConeGeometry(r, h, 6), flat(c));
+function boneLeg(g, x, z, side, len = 0.7, c = ROT.bone) {
+  const up = add(new THREE.Mesh(G.cyl(0.035, 0.025, len, 6), std(c)), x, 0.32, z, g, false); up.rotation.z = side * 1.1;
+  const low = add(new THREE.Mesh(G.cyl(0.025, 0.01, len * 0.9, 6), std(c)), x + side * len * 0.48, 0.2, z, g, false); low.rotation.z = -side * 0.5;
+}
+function fungalCaps(g, n, cx, cy, cz, spread, colors = [0x9aff6a, 0xd8ff8a], scale = 1) {
+  for (let i = 0; i < n; i++) {
+    const r = (0.06 + rnd() * 0.1) * scale, x = cx + (rnd() - .5) * spread, z = cz + (rnd() - .5) * spread, y = cy + rnd() * spread * 0.3;
+    add(new THREE.Mesh(G.cyl(r * 0.25, r * 0.3, r * 1.4, 6), std(0xd8d0b8)), x, y + r * 0.5, z, g, false);
+    add(new THREE.Mesh(new THREE.SphereGeometry(r, 10, 6, 0, 6.3, 0, 1.4), glow(colors[i % colors.length], 0.7)), x, y + r * 1.1, z, g, false);
+  }
+}
+const BESTIARIO = {
+  espora() { // Nv 1-19: cadáver de animal colonizado por hongos, revienta en esporas al morir
+    const g = new THREE.Group();
+    const body = add(new THREE.Mesh(organic(G.sph(0.5, 24, 18), 0.09), std(0x3a2e2a, { roughness: 0.9 })), 0, 0.5, 0, g); body.scale.set(1, 0.6, 1.35);
+    for (let i = 0; i < 5; i++) add(new THREE.Mesh(new THREE.TorusGeometry(0.34 - i * 0.02, 0.025, 6, 16, Math.PI), std(ROT.bone)), 0, 0.62, -0.35 + i * 0.17, g, false).rotation.y = Math.PI / 2;
+    const skull = add(new THREE.Mesh(organic(G.sph(0.2, 16, 12), 0.03), std(ROT.bone)), 0, 0.5, 0.72, g); skull.scale.set(0.9, 0.8, 1.3);
+    [-0.08, 0.08].forEach(x => add(new THREE.Mesh(G.sph(0.045, 8, 6), eye(0x9aff6a, 3)), x, 0.55, 0.92, g, false));
+    for (let i = 0; i < 6; i++) add(new THREE.Mesh(G.cone(0.015, 0.1, 4), std(ROT.bone)), (i - 2.5) * 0.04, 0.38, 0.93, g, false).rotation.x = Math.PI;
+    [-0.32, 0, 0.32].forEach(z => [-1, 1].forEach(sd => boneLeg(g, sd * 0.32, z, sd, 0.55)));
+    fungalCaps(g, 11, 0, 0.72, -0.05, 0.6);
+    for (let i = 0; i < 6; i++) add(new THREE.Mesh(G.sph(0.05, 8, 6), glow(0xb8ff5a, 2)), (rnd() - .5) * 0.6, 0.72, (rnd() - .5) * 0.8, g, false);
+    pl(0x9aff6a, 3, 3, 0, 1.0, 0, g);
+    return g;
+  },
+  cadaver() { // Nv 20-39: leñador poseído por el moho, escudo de corteza al frente
+    const p = humanoid({ top: 0x3a3428, bottom: 0x2a261e, skin: 0x8a8a78, boots: 0x1a1612 }), g = p.g;
+    p.head.visible = false; g.children.filter(m => m.geometry?.parameters?.radius === 0.016).forEach(m => m.visible = false);
+    const head = add(new THREE.Mesh(organic(G.sph(0.16, 16, 12), 0.05), std(0x6a6a58)), 0, 1.78, 0.04, g);
+    for (let i = 0; i < 5; i++) { const s = add(new THREE.Mesh(new THREE.CylinderGeometry(0.16 - i * 0.02, 0.02, 0.05, 14), std(i % 2 ? 0xc8a060 : 0xa87a40)), (i % 2 ? 0.06 : -0.05), 1.84 + i * 0.06, 0.06 - i * 0.01, g, false); s.rotation.z = (i % 2 ? -0.3 : 0.3); }
+    add(new THREE.Mesh(G.sph(0.03, 8, 6), eye(0x9aff6a, 4)), 0.04, 1.76, 0.17, g, false);
+    fungalCaps(g, 9, 0, 1.45, -0.18, 0.4, [0x9aff6a, 0xc8ff6a], 1.2);
+    const slab = add(new THREE.Mesh(organic(G.box(0.7, 1.15, 0.14, 0.05), 0.04, 6), flat(ROT.wood)), -0.05, 1.05, 0.38, g); slab.rotation.set(0.15, 0.1, 0.05);
+    add(new THREE.Mesh(organic(G.box(0.72, 0.25, 0.16, 0.05), 0.05, 6), flat(ROT.moss)), -0.05, 1.55, 0.4, g);
+    for (let i = 0; i < 3; i++) add(new THREE.Mesh(G.box(0.05, 0.4, 0.02, 0.01), glow(0x6aff4a, 1.2)), -0.25 + i * 0.2, 1.0 + (i % 2) * 0.1, 0.47, g, false).rotation.z = (i - 1) * 0.4;
+    g.rotation.x = 0.12;
+    return g;
+  },
+  senor() { // Nv 40-60: mole de moho con fauces y muchos ojos; se regenera en el musgo
+    const g = new THREE.Group();
+    const mass = add(new THREE.Mesh(organic(G.sph(1.0, 32, 24), 0.2, 2.4), flat(0x1e2a16)), 0, 1.05, 0, g); mass.scale.set(1.15, 1.0, 1.0);
+    const jaw = add(new THREE.Mesh(organic(G.sph(0.55, 20, 14), 0.06), std(0x2a1a14)), 0, 0.7, 0.75, g); jaw.scale.set(1.2, 0.55, 0.8);
+    for (let i = 0; i < 9; i++) { const a = -0.9 + i * 0.22; add(spike(0.04, 0.22, 0xd8ccb0), Math.sin(a) * 0.55, 0.88, 0.82 + Math.cos(a) * 0.15, g, false).rotation.x = Math.PI; add(spike(0.035, 0.18, 0xd8ccb0), Math.sin(a) * 0.5, 0.55, 0.86 + Math.cos(a) * 0.12, g, false); }
+    add(new THREE.Mesh(G.sph(0.35, 14, 10), glow(0x6aff3a, 0.6)), 0, 0.72, 0.8, g, false).scale.set(1.4, 0.3, 0.6);
+    for (let i = 0; i < 9; i++) add(new THREE.Mesh(G.sph(0.045 + rnd() * 0.04, 10, 8), eye(0xff3a1a, 4)), (rnd() - .5) * 1.1, 1.3 + rnd() * 0.5, 0.78 + rnd() * 0.12, g, false);
+    [-1, 1].forEach(sd => { const arm = add(new THREE.Mesh(organic(G.cap(0.28, 1.0), 0.08), flat(0x24341c)), sd * 1.15, 0.85, 0.25, g); arm.rotation.set(0.4, 0, sd * 0.45);
+      for (let k = 0; k < 4; k++) add(spike(0.05, 0.35, 0xc8bca0), sd * (1.3 + k * 0.04), 0.2, 0.55 + k * 0.08, g, false).rotation.x = 1.6; });
+    fungalCaps(g, 22, 0, 1.75, -0.1, 1.4, [0x9aff6a, 0x6affb4, 0xd8ff8a], 1.8);
+    for (let i = 0; i < 12; i++) add(new THREE.Mesh(G.cyl(0.02, 0.005, 0.5 + rnd() * 0.5, 4), std(0x3a5a2a)), (rnd() - .5) * 1.8, 0.5 + rnd() * 0.6, (rnd() - .5) * 1.4, g, false);
+    pl(0x7aff4a, 5, 6, 0, 2.2, 0.5, g);
+    return g;
+  },
+  carronero(horn = false, runes = false) { // escarabajos de quitina negra
+    const g = new THREE.Group(), shellC = runes ? 0x1a2028 : 0x15101a;
+    const shell = add(new THREE.Mesh(organic(G.sph(0.7, 28, 20), 0.05, 4), std(shellC, { metalness: 0.6, roughness: 0.25 })), 0, 0.6, -0.05, g); shell.scale.set(1, 0.58, 1.3);
+    add(new THREE.Mesh(G.box(0.03, 0.06, 1.6, 0.01), std(0x050308)), 0, 0.97, -0.05, g);
+    for (let i = 0; i < 5; i++) [-1, 1].forEach(sd => add(spike(0.05, 0.28, 0x2a2030), sd * (0.42 - i * 0.03), 0.98, -0.6 + i * 0.28, g, false).rotation.z = sd * -0.5);
+    const head = add(new THREE.Mesh(organic(G.sph(0.33, 18, 12), 0.03), std(0x0e0a12, { metalness: 0.5, roughness: 0.3 })), 0, 0.5, 0.86, g); head.scale.set(1.1, 0.8, 0.9);
+    [-1, 1].forEach(sd => { const m = add(new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.035, 6, 14, 2.2), std(0x2a1a14)), sd * 0.16, 0.42, 1.1, g, false); m.rotation.set(Math.PI / 2, 0, sd > 0 ? 2.2 : -0.9 - Math.PI / 2 + 1.4); });
+    [-0.13, 0.13].forEach(x => add(new THREE.Mesh(G.sph(0.06, 10, 8), eye(0xff2a1a, 5)), x, 0.6, 1.1, g, false));
+    for (let i = 0; i < 6; i++) { const sd = i < 3 ? -1 : 1, z = ((i % 3) - 1) * 0.48;
+      const a = add(new THREE.Mesh(G.cyl(0.05, 0.035, 0.6, 6), std(0x0e0a12)), sd * 0.7, 0.5, z, g, false); a.rotation.z = sd * 1.0;
+      const b = add(new THREE.Mesh(G.cyl(0.035, 0.01, 0.65, 6), std(0x0e0a12)), sd * 1.05, 0.22, z + 0.05, g, false); b.rotation.z = -sd * 0.35;
+      add(spike(0.02, 0.12, 0x2a2030), sd * 0.95, 0.45, z, g, false).rotation.z = sd * -1.2; }
+    if (horn) { const h = add(new THREE.Mesh(organic(G.cone(0.16, 1.2, 10), 0.03), std(0x2a2026, { metalness: 0.4, roughness: 0.4 })), 0, 0.95, 1.25, g); h.rotation.x = 1.0;
+      [0.3, 0.55].forEach(t => add(spike(0.05, 0.25, 0x3a3036), 0, 0.85 + t * 0.6, 1.0 + t * 0.6, g, false)); shell.scale.multiplyScalar(1.15); }
+    if (runes) { [[0, 0.99, 0.1], [-0.25, 0.94, -0.35], [0.25, 0.94, -0.35], [0, 0.96, -0.65]].forEach(([x, y, z]) => add(new THREE.Mesh(G.box(0.16, 0.02, 0.16, 0.01), glow(0x3ce0ff, 2.5)), x, y, z, g, false));
+      for (let i = 0; i < 4; i++) add(new THREE.Mesh(new THREE.OctahedronGeometry(0.1, 0), glow(0x9af0ff, 1.5)), (i - 1.5) * 0.3, 1.1, -0.2 + (i % 2) * 0.2, g, false).scale.set(0.6, 1.6, 0.6);
+      pl(0x3ce0ff, 6, 4, 0, 1.4, 0, g); }
+    return g;
+  },
+  arbolHueco() { // jefe: árbol corrompido con corazón rúnico y brazos de raíz
+    const g = new THREE.Group(), bark = flat(0x2a1e16), barkL = flat(0x3a2a1e);
+    const trunk = add(new THREE.Mesh(organic(G.cyl(1.0, 1.5, 4.2, 18, 1), 0.18, 1.8), bark), 0, 2.1, 0, g);
+    const hollow = add(new THREE.Mesh(G.sph(0.65, 16, 12), std(0x050403)), 0, 2.2, 0.95, g, false); hollow.scale.set(1, 1.3, 0.5);
+    add(new THREE.Mesh(new THREE.OctahedronGeometry(0.38, 1), glow(0x3ce0ff, 3)), 0, 2.2, 1.05, g, false); pl(0x3ce0ff, 25, 9, 0, 2.2, 1.8, g);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; add(new THREE.Mesh(G.cyl(0.03, 0.03, 0.7, 4), glow(0x3ce0ff, 1.2)), Math.cos(a) * 0.5, 2.2 + Math.sin(a) * 0.65, 1.0, g, false).rotation.z = a; }
+    [-0.35, 0.35].forEach(x => { add(new THREE.Mesh(G.sph(0.18, 12, 10), std(0x050403)), x, 3.6, 1.0, g, false).scale.set(1.2, 0.6, 0.4); add(new THREE.Mesh(G.sph(0.08, 10, 8), eye(0x3ce0ff, 5)), x, 3.6, 1.08, g, false); });
+    add(new THREE.Mesh(G.box(0.8, 0.12, 0.2, 0.04), std(0x050403)), 0, 3.25, 1.05, g, false).rotation.z = 0.08;
+    for (let i = 0; i < 9; i++) { const a = -1.2 + i * 0.3, b = add(new THREE.Mesh(organic(G.cone(0.14, 2.2 + rnd(), 7), 0.04), barkL), Math.sin(a) * 0.9, 4.9 + rnd() * 0.4, Math.cos(a) * 0.3 - 0.2, g); b.rotation.set(-0.2 + rnd() * 0.4, 0, -a * 0.7);
+      add(spike(0.06, 0.7, 0x2a1e16), Math.sin(a) * 1.4, 5.6, Math.cos(a) * 0.3, g, false).rotation.z = -a; }
+    [-1, 1].forEach(sd => {
+      const up = add(new THREE.Mesh(organic(G.cap(0.32, 1.6), 0.1), barkL), sd * 1.6, 3.1, 0.3, g); up.rotation.set(0.3, 0, sd * 0.9);
+      const fore = add(new THREE.Mesh(organic(G.cap(0.26, 1.6), 0.1), bark), sd * 2.35, 1.7, 0.8, g); fore.rotation.set(0.5, 0, sd * 0.15);
+      for (let k = 0; k < 5; k++) { const c = add(new THREE.Mesh(organic(G.cone(0.08, 1.0, 6), 0.02), barkL), sd * (2.2 + (k - 2) * 0.13), 0.45, 1.25 + (k % 2) * 0.1, g); c.rotation.set(Math.PI - 0.5, 0, (k - 2) * 0.25); }
+      add(new THREE.Mesh(organic(G.box(0.7, 0.3, 0.6, 0.1), 0.05), flat(ROT.moss)), sd * 1.9, 3.75, 0.3, g).rotation.z = sd * 0.9;
+    });
+    for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28, r = add(new THREE.Mesh(organic(G.cyl(0.05, 0.22, 2.4, 6), 0.05), bark), Math.cos(a) * 1.9, 0.15, Math.sin(a) * 1.9, g); r.rotation.set(Math.sin(a) * 1.35, 0, -Math.cos(a) * 1.35); }
+    for (let i = 0; i < 16; i++) add(new THREE.Mesh(G.cyl(0.015, 0.004, 0.8 + rnd() * 0.8, 4), std(0x3a5a2a)), (rnd() - .5) * 2.4, 3.2 + rnd() * 1.4, 0.6 + rnd() * 0.5, g, false);
+    fungalCaps(g, 14, 0, 0.9, 1.1, 2.2, [0x9aff6a, 0x3ce0ff], 1.5);
+    return g;
+  },
+};
+
 // ---------------------------------------------------------------- props
 function hut(x, z, ry) {
   const h = new THREE.Group();
@@ -322,6 +435,66 @@ function forestRoom(radius = 16) {
 }
 
 const SCENES = {
+  retrato() {
+    const id = new URLSearchParams(location.search).get("bicho") || "espora";
+    const make = { espora: () => BESTIARIO.espora(), cadaver: () => BESTIARIO.cadaver(), senor: () => BESTIARIO.senor(), carronero: () => BESTIARIO.carronero(), cornamenta: () => BESTIARIO.carronero(true), runico: () => BESTIARIO.carronero(false, true), arbol: () => BESTIARIO.arbolHueco() }[id];
+    scene.background = C(0x070a08); scene.fog = new THREE.FogExp2(0x070a08, 0.05);
+    scene.add(new THREE.HemisphereLight(0x7a8aa0, 0x0c100a, 0.9));
+    ground(40, (x, z) => C(0).setHSL(0.25, 0.25, 0.08 + noise(x, z) * 0.02));
+    for (let i = 0; i < 40; i++) { const a = rnd() * 6.28, r = 2.5 + rnd() * 5; add(new THREE.Mesh(organic(G.sph(0.25 + rnd() * 0.3, 10, 8), 0.06), flat(0x1e2e18)), Math.cos(a) * r, 0.05, Math.sin(a) * r, scene, false).scale.y = 0.35; }
+    for (let i = 0; i < 8; i++) tree(-9 + i * 2.6 + rnd(), -6 - rnd() * 4, 1.1 + rnd() * 0.6, [0x0e1e12, 0x12241a, 0x16281c]);
+    const m = make(); m.rotation.y = id === "cadaver" ? 0.35 : -0.55; scene.add(m);
+    const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), h = Math.max(size.y, size.x * 0.6);
+    const key = new THREE.SpotLight(0xe8ecff, 35 + 30 * h * h, 60, 0.55, 0.6, 1.4); key.position.set(3, h * 2.2 + 2, 5); key.target.position.set(0, h * 0.4, 0); key.castShadow = true; scene.add(key, key.target);
+    const rim = new THREE.DirectionalLight(0x8ab0ff, h > 3 ? 2.6 : 1.4); rim.position.set(-4, 3, -5); scene.add(rim);
+    flies(60, 10, 0x9aff6a);
+    cam.fov = 30; cam.updateProjectionMatrix();
+    const d = h * 2.3 + 1.6; cam.position.set(d * 0.35, h * 0.85 + 0.6, d); cam.lookAt(0, h * 0.45, 0);
+  },
+  bestiario() {
+    scene.background = C(0x050806); scene.fog = new THREE.FogExp2(0x050806, 0.04);
+    scene.add(new THREE.HemisphereLight(0x5a6a7a, 0x0a0c08, 0.55));
+    ground(80, (x, z) => C(0).setHSL(0.25, 0.25, 0.07 + noise(x, z) * 0.015));
+    grass(2500, (x, z) => z < -2 || Math.abs(x) > 9, 0.27, 0.18, 0.4);
+    const row = [["espora", () => BESTIARIO.espora(), 1.5], ["cadaver", () => BESTIARIO.cadaver(), 1.35], ["senor", () => BESTIARIO.senor(), 1.05], ["carronero", () => BESTIARIO.carronero(), 1.2], ["cornamenta", () => BESTIARIO.carronero(true), 1.05], ["runico", () => BESTIARIO.carronero(false, true), 1.2]];
+    row.forEach(([id, make, s], i) => {
+      const x = (i - 2.5) * 4.1, m = make(); m.position.set(x, 0, 0); m.rotation.y = -0.35 - x * 0.04; m.scale.multiplyScalar(s); scene.add(m);
+      const sp = new THREE.SpotLight(0xd8e0ff, 140, 18, 0.42, 0.7, 1.6); sp.position.set(x + 1, 8, 5); sp.target.position.set(x, 0.8, 0); sp.castShadow = true; scene.add(sp, sp.target);
+    });
+    for (let i = 0; i < 20; i++) tree((rnd() - .5) * 40, -9 - rnd() * 12, 1.2 + rnd(), [0x0e1e12, 0x12241a, 0x16281c]);
+    flies(160, 30, 0x9aff6a);
+    cam.fov = 32; cam.updateProjectionMatrix(); cam.position.set(0, 5.0, 19.5); cam.lookAt(0, 1.1, 0);
+    const info = [["Espora rastrera", "Nv 1–19", "Revienta en esporas al morir"], ["Cadáver fúngico", "Nv 20–39", "Escudo de corteza: rodéalo"], ["Señor del Moho", "Nv 40–60", "Se regenera sobre el musgo"], ["Carroñero", "Nv 1–19", "Voltéalo para exponerlo"], ["Cornamenta", "Nv 20–39", "Embiste: esquiva y castiga"], ["Rúnico", "Nv 40–60", "Sus runas reflejan la magia"]];
+    ui.insertAdjacentHTML("beforeend", `<div class="hud" style="inset:0;display:grid;grid-template-rows:auto 1fr auto"><div style="text-align:center;margin-top:26px"><div style="font:700 38px Georgia,serif;color:#9aff6a;text-shadow:0 0 20px #4a8a2a88">Bestiario del Bosque Umbrío</div><div style="color:#a8a898;margin-top:4px">Propuesta · fantasía oscura · el moho y la quitina que corrompen el bosque</div></div><div></div><div style="display:grid;grid-template-columns:repeat(6,1fr);padding:0 3% 26px;text-align:center">${info.map(([n, l, h]) => `<div><b style="display:block;font:700 19px Georgia,serif">${n}</b><span style="color:#ffc23c">${l}</span><span style="display:block;color:#c8c0b0;font-size:13px;margin-top:2px">${h}</span></div>`).join("")}</div></div>`);
+  },
+  jefe2() {
+    lights(0x6a8ac0, 0x1a3020, 0.8, 0x9ab8ff, 1.0, 0x06100d, 0.018);
+    ground(100, (x, z) => { const r = Math.hypot(x, z), n = noise(x, z); const c = C(0).setHSL(0.3, 0.25, 0.12 + n * 0.02); if (r < 11 && r > 10.3) c.setHSL(0.52, 0.6, 0.24); return c.lerp(C(0x3a3a30), r < 12 ? 0.3 : 0); }, (x, z) => { const r = Math.hypot(x, z); return r > 13 ? (r - 13) * 0.3 : 0; });
+    grass(3500, (x, z) => { const r = Math.hypot(x, z); return r > 10.5 && r < 15; }, 0.28, 0.24);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28 + 0.2; runestone(Math.cos(a) * 11.5, Math.sin(a) * 11.5, 2.6 + (i % 3) * 0.5, i % 3 !== 1); }
+    for (let i = 0; i < 90; i++) { const a = rnd() * 6.28, r = 16 + rnd() * 18; tree(Math.cos(a) * r, Math.sin(a) * r, 1.1 + rnd() * 0.9, [0x16351f, 0x1c4426, 0x22502c]); }
+    const boss = BESTIARIO.arbolHueco(); boss.position.set(0, 0, -3.5); boss.scale.setScalar(1.05); scene.add(boss);
+    for (let i = 0; i < 9; i++) { const a = -0.4 + i * 0.12, d = 3 + i * 0.7; const sp = add(new THREE.Mesh(organic(G.cone(0.25, 1.6 + rnd() * 0.8, 7), 0.04), flat(0x2a1e16)), Math.sin(a) * d, 0.6, -3.5 + d * 0.65); sp.rotation.set(rnd() * 0.4, 0, rnd() * 0.4 - 0.2); }
+    [[-5, 2], [5.5, 1]].forEach(([x, z]) => { const e = BESTIARIO.espora(); e.position.set(x, 0, z); e.rotation.y = x > 0 ? -2.2 : 2.2; e.scale.setScalar(1.4); scene.add(e); });
+    const t = PORTADORES.tilo(); t.position.set(3.5, 0, 6); t.rotation.y = -2.6; t.scale.setScalar(1.45); scene.add(t);
+    flies(120, 30, 0x9af0ff); gameCam(0.5, 0.5, 1.0); hud({ hp: 3, light: 60, cds: [0, 0.4, 0, 0, 0.8] });
+    ui.insertAdjacentHTML("beforeend", `<div id="boss" class="hud"><div>El Árbol Hueco · Nv 15</div><p><b></b></p><small><i></i><i></i><i class="off"></i><span style="margin-left:6px;color:#c8d8d0">runas que lo protegen</span></small></div>`);
+  },
+  combate2() {
+    lights(0x6a8ab8, 0x15281a, 0.7, 0x9db8ff, 1.0, 0x07120e, 0.024);
+    forestRoom(); [[-6, 6, 0.9], [-9, -2, 0.7], [7, -8, 1]].forEach(([x, z, s]) => rock(x, z, s));
+    const t = PORTADORES.tilo(); t.scale.setScalar(1.45); t.rotation.y = Math.PI / 2 + 0.25; scene.add(t);
+    const dir = new THREE.Vector3(1, 0, 0.25).normalize();
+    sparks(new THREE.Vector3(0.9, 1.2, 0.3), dir, 0.7, 700, 6.5, [0xc8321e, 0xff5a1a, 0xff8a2a, 0xffb43a], 0.3);
+    pl(0xff6a2a, 35, 12, 3.5, 1.5, 1);
+    const a = BESTIARIO.cadaver(); a.position.set(4.6, 0, 1.2); a.rotation.y = -1.6; a.scale.setScalar(1.45); scene.add(a);
+    const b = BESTIARIO.espora(); b.position.set(6.4, 0, -1.2); b.rotation.y = -1.9; b.scale.setScalar(1.4); scene.add(b);
+    const c = BESTIARIO.espora(); c.position.set(7.4, 0, 2.6); c.rotation.y = -2.1; c.scale.setScalar(1.3); scene.add(c);
+    const d = BESTIARIO.carronero(); d.position.set(2.5, 0, -3.6); d.rotation.y = -0.6; d.scale.setScalar(1.3); scene.add(d);
+    gameCam(2.5, 0, 0.95); hud({ light: 48, cds: [0.5, 0.7, 0, 0.95, 0.3] });
+    [[a, 24, 55, 2.6], [b, 6, 20, 1.2], [c, 5, 70, 1.2], [d, 7, 90, 1.4]].forEach(([m, lv, hp, y]) => tagAt(m, lv, hp, y / m.scale.y * 1.0));
+    numAt(new THREE.Vector3(4.6, 3.8, 1.2), "8"); comboAt(new THREE.Vector3(4.6, 4.6, 1.2), "¡Bloqueado!"); numAt(new THREE.Vector3(6.4, 2.8, -1.2), "54!", true); numAt(new THREE.Vector3(7.4, 2.6, 2.6), "18");
+  },
   exploracion() {
     lights(0x6a8ab8, 0x15281a, 0.75, 0x9db8ff, 1.2, 0x07120e, 0.022);
     forestRoom();
@@ -447,11 +620,25 @@ const SCENES = {
 SCENES[SHOT]();
 
 // ---------------------------------------------------------------- posproceso: brillo y viñeta
-const composer = new EffectComposer(R); composer.setSize(W, H);
+if (PIX) scene.traverse(o => { if (o.isMesh && o.material && !o.material.isMeshBasicMaterial && !o.isInstancedMesh) { o.material = o.material.clone(); o.material.flatShading = true; o.material.needsUpdate = true; } });
+const composer = new EffectComposer(R); composer.setSize(RW, RH);
 composer.addPass(new RenderPass(scene, cam));
 composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.42, 0.35, 0.9));
 composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: "varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "uniform sampler2D tDiffuse;varying vec2 v;void main(){vec4 c=texture2D(tDiffuse,v);float d=distance(v,vec2(.5));c.rgb*=smoothstep(.85,.35,d)*.55+.45;gl_FragColor=c;}" }));
 composer.addPass(new OutputPass());
+// Pixel art: contorno oscuro por diferencia de luminancia, paleta limitada y tramado ordenado 4×4.
+if (PIX) composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(RW, RH) } },
+  vertexShader: "varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+  fragmentShader: `uniform sampler2D tDiffuse;uniform vec2 res;varying vec2 v;
+  float l(vec2 o){vec3 c=texture2D(tDiffuse,v+o/res).rgb;return dot(c,vec3(.299,.587,.114));}
+  float bayer(vec2 p){int x=int(mod(p.x,4.)),y=int(mod(p.y,4.));int i=x+y*4;
+    float m[16];m[0]=0.;m[1]=8.;m[2]=2.;m[3]=10.;m[4]=12.;m[5]=4.;m[6]=14.;m[7]=6.;m[8]=3.;m[9]=11.;m[10]=1.;m[11]=9.;m[12]=15.;m[13]=7.;m[14]=13.;m[15]=5.;
+    for(int k=0;k<16;k++){if(k==i)return m[k]/16.-.5;}return 0.;}
+  void main(){vec3 c=texture2D(tDiffuse,v).rgb;float c0=l(vec2(0));
+    float e=max(max(abs(c0-l(vec2(1,0))),abs(c0-l(vec2(-1,0)))),max(abs(c0-l(vec2(0,1))),abs(c0-l(vec2(0,-1)))));
+    float lv=7.;c=floor(c*lv+.5+bayer(gl_FragCoord.xy)*.3)/lv;
+    if(e>.11&&c0<l(vec2(0,1))+.02)c*=.35;
+    gl_FragColor=vec4(c,1.);}` }));
 composer.render(); composer.render();
 document.title = "listo";
 }
