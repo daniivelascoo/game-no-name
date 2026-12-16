@@ -5,13 +5,13 @@
 > [`decisiones.md`](decisiones.md) y se actualiza [`estado.md`](estado.md) en la misma PR.
 > Este documento describe **cómo es el juego**, no qué está hecho: lo que falta va en `estado.md`.
 
-Versión del documento: 2 · Última revisión: 15-12-2026
+Versión del documento: 3 · Última revisión: 16-12-2026
 
 ---
 
 ## 1. Visión
 
-Roguelike 2D de salas, vista cenital, pixel art con acabado moderno. Es muy difícil, cada partida se resuelve
+Roguelike de salas en 3D con cámara cenital fija (como League of Legends o World of Warcraft con la cámara alejada). Es muy difícil, cada partida se resuelve
 de una forma distinta y morir cuesta dinero: **0,99 € por cada nueva expedición** tras la primera.
 
 ### Pilares
@@ -21,8 +21,8 @@ de una forma distinta y morir cuesta dinero: **0,99 € por cada nueva expedici�
 2. **Dificultad alta y justa.** Todo ataque enemigo se avisa antes de golpear. Si mueres, es porque podías leerlo.
 3. **Mucho estímulo.** Salas llenas de cosas con las que interactuar, botín que brilla, combos con nombre, PNJ
    que te retan y casetas con sorpresas. Siempre hay algo que mirar, romper o abrir.
-4. **Retro moderno.** Estética de 8 bits inspirada en la NES, con luz dinámica, partículas, animaciones fluidas
-   e interfaz limpia. Si algo parece demasiado antiguo, se corrige.
+4. **Atmósfera moderna.** 3D estilizado con proporciones realistas, luz dinámica, niebla, partículas y brillo.
+   Cada mundo tiene una paleta y una iluminación propias que se reconocen al instante.
 5. **Contenido ampliable.** La historia no depende de los mundos: se pueden añadir mundos, enemigos y jefes sin
    romperla. Todo el contenido se describe con datos.
 
@@ -183,7 +183,7 @@ objetos, vidas, monedas, habilidades, un comerciante, un PNJ o una trampa. Su co
 - **Abajo, en el centro: barra de herramientas compacta** con el ataque básico y las **4 habilidades (1–4)**.
   Cada hueco muestra el **icono de la habilidad**, la tecla y la recarga en forma de barrido. El nombre solo
   aparece en un tooltip, para no ocupar pantalla.
-- Mira pixel art en lugar del cursor.
+- Mira en el suelo (anillo bajo el puntero) en lugar del cursor.
 
 ### Pausa (Esc / Start)
 
@@ -231,8 +231,20 @@ mundo nuevo no exige cambiarla.
 
 ## 14. Estilo visual
 
-- Pixel art, viewport de 384×216 con escala entera, paletas limitadas por mundo y contorno oscuro de 1 px.
-- Luz 2D dinámica (farol, runas y luciérnagas), partículas y animaciones de al menos 4 fotogramas.
-- Fuente Press Start 2P. Los textos van en minúsculas con mayúscula inicial, porque las mayúsculas con tilde no se leen bien.
-- Moderno ante todo: si una decisión hace que el juego parezca antiguo de verdad (parpadeos de sprites, paletas
-  sucias, interfaz tosca), se descarta.
+Referencia: las imágenes de concepto de `tools/concepto3d` (16-12-2026).
+
+- **3D con cámara cenital fija**: elevada unos 57°, alejada como en un MOBA y siguiendo al Portador. No se gira.
+  El jugador ve la sala entera o casi entera.
+- **Proporciones realistas** (unas 7 cabezas), al estilo de World of Warcraft: siluetas claras y reconocibles
+  desde arriba. Nada de personajes cabezones.
+- **Iluminación atmosférica**: noche por defecto en el Bosque y la Cripta. La luz la ponen el farol, las runas, las
+  setas, las velas y la lava. Hay niebla de color por mundo, sombras, brillo suave y viñeta.
+- **Paleta por mundo**: el Bosque en verdes nocturnos con acentos dorados y cian; las Ruinas en azules y turquesas;
+  la Cripta en morados con velas cálidas; la Fragua en negros y naranjas de lava.
+- **Lectura del combate**: los avisos, los efectos y los números de daño se ven por encima del ambiente, y cada
+  enemigo tiene su nivel y su barra de vida encima.
+- **Interfaz**: corazones y barra de recurso arriba a la izquierda, minimapa arriba a la derecha y barra de
+  habilidades abajo en el centro, como en las imágenes de concepto. Títulos en una serif clásica y textos en una
+  sans-serif legible. Los iconos de habilidad son ilustraciones a color.
+- **Modelos**: personajes y enemigos animados (reposo, caminar, ataque, golpe, aturdido y muerte). Los prototipos se
+  hacen con formas sencillas generadas por código; el arte final son modelos glTF hechos a mano o comprados.

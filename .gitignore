@@ -9,3 +9,9 @@ obj/
 .claude/settings.local.json
 # Python
 __pycache__/
+
+# Concepto 3D: dependencias y salidas locales
+tools/concepto3d/node_modules/
+tools/concepto3d/package*.json
+tools/concepto3d/salida/
+tools/concepto3d/_render.html

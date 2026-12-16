@@ -1,0 +1,59 @@
+"""Renderiza las escenas de concepto 3D (escenas.html) a PNG con Chrome sin pantalla.
+
+Uso:  python3 tools/concepto3d/render.py [escena,escena,...]   (por defecto, todas)
+Salida: tools/concepto3d/salida/<escena>.png  (1600×900)
+
+Necesita: Python 3 con playwright, Google Chrome y three@0.170.0 en tools/concepto3d/node_modules
+(`npm i --prefix tools/concepto3d three@0.170.0`). Sirve la carpeta por HTTP y sustituye la CDN por la copia
+local, así funciona también sin acceso a internet. Los iconos de la barra se toman de src/Game/art/icons.
+"""
+import asyncio, base64, glob, json, os, sys, threading, http.server, functools
+from playwright.async_api import async_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+SCENES = ["exploracion", "combate", "jefe", "seleccion", "santuario", "ruinas", "cripta", "fragua"]
+OUT = os.path.join(HERE, "salida")
+
+
+def build_page():
+    icons = {os.path.basename(f)[:-4]: "data:image/png;base64," + base64.b64encode(open(f, "rb").read()).decode()
+             for f in glob.glob(os.path.join(REPO, "src/Game/art/icons/*.png"))}
+    html = open(os.path.join(HERE, "escenas.html"), encoding="utf-8").read()
+    html = html.replace("__ICONS__", json.dumps(icons)).replace("https://cdn.jsdelivr.net/npm/three@0.170.0/", "/node_modules/three/")
+    open(os.path.join(HERE, "_render.html"), "w", encoding="utf-8").write(html)
+
+
+def serve():
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+    handler = functools.partial(Quiet, directory=HERE)
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+async def main(names):
+    os.makedirs(OUT, exist_ok=True)
+    build_page()
+    server = serve()
+    port = server.server_address[1]
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(channel="chrome", args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+        for name in names:
+            page = await browser.new_page(viewport={"width": 1600, "height": 900})
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            await page.goto(f"http://127.0.0.1:{port}/_render.html?shot={name}")
+            await page.wait_for_function("document.title === 'listo'", timeout=120000)
+            await page.screenshot(path=os.path.join(OUT, f"{name}.png"))
+            print(name, "ok" if not errors else errors)
+            await page.close()
+        await browser.close()
+    server.shutdown()
+    os.remove(os.path.join(HERE, "_render.html"))
+
+
+if __name__ == "__main__":
+    asyncio.run(main(sys.argv[1].split(",") if len(sys.argv) > 1 else SCENES))
