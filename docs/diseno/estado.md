@@ -21,7 +21,8 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⚠️ el código contrad
 | Muerte y pago (tienda de prueba) y tickets | ✅ | Faltan las tiendas reales |
 | Textos en cuatro idiomas (`src/Game/i18n/*.po`) con prueba de coherencia | ✅ | D-044 |
 | Los cinco Portadores jugables con recurso, pasiva, básico, 4 habilidades y sprites animados en 4 direcciones | ✅ | D-039 |
-| Guardado en JSON con migraciones (v1 → v3) | ✅ | v3: los Portadores retirados pasan a los nuevos |
+| Guardado en JSON con migraciones (v1 → v4) | ✅ | v3: Portadores retirados; v4: diálogos vistos |
+| Diálogos de la historia (introducción y nacimiento de Lumen) | ✅ | D-045 |
 
 ## Deuda: el código contradice el GDD
 
@@ -38,7 +39,7 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⚠️ el código contrad
 
 ## Hoja de ruta (en orden)
 
-Orden: 18, 19, 01, 21 y 20 hechas; sigue 24 (diálogos), después 22 y 23 (Lumen), 03 (pausa) y el resto.
+Orden: 18, 19, 01, 21, 20 y 24 hechas; siguen 22 y 23 (Lumen), 03 (pausa) y el resto.
 
 | Id | Tarea | Rama | Estado |
 | --- | --- | --- | --- |
@@ -49,7 +50,7 @@ Orden: 18, 19, 01, 21 y 20 hechas; sigue 24 (diálogos), después 22 y 23 (Lumen
 | 21 | Historia de Lumen en el GDD (§13) y farol de campaña de Ash | `feature/21-historia-lumen` | ✅ D-040 a D-043 |
 | 22 | **Lumen aliado**: aparece al romper el corazón del primer jefe, flota, ilumina y lucha a tu lado; cambia de forma | `feature/22-lumen-aliado` | ⬜ |
 | 23 | **Dependencia y recuerdo**: pedir ayuda, barra de dependencia, casillas que Lumen se queda y salas para recordar | `feature/23-dependencia` | ⬜ |
-| 24 | **Diálogos** con PNJ y con Lumen, sobre los archivos de traducción | `feature/24-dialogos` | ⬜ |
+| 24 | **Diálogos** con PNJ y con Lumen, sobre los archivos de traducción | `feature/24-dialogos` | ✅ D-045. Introducción y nacimiento de Lumen; los PNJ llegan con la tarea 08 |
 | 25 | **Jefe final y finales**: la copia del Portador y la elección (juntos o apagarla) | `feature/25-finales` | ⬜ |
 | 20 | Localización: archivos de traducción y los cuatro idiomas (ES, EN, PT, FR) | `feature/20-idiomas` | ✅ D-044. El selector de idioma llega con la pausa (03) |
 | 02 | Barra de herramientas 1–4 con iconos, ataque básico con clic y HUD compacto | `feature/02-barra-habilidades` | ✅ Iconos para las habilidades de los cinco Portadores |

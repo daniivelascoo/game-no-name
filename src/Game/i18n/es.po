@@ -573,3 +573,54 @@ msgstr "No caben más."
 
 msgid "ERROR_EXPEDITION_ENDED"
 msgstr "La expedición ya ha terminado."
+
+msgid "SPEAKER_LUMEN"
+msgstr "Lumen"
+
+msgid "DLG_INTRO_1"
+msgstr "Hubo un tiempo en que la Llama sostenía el mundo."
+
+msgid "DLG_INTRO_2"
+msgstr "Se apagó. Sus fragmentos cayeron al Abismo, y con ellos se fue el calor."
+
+msgid "DLG_INTRO_3"
+msgstr "Quedan los Portadores: los que aún saben encender un farol con sus propias manos."
+
+msgid "DLG_INTRO_4"
+msgstr "Nadie me va a enseñar. Tendré que aprender cayendo."
+
+msgid "DLG_INTRO_5"
+msgstr "Baja. Aprende. Cae. Vuelve a intentarlo."
+
+msgid "DLG_LUMEN_1"
+msgstr "El corazón de cristal del Rey Ciervo se quiebra. Dentro brilla una chispa de luz fría."
+
+msgid "DLG_LUMEN_2"
+msgstr "...¿Hola?"
+
+msgid "DLG_LUMEN_3"
+msgstr "Te he visto luchar. Cada golpe. Cada caída."
+
+msgid "DLG_LUMEN_4"
+msgstr "Podría ayudarte. Iluminar el camino. Ver lo que tú no ves."
+
+msgid "DLG_LUMEN_SI"
+msgstr "Ven conmigo."
+
+msgid "DLG_LUMEN_NO"
+msgstr "No necesito ayuda."
+
+msgid "DLG_ACEPTA_1"
+msgstr "Aprenderé de ti. Todo lo que sabes."
+
+msgid "DLG_ACEPTA_2"
+msgstr "La chispa se posa junto a tu farol. Por primera vez, el camino parece fácil."
+
+msgid "DLG_DUDA_1"
+msgstr "Te seguiré igualmente. Por si acaso."
+
+msgid "DLG_DUDA_2"
+msgstr "La chispa flota a tu espalda, paciente. Aprende mirándote."
+
+msgid "DIALOGUE_CONTINUE"
+msgstr "[E] Seguir"

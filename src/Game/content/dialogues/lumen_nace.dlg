@@ -1,0 +1,10 @@
+# Acto 2 · El aliado. Al romper el corazón de cristal del primer jefe vencido nace Lumen.
+id: lumen_nace
+trigger: jefe_vencido
+---
+narrador: DLG_LUMEN_1
+lumen: DLG_LUMEN_2
+lumen: DLG_LUMEN_3
+lumen: DLG_LUMEN_4
+> DLG_LUMEN_SI -> lumen_acepta
+> DLG_LUMEN_NO -> lumen_duda

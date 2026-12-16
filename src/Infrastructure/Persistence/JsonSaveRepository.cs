@@ -49,6 +49,7 @@ public sealed class JsonSaveRepository(string folder) : ISaveRepository
     /// v1 → v2: aparece la semilla en la Orden; se toma la de la expedición en curso si la hay.
     /// v2 → v3: el progreso de los Portadores retirados pasa a los nuevos (D-033); si dos caen en el mismo,
     /// se queda el primero.
+    /// v3 → v4: aparecen los diálogos vistos (ninguno).
     /// </summary>
     private async Task<OrderSave> MigrateAsync(OrderSave save, CancellationToken ct)
     {
@@ -64,6 +65,7 @@ public sealed class JsonSaveRepository(string folder) : ISaveRepository
                         .Select(c => c with { CharacterId = RetiredCharacters.Replace(c.CharacterId) })
                         .DistinctBy(c => c.CharacterId).ToList(),
                 },
+                3 => save with { Version = 4, SeenDialogues = save.SeenDialogues ?? [] },
                 _ => throw new InvalidDataException($"Versión de guardado desconocida: {save.Version}."),
             };
         }

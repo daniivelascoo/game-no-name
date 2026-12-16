@@ -44,7 +44,7 @@ godot --path src/Game -- --autoplay     # jugar solo, para probar (ver opciones 
 | `nueva-funcionalidad` | Cualquier tarea de la hoja de ruta: el ciclo completo, de la rama a la PR |
 | `flujo-git` | Ramas, commits, PR, merge y versiones |
 | `diseno-del-juego` | Consultar o cambiar el diseño sin dejar contradicciones |
-| `nuevo-enemigo`, `nueva-sala`, `nueva-habilidad`, `nuevo-portador` | Añadir contenido |
+| `nuevo-enemigo`, `nueva-sala`, `nueva-habilidad`, `nuevo-portador`, `nuevo-dialogo` | Añadir contenido |
 | `verificar-en-godot` | Compilar, ejecutar y revisar capturas del juego |
 | `arte-3d` | Arte HD-2D: escenarios 3D pixelados, sprites de personajes, imágenes de concepto e iconos |
 

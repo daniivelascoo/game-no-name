@@ -52,3 +52,4 @@ Estados: **Vigente** · **Sustituida** · **Propuesta** (pendiente de que la con
 | D-042 | 2026-12-16 | **Dos finales**: reconciliarse con Lumen (pacto: ayuda sin ocupar casillas) o apagarlo. La reconciliación no es obligatoria. | Vigente |
 | D-043 | 2026-12-16 | El espíritu del farol de Ash pasa a ser un **farol de campaña** hecho a mano: Lumen es el único compañero mágico. | Vigente |
 | D-044 | 2026-12-16 | Traducciones en **un archivo .po por idioma** con claves comunes; idioma por defecto el del sistema (o inglés); selector en los ajustes de la pausa. | Vigente |
+| D-045 | 2026-12-16 | **Diálogos** en archivos `.dlg` con claves de traducción, respuestas que ramifican y un disparador por momento; cada escena se ve una vez y se guarda en la Orden (guardado v4). | Vigente |

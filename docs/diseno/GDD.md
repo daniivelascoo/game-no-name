@@ -300,6 +300,17 @@ obligatoria**:
 - **Apagarla**: el Portador la extingue. El mundo vuelve a la oscuridad y a la Llama sola: un final distinto,
   más amargo, sin Lumen en lo que sigue.
 
+### Diálogos
+
+- Caja abajo, sin tapar la escena: retrato (el Portador, la chispa de Lumen o el PNJ), nombre y el texto letra a
+  letra. E, clic o el botón de interactuar completan la frase o pasan a la siguiente; las respuestas se eligen
+  con W/S o el ratón. El Portador no se mueve mientras se habla.
+- Hablan el **narrador** (sin nombre), **Lumen**, el **Portador** elegido y los **PNJ**.
+- Cada escena de la historia se dispara en un momento (empezar la primera expedición, vencer al primer jefe…),
+  **se ve una sola vez** y se recuerda entre muertes.
+- Escenas escritas: la introducción (acto 1) y el nacimiento de Lumen (acto 2), con una respuesta
+  («Ven conmigo» o «No necesito ayuda») que por ahora solo cambia lo que dice Lumen.
+
 ### Lumen y la dependencia
 
 - **Pedir ayuda**: desde el acto 2, Lumen ofrece ayuda con una tecla: termina una sala difícil, resuelve un

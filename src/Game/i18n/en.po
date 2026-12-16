@@ -573,3 +573,54 @@ msgstr "No room for more."
 
 msgid "ERROR_EXPEDITION_ENDED"
 msgstr "The expedition has already ended."
+
+msgid "SPEAKER_LUMEN"
+msgstr "Lumen"
+
+msgid "DLG_INTRO_1"
+msgstr "There was a time when the Flame held up the world."
+
+msgid "DLG_INTRO_2"
+msgstr "It went out. Its shards fell into the Abyss, and the warmth went with them."
+
+msgid "DLG_INTRO_3"
+msgstr "The Bearers remain: those who still know how to light a lantern with their own hands."
+
+msgid "DLG_INTRO_4"
+msgstr "No one is going to teach me. I'll have to learn by falling."
+
+msgid "DLG_INTRO_5"
+msgstr "Descend. Learn. Fall. Try again."
+
+msgid "DLG_LUMEN_1"
+msgstr "The Stag King's crystal heart cracks. Inside glows a spark of cold light."
+
+msgid "DLG_LUMEN_2"
+msgstr "...Hello?"
+
+msgid "DLG_LUMEN_3"
+msgstr "I've watched you fight. Every blow. Every fall."
+
+msgid "DLG_LUMEN_4"
+msgstr "I could help you. Light the way. See what you can't."
+
+msgid "DLG_LUMEN_SI"
+msgstr "Come with me."
+
+msgid "DLG_LUMEN_NO"
+msgstr "I don't need help."
+
+msgid "DLG_ACEPTA_1"
+msgstr "I'll learn from you. Everything you know."
+
+msgid "DLG_ACEPTA_2"
+msgstr "The spark settles beside your lantern. For the first time, the path looks easy."
+
+msgid "DLG_DUDA_1"
+msgstr "I'll follow you anyway. Just in case."
+
+msgid "DLG_DUDA_2"
+msgstr "The spark floats behind you, patient. It learns by watching."
+
+msgid "DIALOGUE_CONTINUE"
+msgstr "[E] Next"

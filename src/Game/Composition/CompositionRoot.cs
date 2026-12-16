@@ -19,7 +19,8 @@ public sealed record GameServices(
     GetLaunchState GetLaunchState,
     ResolveDeath ResolveDeath,
     PurchaseExpedition PurchaseExpedition,
-    RerollSeed RerollSeed);
+    RerollSeed RerollSeed,
+    StoryProgress Story);
 
 /// <summary>
 /// Raíz de composición: el único sitio que conoce las implementaciones concretas.
@@ -50,7 +51,19 @@ public partial class CompositionRoot : Node
             new GetLaunchState(saves, resume, purchases),
             new ResolveDeath(saves, purchases, events, clock),
             new PurchaseExpedition(purchases, issuer, saves),
-            new RerollSeed(saves, seeds));
+            new RerollSeed(saves, seeds),
+            new StoryProgress(saves, LoadDialogues()));
+    }
+
+    /// <summary>Diálogos de la historia en res://content/dialogues/*.dlg (GDD §13).</summary>
+    private static IReadOnlyList<Domain.Dialogues.Dialogue> LoadDialogues()
+    {
+        const string folder = "res://content/dialogues";
+        return DirAccess.GetFilesAt(folder)
+            .Where(f => f.EndsWith(".dlg"))
+            .Order()
+            .Select(f => Domain.Dialogues.DialogueParser.Parse(Godot.FileAccess.GetFileAsString($"{folder}/{f}")))
+            .ToList();
     }
 
     private static IPurchaseService CreatePurchaseService()
