@@ -34,7 +34,7 @@ public class ExpeditionFlowTests
         expedition.RecordEnemyDefeated();
         game.Clock.Now = game.Clock.Now.AddMinutes(24);
 
-        var screen = await Death(game).ExecuteAsync(expedition, "Rey Moho", 52);
+        var screen = await Death(game).ExecuteAsync(expedition, "Oso del abismo", 52);
 
         Assert.True(screen.IsSuccess);
         Assert.Equal("3-2", screen.Value!.Summary.Room);
@@ -51,7 +51,7 @@ public class ExpeditionFlowTests
     {
         using var game = new TestGame();
         var first = (await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest)).Value!.Expedition;
-        await Death(game).ExecuteAsync(first, "Brotín", 3);
+        await Death(game).ExecuteAsync(first, "Fatuo", 3);
 
         var second = await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest);
 
@@ -63,7 +63,7 @@ public class ExpeditionFlowTests
     {
         using var game = new TestGame();
         var first = (await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest)).Value!.Expedition;
-        await Death(game).ExecuteAsync(first, "Brotín", 3);
+        await Death(game).ExecuteAsync(first, "Fatuo", 3);
 
         var paid = await Buy(game).ExecuteAsync();
         var second = await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest);
@@ -118,7 +118,7 @@ public class ExpeditionFlowTests
     {
         using var game = new TestGame();
         var first = (await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest)).Value!.Expedition;
-        await Death(game).ExecuteAsync(first, "Brotín", 3);
+        await Death(game).ExecuteAsync(first, "Fatuo", 3);
 
         Assert.Null(await new ResumeExpedition(game.Saves).ExecuteAsync());
     }
@@ -127,7 +127,7 @@ public class ExpeditionFlowTests
 
     private static async Task<StartedExpedition> DieAndPay(TestGame game, StartedExpedition run, bool newSeed)
     {
-        await Death(game).ExecuteAsync(run.Expedition, "Brotín", 3);
+        await Death(game).ExecuteAsync(run.Expedition, "Fatuo", 3);
         Assert.True((await Buy(game).ExecuteAsync()).IsSuccess);
         if (newSeed) Assert.True((await Reroll(game).ExecuteAsync()).IsSuccess);
         return (await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest)).Value!;
@@ -154,7 +154,7 @@ public class ExpeditionFlowTests
     {
         using var game = new TestGame();
         var first = (await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest)).Value!;
-        await Death(game).ExecuteAsync(first.Expedition, "Brotín", 3);
+        await Death(game).ExecuteAsync(first.Expedition, "Fatuo", 3);
 
         var result = await Reroll(game).ExecuteAsync();
 
@@ -177,7 +177,7 @@ public class ExpeditionFlowTests
         using var game = new TestGame();
         var first = (await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest)).Value!;
 
-        var screen = await Death(game).ExecuteAsync(first.Expedition, "Brotín", 3);
+        var screen = await Death(game).ExecuteAsync(first.Expedition, "Fatuo", 3);
 
         Assert.Equal(first.Seed, screen.Value!.Seed);
     }
@@ -203,7 +203,7 @@ public class ExpeditionFlowTests
         var first = (await Start(game).ExecuteAsync(PrototypeContent.Tilo, PrototypeContent.Forest)).Value!;
         Assert.Equal(LaunchStep.Resume, (await launch.ExecuteAsync()).Step);
 
-        await Death(game).ExecuteAsync(first.Expedition, "Brotín", 3);
+        await Death(game).ExecuteAsync(first.Expedition, "Fatuo", 3);
         var afterDeath = await launch.ExecuteAsync();
         Assert.Equal(LaunchStep.Rekindle, afterDeath.Step);
         Assert.Equal(first.Seed, afterDeath.Seed);

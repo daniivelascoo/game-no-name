@@ -97,8 +97,8 @@ El clic derecho queda libre (reservado). En móvil habrá controles táctiles eq
 - **Combos con nombre** al encadenar tipos y estados: Electrocutado, Congelado, Hecho añicos, Explosión, Quebradizo y Expuesto.
 - **Aviso siempre**: antes de cada ataque fuerte, el enemigo se hincha, parpadea o muestra «!».
 - **Regla de diseño: al menos dos soluciones.** Cada enemigo y cada jefe debe poder vencerse con, como mínimo,
-  dos estrategias distintas (por ejemplo, el Escarabajo Verde: voltearlo con Impacto, o envenenarlo y mantener
-  la distancia). La pista del menú de muerte muestra **una** de ellas, elegida al azar.
+  dos estrategias distintas (por ejemplo, el Escarabajo de obsidiana: voltearlo con Impacto, o corroer su caparazón con
+  Veneno). La pista del menú de muerte muestra **una** de ellas, elegida al azar.
 
 ---
 
@@ -126,6 +126,22 @@ Cada sala está llena de detalles y **un buen número de ellos se puede usar**:
 - **Altares y fuentes**: dan bendiciones temporales a cambio de algo (vida, monedas, una habilidad).
 - **Notas y murales**: lore de la historia.
 - **Secretos**: paredes agrietadas y suelo hueco que llevan a salas secretas.
+
+### Bestiario del Bosque Umbrío
+
+El Vacío corrompe el bosque: criaturas de verdes y marrones apagados con cristales violetas y ojos que brillan.
+Tamaños según §14. Cada familia tiene tres formas (1–19, 20–39 y 40–60) en las que el cristal avanza y el color
+se oscurece.
+
+| Criatura (formas) | Tamaño | Qué hace | Solución 1 | Solución 2 |
+| --- | --- | --- | --- | --- |
+| **Fatuo** (Fatuo voraz, Fatuo del abismo) | Pequeño | Flota hacia ti y estalla en Vacío al morir | Matarlo de lejos | Rematarlo con Hielo: se apaga sin estallar |
+| **Escarabajo de obsidiana** (de cristal, coronado) | Pequeño | Caparazón inmune al Corte | Voltearlo con Impacto | El Veneno corroe el caparazón y lo expone |
+| **Corteza hueca** (nudosa, ancestral) | Mediano | Escudo de madera de frente; lanza astillas | Rodearla y golpear por detrás (o voltearla con Impacto) | El Fuego quema el escudo para siempre |
+| **Jabalí espinoso** (de cuarzo, colmillo de vacío) | Mediano | Avisa y embiste | Esquivar para que choque contra un árbol | Frenarlo en plena carga con Hielo o Impacto (Raíces) |
+| **Búho rúnico** (vigía, gran búho rúnico) | Mediano | Refleja la magia elemental y lanza runas | Golpes físicos: Corte, Impacto y Perforación | La Luz (Destello) apaga sus runas 5 s |
+| **Oso de musgo** (cristalino, del abismo) | Grande | Sobre el musgo se cura y recibe la mitad | Quemar el musgo con Fuego | Sacarlo del musgo; allí la Luz lo expone |
+| **El Rey Ciervo** (jefe, unos 50 px) | Jefe | 3 fases: embiste y hace brotar raíces; runas que lo protegen e invoca Fatuos; corazón al descubierto y lluvia de Vacío | Apagar las runas | Golpear su corazón de cristal cuando se prepara para embestir |
 
 ### Niveles de enemigos
 

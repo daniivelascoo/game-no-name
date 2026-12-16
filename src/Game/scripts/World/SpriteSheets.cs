@@ -29,7 +29,7 @@ public static class SpriteSheets
     public static SpriteFrames Enemy(string name)
     {
         if (Cache.TryGetValue(name, out var cached)) return cached;
-        var sheet = Fx.Sprite($"{name}_sheet");
+        var sheet = GD.Load<Texture2D>($"res://art/enemies/{name}_sheet.png");
         var fw = sheet.GetWidth() / 6;
         var fh = sheet.GetHeight();
         var frames = new SpriteFrames();

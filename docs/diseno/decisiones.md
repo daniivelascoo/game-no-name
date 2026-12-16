@@ -44,3 +44,5 @@ Estados: **Vigente** · **Sustituida** · **Propuesta** (pendiente de que la con
 | D-034 | 2026-12-16 | Nombres de los Portadores en inglés, iguales en todos los idiomas. | Vigente |
 | D-035 | 2026-12-16 | Juego en **español, inglés, portugués y francés** desde el principio, con todos los textos en archivos de traducción. | Vigente |
 | D-036 | 2026-12-16 | Se descarta el bestiario oscuro del Bosque en 3D (Espora rastrera, Cadáver fúngico…). Los enemigos se rediseñarán como sprites HD-2D. | Vigente |
+| D-037 | 2026-12-16 | **Bestiario del Bosque en HD-2D**: Fatuo, Escarabajo de obsidiana, Corteza hueca, Jabalí espinoso, Búho rúnico, Oso de musgo y el jefe El Rey Ciervo, con dos soluciones cada uno (GDD §6). Sustituye a Setas, Escarabajos y el Guardián Musgoso. | Vigente |
+| D-038 | 2026-12-16 | El Rey Ciervo mide **unos 50 px**, casi el doble que un Portador. | Vigente |

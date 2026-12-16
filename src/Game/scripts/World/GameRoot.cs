@@ -52,6 +52,7 @@ public partial class GameRoot : Node2D, IArena
     private Vector2 _returnPosition;
     private float _lanternHold;
     private int _spawnSeed;
+    private int _runSeed;
     private string _lastHint = "";
     private Tween? _fadeTween;
     private double _enteredAt;
@@ -152,6 +153,7 @@ public partial class GameRoot : Node2D, IArena
         // Misma semilla = misma partida: el número de expedición no cambia el mapa ni los niveles.
         var settings = new FloorSettings(_world.Definition.Families, ExpeditionNumber: 1);
         var plan = _generator.Generate(seed, settings);
+        _runSeed = seed;
         _run = new RunState(expedition, plan, new Player(), loadout, learned, character.BasicAttack);
         _hud.Run = _run;
         _overlay?.QueueFree();
@@ -194,9 +196,9 @@ public partial class GameRoot : Node2D, IArena
             if (planned.Type == RoomType.Boss && planned.Template.BossSpawn is { } bossTile)
             {
                 var level = Math.Clamp(1 + planned.Depth * 3, 1, 60);
-                var boss = SpawnEnemy(PrototypeContent.Guardian, level, RoomView.TileCenter(bossTile), true, null);
+                var boss = SpawnEnemy(PrototypeContent.StagKing, level, RoomView.TileCenter(bossTile), true, null);
                 _hud.Boss = boss;
-                _hud.ShowBanner("El Guardián Musgoso");
+                _hud.ShowBanner("El Rey Ciervo");
             }
             _room!.SetLocked(_room.Enemies.Count > 0);
         }
@@ -463,7 +465,7 @@ public partial class GameRoot : Node2D, IArena
                 break;
             case BossPhaseChanged phase:
                 room.SetRunesLit(phase.Phase == 2);
-                _hud.ShowBanner(phase.Phase == 2 ? "¡Las runas se encienden!" : "¡El corazón del Guardián se abre!");
+                _hud.ShowBanner(phase.Phase == 2 ? "¡Las runas se encienden!" : "¡El corazón del Rey Ciervo queda al descubierto!");
                 break;
         }
     }
@@ -550,7 +552,7 @@ public partial class GameRoot : Node2D, IArena
         {
             var result = await _services.ResolveDeath.ExecuteAsync(_run!.Expedition, name, level);
             if (!result.IsSuccess) return;
-            var hint = killer is null ? "" : HintFor(killer.Model.Form.BehaviourId);
+            var hint = killer is null ? "" : HintFor(killer.Model.Form.BehaviourId, _runSeed, level);
             var overlay = new DeathOverlay(result.Value!, hint);
             var screen = result.Value!;
             overlay.PayRequested += async newSeed => await PayAndContinueAsync(overlay, screen.HasUnusedTicket, newSeed, screen.Seed);
@@ -594,17 +596,20 @@ public partial class GameRoot : Node2D, IArena
         ShowCharacterSelect(seed);
     }
 
-    private static string HintFor(string behaviour) => behaviour switch
+    // Cada criatura tiene dos formas de vencerla (D-023); la pista enseña una u otra, según la semilla y el nivel.
+    private static readonly Dictionary<string, string[]> Hints = new()
     {
-        "explota_al_morir" => "Pista: de lejos, o quema sus esporas.",
-        "bloquea_de_frente" => "Pista: un Impacto de frente la voltea.",
-        "regenera_en_moho" => "Pista: quema el musgo y usa Luz.",
-        "voltear_para_exponer" => "Pista: inmune al Corte. Voltéalo.",
-        "embiste" => "Pista: que choque contra un muro.",
-        "runa_refleja" => "Pista: rompe su runa con Perforación.",
-        "guardian_musgoso" => "Pista: apaga las runas con la Lanza.",
-        _ => "",
+        ["explota_al_morir"] = ["Pista: mátalo de lejos.", "Pista: el Hielo lo apaga sin estallar."],
+        ["voltear_para_exponer"] = ["Pista: voltéalo con Impacto.", "Pista: el Veneno corroe su caparazón."],
+        ["bloquea_de_frente"] = ["Pista: rodéalo y golpea por detrás.", "Pista: el Fuego quema su escudo."],
+        ["embiste"] = ["Pista: esquiva y que choque.", "Pista: frénalo con Hielo o Raíces."],
+        ["runa_refleja"] = ["Pista: refleja la magia; usa golpes.", "Pista: el Destello apaga sus runas."],
+        ["regenera_en_moho"] = ["Pista: quema el musgo con Fuego.", "Pista: sácalo del musgo y usa Luz."],
+        ["rey_ciervo"] = ["Pista: apaga las runas con la Lanza.", "Pista: golpea su corazón al embestir."],
     };
+
+    private static string HintFor(string behaviour, int seed, int level) =>
+        Hints.TryGetValue(behaviour, out var options) ? options[(int)((uint)(seed * 31 + level) % options.Length)] : "";
 
     // ---------------------------------------------------------------- desarrollo
 

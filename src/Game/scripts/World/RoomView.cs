@@ -100,7 +100,7 @@ public partial class RoomView : Node2D
         return kind is TileKind.Void or TileKind.Wall or TileKind.Rock || _runes.ContainsKey(p) || (Locked && kind == TileKind.Door);
     }
 
-    /// <summary>Quema el musgo en un círculo: el Rey Moho deja de regenerarse ahí.</summary>
+    /// <summary>Quema el musgo en un círculo: el Oso de musgo deja de regenerarse ahí.</summary>
     public void BurnMoss(Vector2 center, float radius)
     {
         var c = TileOf(center);

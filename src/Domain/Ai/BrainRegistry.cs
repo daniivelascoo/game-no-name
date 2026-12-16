@@ -11,13 +11,13 @@ public sealed class BrainRegistry
     public static BrainRegistry Default()
     {
         var registry = new BrainRegistry();
-        registry.Register("explota_al_morir", seed => new BrotinBrain(seed));
-        registry.Register("bloquea_de_frente", seed => new SetaAgriaBrain(seed));
-        registry.Register("regenera_en_moho", seed => new ReyMohoBrain(seed));
-        registry.Register("voltear_para_exponer", seed => new EscarabajoVerdeBrain(seed));
-        registry.Register("embiste", seed => new CornudoBrain(seed));
-        registry.Register("runa_refleja", seed => new RunicoBrain(seed));
-        registry.Register("guardian_musgoso", seed => new GuardianBrain(seed));
+        registry.Register("explota_al_morir", seed => new FatuoBrain(seed));
+        registry.Register("voltear_para_exponer", seed => new EscarabajoBrain(seed));
+        registry.Register("bloquea_de_frente", seed => new CortezaBrain(seed));
+        registry.Register("embiste", seed => new JabaliBrain(seed));
+        registry.Register("runa_refleja", seed => new BuhoBrain(seed));
+        registry.Register("regenera_en_moho", seed => new OsoBrain(seed));
+        registry.Register("rey_ciervo", seed => new ReyCiervoBrain(seed));
         return registry;
     }
 

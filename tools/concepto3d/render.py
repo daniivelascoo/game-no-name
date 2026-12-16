@@ -25,7 +25,7 @@ def build_page():
              for f in glob.glob(os.path.join(REPO, "src/Game/art/icons/*.png"))}
     html = open(os.path.join(HERE, "escenas.html"), encoding="utf-8").read()
     heroes = {os.path.basename(f)[:-4]: "data:image/png;base64," + base64.b64encode(open(f, "rb").read()).decode()
-              for f in glob.glob(os.path.join(REPO, "src/Game/art/heroes/*.png"))}
+              for f in glob.glob(os.path.join(REPO, "src/Game/art/heroes/*.png")) + glob.glob(os.path.join(REPO, "src/Game/art/enemies/*.png"))}
     html = html.replace("__ICONS__", json.dumps(icons)).replace("__HEROES__", json.dumps(heroes)).replace("https://cdn.jsdelivr.net/npm/three@0.170.0/", "/node_modules/three/")
     open(os.path.join(HERE, "_render.html"), "w", encoding="utf-8").write(html)
 

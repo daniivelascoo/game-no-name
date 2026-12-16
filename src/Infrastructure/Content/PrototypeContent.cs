@@ -16,9 +16,13 @@ namespace LaUltimaLlama.Infrastructure.Content;
 public sealed class PrototypeContent : IContentCatalog
 {
     public static readonly WorldId Forest = new("bosque");
-    public static readonly EnemyFamilyId Mushrooms = new("setas");
+    public static readonly EnemyFamilyId Wisps = new("fatuos");
     public static readonly EnemyFamilyId Beetles = new("escarabajos");
-    public static readonly EnemyFamilyId Guardian = new("guardian_musgoso");
+    public static readonly EnemyFamilyId Barks = new("cortezas");
+    public static readonly EnemyFamilyId Boars = new("jabalies");
+    public static readonly EnemyFamilyId Owls = new("buhos");
+    public static readonly EnemyFamilyId Bears = new("osos");
+    public static readonly EnemyFamilyId StagKing = new("rey_ciervo");
     public static readonly CharacterClassId Tilo = new("tilo");
     public static readonly CharacterClassId Brena = new("brena");
     public static readonly CharacterClassId Ix = new("ix");
@@ -43,28 +47,53 @@ public sealed class PrototypeContent : IContentCatalog
             Attack("chispa", "Chispa encadenada", Lightning, power: 16, guard: 10, cost: 25, cooldown: 8),
             Attack("destello", "Destello", Light, power: 8, guard: 15, cost: 30, cooldown: 12),
             Attack("esporas", "Frasco de esporas", Poison, power: 6, guard: 0, cost: 15, cooldown: 5, applies: StatusEffect.Poisoned),
-            Attack("raices", "Raíces atrapadoras", Impact, power: 12, guard: 40, cost: 25, cooldown: 10, unlockedBy: "Derrota al Guardián Musgoso"),
+            Attack("raices", "Raíces atrapadoras", Impact, power: 12, guard: 40, cost: 25, cooldown: 10, unlockedBy: "Derrota al Rey Ciervo"),
             Attack("marea", "Marea", Impact, power: 10, guard: 20, cost: 30, cooldown: 10, applies: StatusEffect.Wet, unlockedBy: "Derrota a la Sacerdotisa Ahogada"),
         }.ToDictionary(a => a.Id);
 
         _families = new[]
         {
-            new EnemyFamily(Mushrooms, "Setas",
+            // Bestiario del Bosque Umbrío (D-037). Cada familia tiene tres formas: 1-19, 20-39 y 40-60.
+            new EnemyFamily(Wisps, "Fatuos",
             [
-                Form("Brotín", 1, 19, health: 20, guard: 10, Resistances.None, "explota_al_morir"),
-                Form("Seta Agria", 20, 39, health: 60, guard: 40, Resistances.Of((Slash, 0.5)), "bloquea_de_frente"),
-                Form("Rey Moho", 40, 60, health: 220, guard: 120, Resistances.Of((Poison, 0), (Slash, 0.5)), "regenera_en_moho"),
+                Form("Fatuo", 1, 19, health: 20, guard: 10, Resistances.Of((Fire, 0)), "explota_al_morir"),
+                Form("Fatuo voraz", 20, 39, health: 60, guard: 20, Resistances.Of((Fire, 0)), "explota_al_morir"),
+                Form("Fatuo del abismo", 40, 60, health: 180, guard: 60, Resistances.Of((Fire, 0), (Light, 0.5)), "explota_al_morir"),
             ]),
             new EnemyFamily(Beetles, "Escarabajos",
             [
-                Form("Escarabajo Verde", 1, 19, health: 30, guard: 30, Resistances.Of((Slash, 0)), "voltear_para_exponer"),
-                Form("Escarabajo Cornudo", 20, 39, health: 90, guard: 60, Resistances.Of((Slash, 0), (Pierce, 0.5)), "embiste"),
-                Form("Escarabajo Rúnico", 40, 60, health: 260, guard: 140, Resistances.Of((Slash, 0)), "runa_refleja"),
+                Form("Escarabajo de obsidiana", 1, 19, health: 30, guard: 30, Resistances.Of((Slash, 0)), "voltear_para_exponer"),
+                Form("Escarabajo de cristal", 20, 39, health: 90, guard: 60, Resistances.Of((Slash, 0), (Pierce, 0.5)), "voltear_para_exponer"),
+                Form("Escarabajo coronado", 40, 60, health: 260, guard: 140, Resistances.Of((Slash, 0), (Pierce, 0.5)), "voltear_para_exponer"),
             ]),
-            new EnemyFamily(Guardian, "El Guardián Musgoso",
+            new EnemyFamily(Barks, "Cortezas",
             [
-                new EnemyForm("El Guardián Musgoso", new LevelRange(1, 60), 900, 25, 200, 4,
-                    Resistances.Of((Poison, 0), (Slash, 0.75)), "guardian_musgoso", StatusSet.Empty),
+                Form("Corteza hueca", 1, 19, health: 40, guard: 30, Resistances.Of((Slash, 0.5)), "bloquea_de_frente"),
+                Form("Corteza nudosa", 20, 39, health: 110, guard: 60, Resistances.Of((Slash, 0.5)), "bloquea_de_frente"),
+                Form("Corteza ancestral", 40, 60, health: 300, guard: 140, Resistances.Of((Slash, 0.5), (Poison, 0.5)), "bloquea_de_frente"),
+            ]),
+            new EnemyFamily(Boars, "Jabalíes",
+            [
+                Form("Jabalí espinoso", 1, 19, health: 40, guard: 30, Resistances.Of((Pierce, 0.5)), "embiste"),
+                Form("Jabalí de cuarzo", 20, 39, health: 100, guard: 60, Resistances.Of((Pierce, 0.5), (Slash, 0.75)), "embiste"),
+                Form("Jabalí colmillo de vacío", 40, 60, health: 280, guard: 140, Resistances.Of((Pierce, 0.5), (Slash, 0.75)), "embiste"),
+            ]),
+            new EnemyFamily(Owls, "Búhos",
+            [
+                Form("Búho rúnico", 1, 19, health: 30, guard: 20, Resistances.None, "runa_refleja"),
+                Form("Búho vigía", 20, 39, health: 90, guard: 50, Resistances.None, "runa_refleja"),
+                Form("Gran búho rúnico", 40, 60, health: 240, guard: 120, Resistances.Of((Pierce, 0.75)), "runa_refleja"),
+            ]),
+            new EnemyFamily(Bears, "Osos",
+            [
+                Form("Oso de musgo", 1, 19, health: 70, guard: 40, Resistances.Of((Poison, 0)), "regenera_en_moho"),
+                Form("Oso cristalino", 20, 39, health: 180, guard: 90, Resistances.Of((Poison, 0), (Slash, 0.75)), "regenera_en_moho"),
+                Form("Oso del abismo", 40, 60, health: 420, guard: 180, Resistances.Of((Poison, 0), (Slash, 0.5)), "regenera_en_moho"),
+            ]),
+            new EnemyFamily(StagKing, "El Rey Ciervo",
+            [
+                new EnemyForm("El Rey Ciervo", new LevelRange(1, 60), 900, 25, 200, 4,
+                    Resistances.Of((Poison, 0), (Slash, 0.75)), "rey_ciervo", StatusSet.Empty),
             ]),
         }.ToDictionary(f => f.Id);
 
@@ -106,11 +135,11 @@ public sealed class PrototypeContent : IContentCatalog
 
         _worlds = new Dictionary<WorldId, WorldDefinition>
         {
-            [Forest] = new(Forest, "Bosque Umbrío", WorldAffinity.Of((Fire, 1.5), (Poison, 0.5)), [Mushrooms, Beetles],
+            [Forest] = new(Forest, "Bosque Umbrío", WorldAffinity.Of((Fire, 1.5), (Poison, 0.5)), [Wisps, Beetles, Barks, Boars, Owls, Bears],
             [
-                new RequiresDamageTypeRule(Impact, "Sin Impacto: los Escarabajos y la Seta Agria serán muy difíciles."),
-                new RequiresDamageTypeRule(Fire, "Sin Fuego: el Rey Moho se regenerará sobre el moho."),
-                new RequiresDamageTypeRule(Pierce, "Sin Perforación: no podrás apagar las runas del Guardián desde lejos."),
+                new RequiresDamageTypeRule(Impact, "Sin Impacto: no podrás voltear Escarabajos ni frenar Jabalíes."),
+                new RequiresDamageTypeRule(Fire, "Sin Fuego: los Osos se curarán en el musgo y las Cortezas te bloquearán."),
+                new RequiresDamageTypeRule(Light, "Sin Luz: los Búhos rúnicos reflejarán tu magia."),
             ]),
         };
     }
