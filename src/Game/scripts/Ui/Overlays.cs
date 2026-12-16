@@ -142,7 +142,7 @@ public partial class VictoryOverlay : Overlay
     {
         DrawRect(Screen.FullFromPanel, new Color(0.06f, 0.05f, 0.02f, 0.9f));
         Centered("¡Fragmento de la Llama recuperado!", 80, UiStyle.Gold);
-        Centered("El Guardián Musgoso descansa por fin.", 100, UiStyle.Ink);
+        Centered("El Rey Ciervo descansa por fin.", 100, UiStyle.Ink);
         Centered("Fin del Bosque Umbrío (versión de prueba)", 130, UiStyle.Muted);
         Centered("[E] Seguir explorando", 170, UiStyle.Ink);
     }

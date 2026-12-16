@@ -13,7 +13,7 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⚠️ el código contrad
 | Presentación HD-2D (escenario 3D pixelado, efectos en el suelo, sprites y mira) | ✅ | `Hd2dView` y `RoomMeshes`; la lógica sigue en 2D |
 | Combate: tipos de daño, resistencias, guardia, combos y afinidad | ✅ | |
 | Generador de mapas por semilla y salas `.room` de forma libre | ✅ | 13 salas del Bosque |
-| Enemigos del Bosque (6) y el Guardián Musgoso con 3 fases | ✅ | |
+| Bestiario del Bosque en HD-2D: 6 familias con 3 formas y El Rey Ciervo con 3 fases | ✅ | Dos formas de vencer a cada uno (D-023, D-037) |
 | Animaciones de Tilo y de los enemigos, y puntería con ratón y stick | ✅ | |
 | Barra de herramientas 1–4 con iconos, ataque básico con clic y controles del GDD §4 | ✅ | Falta la pausa (tarea 03) |
 | Santuario y Mesa de Ataques | 🟡 | Funciona, pero elige entre habilidades fijas, no entre las conseguidas en la partida |
@@ -28,7 +28,6 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⚠️ el código contrad
 | 01 | ⚠️ Hay Portadores bloqueados como «Próximamente» | D-016 |
 | 03 | ⚠️ No hay pausa | D-018 |
 | 04 | ⚠️ El menú de muerte dice «Conservas todo lo aprendido» | D-022 |
-| 05 | ⚠️ Cada enemigo del Bosque tiene una sola forma de vencerlo | D-023 |
 | 08 | ⚠️ Los Portadores del código son Tilo, Brena, Ix, Nox y Maela, no Aegis, Selene, Hollow, Wren y Ash | D-033 |
 | 09 | ⚠️ Los textos del juego están escritos en el código, en español | D-035 |
 | 06 | ⚠️ Hay aleatoriedad fuera de la semilla: la posición de los esbirros invocados usa `GD.RandRange` | D-015 |
@@ -36,7 +35,7 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⚠️ el código contrad
 
 ## Propuestas pendientes de aprobar
 
-- Ninguna. El bestiario oscuro en 3D se descartó (D-036).
+- Ninguna.
 
 ## Hoja de ruta (en orden)
 
@@ -46,13 +45,13 @@ Orden: 18 (paso a HD-2D), 19 (enemigos), 01 (Portadores) y después el resto.
 | --- | --- | --- | --- |
 | 00 | Estructura de `.claude`, documento de diseño único y flujo de ramas | `feature/00-claude-setup` | ✅ |
 | 18 | **Paso a HD-2D** en Godot: escenario 3D pixelado a 480×270 (caras planas, paleta, contorno y tramado) a partir de los `.room`, cámara cenital fija, luz y niebla, efectos proyectados en el suelo, sprites nítidos por encima del filtro y mira en el suelo | `feature/18-paso-a-hd2d` | ✅ Los sprites nuevos llegan con las tareas 19 y 01, y la interfaz nueva queda como deuda 10 |
-| 19 | **Enemigos HD-2D**: rediseño del bestiario del Bosque y su jefe como sprites, a escala (D-032), con al menos dos formas de vencer a cada uno (D-023); propuesta para el autor antes de implementar | `feature/19-enemigos-hd2d` | ⬜ |
+| 19 | **Enemigos HD-2D**: rediseño del bestiario del Bosque y su jefe como sprites, a escala (D-032), con al menos dos formas de vencer a cada uno (D-023) | `feature/19-enemigos-hd2d` | ✅ D-037 y D-038 |
 | 01 | Los cinco Portadores jugables (Aegis, Selene, Hollow, Wren y Ash): recurso, pasiva, ataque básico, 4 habilidades base y sprites animados en 4 direcciones. Sprites de concepto en `tools/art/heroes.py` | `feature/01-portadores` | 🟡 concepto aprobado |
 | 20 | Localización: archivos de traducción y los cuatro idiomas (ES, EN, PT, FR) | `feature/20-idiomas` | ⬜ |
 | 02 | Barra de herramientas 1–4 con iconos, ataque básico con clic y HUD compacto | `feature/02-barra-habilidades` | ✅ Tilo. Los iconos pasarán a ser ilustraciones a color en la tarea 18 |
 | 03 | Menú de pausa: reordenar la barra, ajustes y guardar y salir | `feature/03-pausa` | ⬜ |
 | 04 | Botín al azar por semilla, rarezas, pérdida al morir y Códice | `feature/04-botin-y-codice` | ⬜ |
-| 05 | Segunda solución para cada enemigo del Bosque y pista al azar | `feature/05-dos-soluciones` | ⬜ |
+| 05 | Segunda solución para cada enemigo del Bosque y pista al azar | `feature/05-dos-soluciones` | ✅ Hecho dentro de la tarea 19 |
 | 06 | Salas decoradas con interactuables (rompibles, entorno, altares, notas y secretos) | `feature/06-salas-vivas` | ⬜ |
 | 07 | Casetas en las que se entra, con su interior | `feature/07-casetas` | ⬜ |
 | 08 | PNJ con duelos 1 contra 1 y objetos exclusivos | `feature/08-duelos-pnj` | ⬜ |

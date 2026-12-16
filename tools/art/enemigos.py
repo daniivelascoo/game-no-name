@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 from PIL import Image, ImageDraw, ImageFont
-from spr import native
+from spr import native, full
 
 O = "#07060c"
 VOID = ("#5a2a9a", "#8a4ad8", "#c8a0ff")       # cristal del Vacío
@@ -142,46 +142,64 @@ bbbbbbbbbbbbbbbbbbbbnnnbbb
                                       c="#c8bca0")),
 }
 
-BOSS = ("rey_ciervo", """
-..t..............................t..
-..tt....t....................t..tt..
-...tt..tt....................tt.tt..
-....tttt..t................t..tttt..
-.....ttt.tt................tt.ttt...
-......tttt.....r......r.....tttt....
-.......ttt....................ttt...
-........tttt................tttt....
-..........ttt..............ttt......
-............tttt........tttt........
-..............tttgggggtttt..........
-...............ggggggggg............
-..............gggggggggggg..........
-..............ggkegggkeggg..........
-..............gggggggggggg..........
-...............gggggggggg...........
-................ggnnnngg............
-.............wwwggggggggwww.........
-...........wwwwwwggggggwwwwww.......
-..........wwwwwwwwwwwwwwwwwwww......
-.........wwwwwwwwwvvvvwwwwwwwww.....
-.........wwwwwwwwvvccvvwwwwwwww.....
-.........wwwwwwwwvcwwcvwwwwwwww.....
-.........wwwwwwwwvvccvvwwwwwwww.....
-.........wwwwwwwwwvvvvwwwwwwwww.....
-..........wwwwwwwwwwwwwwwwwwww......
-..........wwwwwwwwwwwwwwwwwwww......
-...........wwwwwwwwwwwwwwwwww.......
-...........wwwwwwwwwwwwwwwwww.......
-............wwwwwwwwwwwwwwww........
-............www.wwwwwwww.www........
-............www..wwwwww..www........
-............ww...ww..ww...ww........
-............ww...ww..ww...ww........
-............ww...ww..ww...ww........
-...........hhh..hhh..hhh..hhh.......""", dict(O=O, t=("#4a3a2a", "#6a5438", "#8a7048"), r="#3ce0ff",
-                                             g=("#5a5a5a", "#8a8a88", "#c8c8c0"), k="#0a0810", e="#3ce0ff",
-                                             n="#2a2a2a", w=("#2a2a30", "#44444c", "#64646c"), v=VOID,
-                                             c="#3ce0ff", h=("#1a1414", "#2a2020", "#3a2c2c")))
+# Jefe (unos 50 px, casi el doble que un Portador). Se dibuja la mitad izquierda y se refleja.
+BOSS_HALF = """
+..c..........c..........
+..v..........v..........
+..t...c......t..........
+..t...v.....tt..........
+..tt..t.....t.....c.....
+...t..t....tt.....v.....
+...tt.tt...t......t.....
+....t..t..tt.....tt.....
+c...tt.tt.t.....tt......
+v....tt.ttt....tt.......
+tt....ttttt...tt........
+.ttt...tttt..tt.........
+...ttt..tttttt..........
+.....tttttttt...........
+........tttttt..........
+..........tttt..........
+............ttt.........
+.......aaa...ttff.......
+.......aaaa...tfffffffff
+........aaaa.fffffffffff
+.........aaaffffffffffff
+...........fffffffffffff
+...........ffkkeffffffff
+...........ffkeeffffffff
+............fffffffffffg
+............ffffffffffgg
+.............fffffffgggg
+..............fffffgggnn
+..............mmffgggggn
+.........v...mmmmmgggggg
+........vvmmmmmmmmmmmmmm
+.......vvmmmmmmmmmmmmmmm
+......vmmmmmmmmmmmmmmvvv
+.....mmmmmmmmbbbbbbbvvcc
+.....mmmmmbbbbbbbbbbvcww
+.....mmmmbbbbbbbbbbbvcww
+....vmmmbbbbbbbbbbbbvvcc
+....vmmbbbbbbbbbbbbbbvvv
+.....mbbbbbbbbbbbbbbbbbb
+.....bbbbbbbbbbbbbbbbbbb
+......bbbbbbbbbbbbbbbbbb
+......bbbbbbbbbbbbbbbbbb
+.......bbbbbbbbbbbbbbbbb
+.......bbbb..bbbbbbbbbbb
+.......bbb....bbbb......
+.......bbb....bbb.......
+.......lll....lll.......
+.......lll....lll.......
+.......ll.....ll........
+......hhh....hhh........
+"""
+BOSS_PAL = dict(O=O,t=("#3a2c20","#5a4430","#7a6040"),c="#e0c8ff",v=VOID,a=("#2a2018","#40301f","#5a4430"),
+ f=("#2e2620","#463a2e","#64523e"),k="#07060c",e="#c8a0ff",g=("#8a8478","#b0a898","#d8d0c0"),n="#1a1410",
+ m=("#1e3a1a","#2c5426","#3e7034"),b=("#221c18","#352a22","#4a3a2c"),w="#ffffff",l=("#2a2018","#3a2c20","#4a3a2a"),
+ h=("#0e0c0e","#1a1618","#2a2428"))
+BOSS = ("rey_ciervo", BOSS_HALF, BOSS_PAL)
 
 INFO = {
     "fatuo": ("Fatuo", "Pequeño · explota al morir"),
@@ -193,24 +211,127 @@ INFO = {
     "rey_ciervo": ("El Rey Ciervo", "Jefe · 3 fases y runas"),
 }
 
+# Formas por nivel (1-19, 20-39, 40-60): mismos nombres que en PrototypeContent.
+FORMS = {
+    "fatuo": ["Fatuo", "Fatuo voraz", "Fatuo del abismo"],
+    "escarabajo": ["Escarabajo de obsidiana", "Escarabajo de cristal", "Escarabajo coronado"],
+    "corteza": ["Corteza hueca", "Corteza nudosa", "Corteza ancestral"],
+    "jabali": ["Jabalí espinoso", "Jabalí de cuarzo", "Jabalí colmillo de vacío"],
+    "buho": ["Búho rúnico", "Búho vigía", "Gran búho rúnico"],
+    "oso": ["Oso de musgo", "Oso cristalino", "Oso del abismo"],
+}
+
+
+import numpy as np
+
+WITH_LEGS = {"escarabajo", "corteza", "jabali", "oso", "rey_ciervo"}
+
+
+def _hash(x, y, seed):
+    return ((x * 73856093) ^ (y * 19349663) ^ (seed * 83492791)) & 0xFFFF
+
+
+def _mix(hex_a, hex_b, t):
+    a = [int(hex_a[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(hex_b[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b))
+
+
+def evolve(grid, pal, stage):
+    """Forma 2 y 3: el Vacío avanza. Brotan cristales del contorno superior y los colores se oscurecen hacia
+    el violeta. stage 0 es la forma base."""
+    w = max(len(r) for r in grid)
+    grid = [r.ljust(w, ".") for r in grid]
+    if stage == 0:
+        return grid, pal
+    pad = 2 * stage
+    rows = [list("." * w) for _ in range(pad)] + [list(r) for r in grid]
+    tops = {}
+    for x in range(w):
+        for y, r in enumerate(rows):
+            if r[x] != ".":
+                tops[x] = y
+                break
+    every = 4 if stage == 1 else 3
+    for x, y in tops.items():
+        if _hash(x, y, stage) % every:
+            continue
+        height = 1 + _hash(x, y, 7) % (stage + 1)
+        for k in range(1, height + 1):
+            if y - k >= 0:
+                rows[y - k][x] = "v" if k < height else "q"
+    tint = 0.22 if stage == 1 else 0.45
+    target = "#2a1446"
+    new = {}
+    for k, v in pal.items():
+        if k in ("O", "v", "q"):
+            new[k] = v
+        elif isinstance(v, tuple):
+            new[k] = tuple(_mix(c, target, tint) for c in v)
+        else:
+            new[k] = v if k in ("e", "w", "c", "k") else _mix(v, target, tint)
+    new["v"] = VOID
+    new["q"] = "#e0c8ff"
+    return ["".join(r) for r in rows], new
+
+
+def _shift_rows(grid, start, dx):
+    return [(("." * dx + r[:-dx]) if dx > 0 else (r[-dx:] + "." * (-dx))) if i >= start else r for i, r in enumerate(grid)]
+
+
+def _bob(grid):
+    return grid[1:] + ["." * len(grid[0])]
+
+
+def _squash(grid):
+    k = max(1, len(grid) // 3)
+    return ["." * len(grid[0])] + grid[:k] + grid[k + 1:]
+
+
+def frames(grid, legs):
+    """Reposo ×2 y caminar ×4, como espera SpriteSheets.Enemy."""
+    w = max(len(r) for r in grid)
+    grid = [r.ljust(w, ".") for r in grid]
+    idle = [grid, _squash(grid)]
+    if legs:
+        start = len(grid) - 4
+        walk = [_shift_rows(grid, start, 1), _bob(grid), _shift_rows(grid, start, -1), _bob(grid)]
+    else:
+        walk = [grid, _bob(grid), grid, _squash(grid)]
+    return idle + walk
+
+
+def save_sheet(frame_grids, pal, path):
+    nats = [native(f, pal)[0] for f in frame_grids]
+    h = max(n.shape[0] for n in nats); w = max(n.shape[1] for n in nats)
+    sheet = np.zeros((h, w * len(nats), 4), np.uint8)
+    for i, n in enumerate(nats):
+        sheet[h - n.shape[0]:, i * w:i * w + n.shape[1]] = n
+    Image.fromarray(sheet, "RGBA").save(path)
+    return nats[0]
+
 
 def main():
     out = os.path.join(REPO, "src/Game/art/enemies")
     sheet_dir = os.path.join(HERE, "salida")
     os.makedirs(out, exist_ok=True); os.makedirs(sheet_dir, exist_ok=True)
     sprites = {}
-    for eid, (art, pal) in list(ENEMIES.items()) + [(BOSS[0], (BOSS[1], BOSS[2]))]:
+    for eid, (art, pal) in ENEMIES.items():
         grid = art.strip("\n").split("\n")
-        img = native(grid, pal)[0]
-        Image.fromarray(img, "RGBA").save(os.path.join(out, f"{eid}.png"))
-        sprites[eid] = img
-        print(eid, img.shape[1], "x", img.shape[0])
+        for stage in range(3):
+            g, p = evolve(grid, pal, stage)
+            first = save_sheet(frames(g, eid in WITH_LEGS), p, os.path.join(out, f"{eid}_{stage + 1}_sheet.png"))
+            sprites[f"{eid}_{stage + 1}"] = first
+        print(eid, sprites[f"{eid}_1"].shape[:2], sprites[f"{eid}_3"].shape[:2])
+    boss_grid = full(BOSS[1].strip("\n").split("\n"), True)
+    sprites["rey_ciervo"] = save_sheet(frames(boss_grid, True), BOSS[2], os.path.join(out, "rey_ciervo_sheet.png"))
+    print("rey_ciervo", sprites["rey_ciervo"].shape[:2])
     # Lámina a escala real entre ellos (×6), con Aegis como referencia de tamaño.
     aegis = Image.open(os.path.join(REPO, "src/Game/art/heroes/aegis.png"))
-    order = ["aegis", "fatuo", "escarabajo", "corteza", "jabali", "buho", "oso", "rey_ciervo"]
-    scale = 6
+    order = ["aegis"] + [f"{e}_{n}" for e in ENEMIES for n in (1, 2, 3)] + ["rey_ciervo"]
+    scale = 4
     imgs = {"aegis": aegis, **{k: Image.fromarray(v, "RGBA") for k, v in sprites.items()}}
-    widths = [max(imgs[k].width * scale + 40, 250) for k in order]
+    widths = [max(imgs[k].width * scale + 30, 270) for k in order]
     H = max(imgs[k].height for k in order) * scale + 130
     sheet = Image.new("RGB", (sum(widths) + 40, H), (10, 12, 18))
     d = ImageDraw.Draw(sheet)
@@ -222,7 +343,13 @@ def main():
         im = imgs[k].resize((imgs[k].width * scale, imgs[k].height * scale), Image.NEAREST)
         cx = x + (w - im.width) // 2
         sheet.paste(im, (cx, base - im.height), im)
-        name, desc = ("Aegis", "Portador · referencia") if k == "aegis" else INFO[k]
+        if k == "aegis":
+            name, desc = "Aegis", "Portador · referencia"
+        elif k == "rey_ciervo":
+            name, desc = INFO[k]
+        else:
+            fam, n = k.rsplit("_", 1)
+            name, desc = FORMS[fam][int(n) - 1], ("Nv 1-19", "Nv 20-39", "Nv 40-60")[int(n) - 1]
         d.text((x + w // 2, base + 22), name, font=fb, fill=(243, 234, 214) if k != "aegis" else (106, 224, 255), anchor="mm")
         d.text((x + w // 2, base + 48), desc, font=fs, fill=(255, 194, 60), anchor="mm")
         d.text((x + w // 2, base + 68), f"{imgs[k].height} px", font=fs, fill=(140, 150, 180), anchor="mm")

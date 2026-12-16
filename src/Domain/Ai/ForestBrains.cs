@@ -4,43 +4,88 @@ using LaUltimaLlama.Domain.Shared;
 
 namespace LaUltimaLlama.Domain.Ai;
 
-/// <summary>Brotín: lento y torpe, pero al morir suelta una nube de esporas. Mejor a distancia o con Fuego.</summary>
-public sealed class BrotinBrain(int seed) : BrainBase(seed)
+// Bestiario del Bosque Umbrío (GDD §6 y decisión D-037): el Vacío corrompe a las criaturas del bosque.
+// Cada una tiene al menos dos formas de vencerla (D-023), y las dos están aquí.
+
+/// <summary>
+/// Fatuo: fuego fatuo corrupto que flota hacia el jugador y estalla en Vacío al morir.
+/// Se vence matándolo a distancia o apagándolo con Hielo: si el golpe final es de Hielo, no estalla.
+/// </summary>
+public sealed class FatuoBrain(int seed) : BrainBase(seed)
 {
+    private DamageType? _lastHit;
+
     public override EnemyIntent Think(Enemy enemy, Perception p)
     {
         if (enemy.IsStunned) return EnemyIntent.Idle("aturdido");
-        var near = p.Self.DistanceTo(p.Player) < 110;
-        return new(near ? Toward(p, 28) : Wander(p.Dt, 18), "andar", [], 1);
+        var near = p.Self.DistanceTo(p.Player) < 120;
+        return new(near ? Toward(p, 30) : Wander(p.Dt, 18), "andar", [], 1);
     }
 
+    public override void AfterHit(Enemy enemy, Hit hit, HitOutcome outcome) => _lastHit = hit.Type;
+
     public override IReadOnlyList<EnemyAction> OnDeath(Enemy enemy, Vec2 position) =>
-        [new SporeCloud(position, Radius: 22, Duration: 3, HalfHeartsPerSecond: 1)];
+        _lastHit == DamageType.Frost ? [] : [new SporeCloud(position, Radius: 22, Duration: 3, HalfHeartsPerSecond: 1)];
 }
 
-/// <summary>Seta Agria: el sombrero para los golpes de frente. Un Impacto frontal la voltea y la deja expuesta.</summary>
-public sealed class SetaAgriaBrain(int seed) : BrainBase(seed)
+/// <summary>
+/// Escarabajo de obsidiana: su caparazón anula el Corte. Se vence volteándolo con Impacto (queda aturdido y
+/// expuesto) o con Veneno, que corroe el caparazón: rompe la guardia y lo deja expuesto sin voltearlo.
+/// </summary>
+public sealed class EscarabajoBrain(int seed) : BrainBase(seed)
 {
-    private float _spit = 2f;
+    public override EnemyIntent Think(Enemy enemy, Perception p)
+    {
+        if (enemy.IsStunned) return EnemyIntent.Idle("volteado");
+        var near = p.Self.DistanceTo(p.Player) < 160;
+        return new(near ? Toward(p, 42) : Wander(p.Dt, 20), "andar", [], 1);
+    }
+
+    public override void AfterHit(Enemy enemy, Hit hit, HitOutcome outcome)
+    {
+        if (hit.Type == DamageType.Impact && !enemy.IsStunned) FlipOver(enemy, 3);
+        else if (hit.Type == DamageType.Poison)
+        {
+            enemy.Guard.Break();
+            enemy.AddStatus(StatusEffect.Exposed, 3);
+        }
+    }
+}
+
+/// <summary>
+/// Corteza hueca: leñador convertido en corteza; su escudo de madera para los golpes de frente y lanza astillas.
+/// Se vence rodeándolo y atacando por detrás, o quemando el escudo con Fuego (deja de bloquear para siempre).
+/// Un Impacto frontal también lo voltea.
+/// </summary>
+public sealed class CortezaBrain(int seed) : BrainBase(seed)
+{
+    private float _splinter = 2f;
     private bool _flipPending;
+
+    public bool ShieldBurned { get; private set; }
 
     public override EnemyIntent Think(Enemy enemy, Perception p)
     {
-        if (enemy.IsStunned) return EnemyIntent.Idle("volteada");
+        if (enemy.IsStunned) return EnemyIntent.Idle("volteado");
         var distance = p.Self.DistanceTo(p.Player);
         var velocity = Toward(p, 22);
         if (distance < 60) velocity = velocity * -1;
         else if (distance < 100) velocity = Vec2.Zero;
 
-        _spit -= p.Dt;
-        if (_spit > 0) return new(velocity, "andar", [], 1);
-        _spit = 2.5f;
-        return new(velocity, "escupir", [new FireProjectile(Facing, 90, 1, DamageType.Poison, "espora")], 1);
+        _splinter -= p.Dt;
+        if (_splinter > 0) return new(velocity, "andar", [], 1);
+        _splinter = 2.5f;
+        return new(velocity, "lanzar", [new FireProjectile(Facing, 90, 1, DamageType.Pierce, "astilla")], 1);
     }
 
     public override IncomingHit ModifyIncoming(Enemy enemy, Hit hit, Vec2 attacker, Vec2 self)
     {
-        if (enemy.IsStunned || !IsFromFront(attacker, self)) return new(hit);
+        if (ShieldBurned || enemy.IsStunned || !IsFromFront(attacker, self)) return new(hit);
+        if (hit.Type == DamageType.Fire)
+        {
+            ShieldBurned = true;
+            return new(hit);
+        }
         if (hit.Type == DamageType.Impact)
         {
             _flipPending = true;
@@ -57,59 +102,11 @@ public sealed class SetaAgriaBrain(int seed) : BrainBase(seed)
     }
 }
 
-/// <summary>Rey Moho: se regenera sobre el musgo e invoca Brotines. La Luz expone su núcleo si no pisa musgo.</summary>
-public sealed class ReyMohoBrain(int seed) : BrainBase(seed)
-{
-    private float _summon = 4f;
-    private bool _onMoss;
-
-    public override EnemyIntent Think(Enemy enemy, Perception p)
-    {
-        _onMoss = p.OnMoss;
-        if (_onMoss && !enemy.Statuses.Has(StatusEffect.Exposed))
-            enemy.Heal(Math.Max(1, (int)(enemy.MaxHealth * 0.04f * p.Dt)));
-        if (enemy.IsStunned) return EnemyIntent.Idle("aturdido");
-
-        _summon -= p.Dt;
-        var actions = new List<EnemyAction>();
-        if (_summon <= 0 && p.MinionsAlive < 3)
-        {
-            _summon = 8f;
-            actions.Add(new SpawnMinions(new EnemyFamilyId("setas"), Math.Clamp(enemy.Level - 35, 1, 19), 2));
-        }
-        return new(Toward(p, 16), actions.Count > 0 ? "invocar" : "andar", actions, 2);
-    }
-
-    public override IncomingHit ModifyIncoming(Enemy enemy, Hit hit, Vec2 attacker, Vec2 self) =>
-        enemy.Statuses.Has(StatusEffect.Exposed) ? new(hit) : new(hit with { Damage = hit.Damage / 2 });
-
-    public override void AfterHit(Enemy enemy, Hit hit, HitOutcome outcome)
-    {
-        if (hit.Type == DamageType.Light && !_onMoss) enemy.AddStatus(StatusEffect.Exposed, 4);
-    }
-
-    public override IReadOnlyList<EnemyAction> OnDeath(Enemy enemy, Vec2 position) =>
-        [new SporeCloud(position, Radius: 36, Duration: 4, HalfHeartsPerSecond: 1)];
-}
-
-/// <summary>Escarabajo Verde: inmune a Corte. Un Impacto lo voltea y queda expuesto.</summary>
-public sealed class EscarabajoVerdeBrain(int seed) : BrainBase(seed)
-{
-    public override EnemyIntent Think(Enemy enemy, Perception p)
-    {
-        if (enemy.IsStunned) return EnemyIntent.Idle("volteado");
-        var near = p.Self.DistanceTo(p.Player) < 160;
-        return new(near ? Toward(p, 42) : Wander(p.Dt, 20), "andar", [], 1);
-    }
-
-    public override void AfterHit(Enemy enemy, Hit hit, HitOutcome outcome)
-    {
-        if (hit.Type == DamageType.Impact && !enemy.IsStunned) FlipOver(enemy, 3);
-    }
-}
-
-/// <summary>Escarabajo Cornudo: avisa y embiste en línea recta. Si choca contra un muro queda aturdido.</summary>
-public sealed class CornudoBrain(int seed) : BrainBase(seed)
+/// <summary>
+/// Jabalí espinoso: avisa y embiste en línea recta. Se vence esquivando para que se estrelle contra un árbol
+/// (queda aturdido) o frenándolo en plena carga con Hielo o con Impacto (las Raíces lo son).
+/// </summary>
+public sealed class JabaliBrain(int seed) : BrainBase(seed)
 {
     private enum State { Approach, Telegraph, Charge, Recover }
 
@@ -170,59 +167,85 @@ public sealed class CornudoBrain(int seed) : BrainBase(seed)
                 return EnemyIntent.Idle();
         }
     }
+
+    public override void AfterHit(Enemy enemy, Hit hit, HitOutcome outcome)
+    {
+        if (_state != State.Charge || hit.Type is not (DamageType.Frost or DamageType.Impact)) return;
+        FlipOver(enemy, 1.5f);
+        _state = State.Recover;
+        _timer = 0.6f;
+    }
 }
 
 /// <summary>
-/// Escarabajo Rúnico: su runa refleja un elemento que cambia cada 6 s. La Perforación rompe la runa 5 s
-/// y lo deja sin guardia.
+/// Búho rúnico: sus alas de runas reflejan la magia elemental (Fuego, Hielo, Rayo y Veneno) y lanza runas.
+/// Se vence con golpes físicos (Corte, Impacto y Perforación no se reflejan) o apagando sus runas con Luz:
+/// durante 5 s no refleja nada, pierde la guardia y queda expuesto.
 /// </summary>
-public sealed class RunicoBrain(int seed) : BrainBase(seed)
+public sealed class BuhoBrain(int seed) : BrainBase(seed)
 {
-    private static readonly DamageType[] Cycle = [DamageType.Fire, DamageType.Frost, DamageType.Lightning, DamageType.Light];
+    private static readonly DamageType[] Reflects = [DamageType.Fire, DamageType.Frost, DamageType.Lightning, DamageType.Poison];
 
-    private int _rune;
-    private float _runeTimer = 6f;
-    private float _brokenFor;
+    private float _dimmedFor;
     private float _bolt = 3f;
-    private bool _breakPending;
+    private int _boltElement;
+    private bool _dimPending;
 
-    public DamageType RuneElement => Cycle[_rune];
-    public bool RuneIntact => _brokenFor <= 0;
+    public bool RunesLit => _dimmedFor <= 0;
 
     public override EnemyIntent Think(Enemy enemy, Perception p)
     {
-        if (_brokenFor > 0) _brokenFor -= p.Dt;
-        else
-        {
-            _runeTimer -= p.Dt;
-            if (_runeTimer <= 0)
-            {
-                _runeTimer = 6f;
-                _rune = (_rune + 1) % Cycle.Length;
-            }
-        }
+        if (_dimmedFor > 0) _dimmedFor -= p.Dt;
         if (enemy.IsStunned) return EnemyIntent.Idle("aturdido");
 
         _bolt -= p.Dt;
-        var velocity = Toward(p, 20);
-        if (_bolt > 0 || !RuneIntact) return new(velocity, "andar", [], 2);
+        var distance = p.Self.DistanceTo(p.Player);
+        var velocity = distance > 90 ? Toward(p, 24) : Wander(p.Dt, 16);
+        if (_bolt > 0 || !RunesLit) return new(velocity, "volar", [], 1);
         _bolt = 3f;
-        return new(velocity, "lanzar", [new FireProjectile(Facing, 80, 1, RuneElement, "runa")], 2);
+        _boltElement = (_boltElement + 1) % Reflects.Length;
+        Toward(p, 0);
+        return new(velocity, "lanzar", [new FireProjectile(Facing, 80, 1, Reflects[_boltElement], "runa")], 1);
     }
 
     public override IncomingHit ModifyIncoming(Enemy enemy, Hit hit, Vec2 attacker, Vec2 self)
     {
-        if (RuneIntact && hit.Type == DamageType.Pierce) _breakPending = true;
-        if (RuneIntact && hit.Type == RuneElement) return new(hit with { Damage = 0, GuardDamage = 0 }, Reflected: true);
+        if (RunesLit && hit.Type == DamageType.Light) _dimPending = true;
+        if (RunesLit && Reflects.Contains(hit.Type)) return new(hit with { Damage = 0, GuardDamage = 0 }, Reflected: true);
         return new(hit);
     }
 
     public override void AfterHit(Enemy enemy, Hit hit, HitOutcome outcome)
     {
-        if (!_breakPending) return;
-        _breakPending = false;
-        _brokenFor = 5f;
+        if (!_dimPending) return;
+        _dimPending = false;
+        _dimmedFor = 5f;
         enemy.Guard.Break();
         enemy.AddStatus(StatusEffect.Exposed, 5);
+    }
+}
+
+/// <summary>
+/// Oso de musgo: mientras pisa musgo se regenera y solo recibe la mitad del daño. Se vence quemando el musgo
+/// con Fuego o sacándolo del musgo; fuera de él, la Luz además lo deja expuesto.
+/// </summary>
+public sealed class OsoBrain(int seed) : BrainBase(seed)
+{
+    private bool _onMoss;
+
+    public override EnemyIntent Think(Enemy enemy, Perception p)
+    {
+        _onMoss = p.OnMoss;
+        if (_onMoss) enemy.Heal(Math.Max(1, (int)(enemy.MaxHealth * 0.04f * p.Dt)));
+        if (enemy.IsStunned) return EnemyIntent.Idle("aturdido");
+        return new(Toward(p, 20), "andar", [], 2);
+    }
+
+    public override IncomingHit ModifyIncoming(Enemy enemy, Hit hit, Vec2 attacker, Vec2 self) =>
+        _onMoss && !enemy.Statuses.Has(StatusEffect.Exposed) ? new(hit with { Damage = hit.Damage / 2 }) : new(hit);
+
+    public override void AfterHit(Enemy enemy, Hit hit, HitOutcome outcome)
+    {
+        if (hit.Type == DamageType.Light && !_onMoss) enemy.AddStatus(StatusEffect.Exposed, 4);
     }
 }

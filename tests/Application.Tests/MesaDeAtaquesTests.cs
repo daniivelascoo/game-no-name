@@ -21,9 +21,9 @@ public class MesaDeAtaquesTests
 
         Assert.True(view.IsSuccess);
         var warning = Assert.Single(view.Value!.Advice);
-        Assert.StartsWith("Sin Perforación", warning.Message);
+        Assert.StartsWith("Sin Luz", warning.Message);
 
-        var fixedView = useCase.Execute(loadout, 3, new AttackId("lanza_luz"), Learned, PrototypeContent.Forest);
+        var fixedView = useCase.Execute(loadout, 3, new AttackId("destello"), Learned, PrototypeContent.Forest);
         Assert.Empty(fixedView.Value!.Advice);
     }
 }
