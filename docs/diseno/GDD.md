@@ -131,7 +131,7 @@ Cada sala está llena de detalles y **un buen número de ellos se puede usar**:
 
 El Vacío corrompe el bosque: criaturas de verdes y marrones apagados con cristales violetas y ojos que brillan.
 Tamaños según §14. Cada familia tiene tres formas (1–19, 20–39 y 40–60) en las que el cristal avanza y el color
-se oscurece.
+se oscurece; cada forma cambia la silueta (más grande, más cristal, rasgos nuevos).
 
 | Criatura (formas) | Tamaño | Qué hace | Solución 1 | Solución 2 |
 | --- | --- | --- | --- | --- |
