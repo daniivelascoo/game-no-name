@@ -3,6 +3,8 @@ using Godot;
 using LaUltimaLlama.Application.Ports;
 using LaUltimaLlama.Application.UseCases;
 using LaUltimaLlama.Domain.Ai;
+using LaUltimaLlama.Domain.Characters;
+using LaUltimaLlama.Domain.Characters.Passives;
 using LaUltimaLlama.Domain.Combat;
 using LaUltimaLlama.Domain.Combat.Combos;
 using LaUltimaLlama.Domain.Enemies;
@@ -15,6 +17,7 @@ using LaUltimaLlama.Game.Actors;
 using LaUltimaLlama.Game.Boot;
 using LaUltimaLlama.Game.Combat;
 using LaUltimaLlama.Game.Composition;
+using LaUltimaLlama.Game.Portadores;
 using LaUltimaLlama.Game.Ui;
 using LaUltimaLlama.Infrastructure.Content;
 
@@ -24,7 +27,7 @@ namespace LaUltimaLlama.Game.World;
 /// Raíz de la partida. Genera el mapa con el dominio, monta cada sala, conecta actores y efectos,
 /// y gestiona los cambios de sala, el Santuario, la muerte y el pago.
 /// </summary>
-public partial class GameRoot : Node2D, IArena
+public partial class GameRoot : Node2D, IPortadorArena
 {
     private const string World = "bosque";
     private const float SanctuaryHoldSeconds = 2f;
@@ -39,6 +42,9 @@ public partial class GameRoot : Node2D, IArena
     private RoomTemplate _sanctuary = null!;
 
     private RunState? _run;
+    private CharacterClass _character = null!;
+    private IPortadorPassive _passive = null!;
+    private readonly ResourceRegistry _resources = ResourceRegistry.Default();
     private RoomView? _room;
     private PlayerNode _hero = null!;
     private Hd2dView _hd = null!;
@@ -60,6 +66,8 @@ public partial class GameRoot : Node2D, IArena
 
     public RoomView Room => _room!;
     public RunState? Run => _run;
+    RunState IPortadorArena.Run => _run!;
+    public IPortadorPassive Passive => _passive;
     public PlayerNode Hero => _hero;
 
     public override void _Ready()
@@ -144,8 +152,10 @@ public partial class GameRoot : Node2D, IArena
     private void NewRun(Expedition expedition, int seed)
     {
         var character = _services.Content.GetCharacter(expedition.Character);
-        var learned = ((PrototypeContent)_services.Content).AllAttacks
-            .Where(a => a.UnlockedBy is null && !a.IsBasic).Select(a => a.Id).ToHashSet();
+        _character = character;
+        _passive = PortadorPassives.Create(character.PassiveId);
+        // Cada Portador empieza con sus 4 habilidades base (GDD §3); el resto llegará con el botín (tarea 04).
+        var learned = character.StartingAttacks.ToHashSet();
         var loadout = new Loadout();
         for (var i = 0; i < character.StartingAttacks.Count && i < Loadout.ActiveSlots; i++)
             loadout.Equip(i, character.StartingAttacks[i], learned);
@@ -154,7 +164,8 @@ public partial class GameRoot : Node2D, IArena
         var settings = new FloorSettings(_world.Definition.Families, ExpeditionNumber: 1);
         var plan = _generator.Generate(seed, settings);
         _runSeed = seed;
-        _run = new RunState(expedition, plan, new Player(), loadout, learned, character.BasicAttack);
+        var player = new Player(resource: _resources.Create(character.ResourceId), dashCharges: character.DashCharges);
+        _run = new RunState(expedition, plan, player, loadout, learned, character.BasicAttack);
         _hud.Run = _run;
         _overlay?.QueueFree();
         _overlay = null;
@@ -167,8 +178,9 @@ public partial class GameRoot : Node2D, IArena
         _lanternHold = 0;
         _hud.Boss = null;
         _hud.SanctuaryHold = 0;
-        _hero = new PlayerNode { Name = "Tilo" };
-        _hero.Setup(_run.Player);
+        _hero = new PlayerNode { Name = "Heroe" };
+        _hero.Setup(_run.Player, character.Id.Value);
+        _hud.ResourceColor = ResourceColor(character.ResourceId);
         _hd.Hero = _hero;
         EnterRoom(plan.Start, null);
     }
@@ -189,6 +201,7 @@ public partial class GameRoot : Node2D, IArena
             spawnAt = RoomView.TileCenter(door.Entry.Step(dir)) + (door.Tiles.Count > 1 ? Half(dir) : Vector2.Zero);
         }
         BuildRoom(planned.Template, planned.Doors, run.ChestsOpened.Contains(cell), spawnAt);
+        _passive.EnterRoom(this);
 
         if (!run.IsCleared(cell))
         {
@@ -277,6 +290,7 @@ public partial class GameRoot : Node2D, IArena
         for (var slot = 0; slot < 4; slot++)
             if (Input.IsActionJustPressed($"attack_{slot + 1}") && _run.Loadout.Active[slot] is { } id) UseAttack(id);
 
+        _passive.Tick(this, dt);
         CleanupDefeated();
         TryLeaveRoom();
         HandleInteract();
@@ -378,25 +392,33 @@ public partial class GameRoot : Node2D, IArena
         var attack = new DataDrivenAttack(definition);
         if (!run.Player.Use(attack))
         {
-            if (!quiet && run.Player.Light < attack.Cost) Popup("Sin luz", _hero.Position + new Vector2(0, -16), UiStyle.Muted);
+            if (!quiet && !run.Player.Resource.CanAfford(attack.Cost))
+                Popup($"Sin {_character.ResourceName}", _hero.Position + new Vector2(0, -16), UiStyle.Muted);
             return;
         }
-        var hit = attack.Resolve(new AttackContext());
+        // La Corrupción de Hollow al máximo multiplica el daño de todo lo que lanza.
+        var hit = attack.Resolve(new AttackContext(run.Player.Resource.PowerMultiplier));
         _hero.PlayAttack();
         var visual = AttackVisuals.For(id);
+        var effect = AbilityEffects.For(definition.Effect);
+        var use = new AbilityUse(this, definition, hit, _hero.Facing, visual);
+        effect.Before(use);
         var facing = _hero.Facing;
         var origin = _hero.Position;
         var color = UiStyle.For(definition.Type);
 
         switch (visual.Shape)
         {
+            case AttackShape.Self:
+                break;
             case AttackShape.Projectile:
-                _room!.Effects.AddChild(new PlayerProjectile(this, definition, hit, facing, visual) { Position = origin + facing * 6 });
+                ShootHeroProjectile(definition, hit, origin + facing * 6, facing);
                 break;
             case AttackShape.Nova:
                 _room!.Effects.AddChild(new SwingFx(visual.Shape, visual.Range, 0, color) { Position = origin });
                 foreach (var e in _room.Enemies.ToList())
-                    if (e.Position.DistanceTo(origin) <= visual.Range + e.Radius) StrikeEnemy(e, hit, origin);
+                    if (e.Position.DistanceTo(origin) <= visual.Range + e.Radius) StrikeEnemy(e, effect.ModifyHit(e, hit), origin);
+                if (definition.Type == DamageType.Fire) BurnAround(origin, visual.Range);
                 break;
             default:
                 _room!.Effects.AddChild(new SwingFx(visual.Shape, visual.Range, facing.Angle(), color) { Position = origin });
@@ -406,22 +428,51 @@ public partial class GameRoot : Node2D, IArena
                     var to = e.Position - origin;
                     if (to.Length() > visual.Range + e.Radius) continue;
                     if (to.Length() > 6 && facing.Dot(to.Normalized()) < cos) continue;
-                    StrikeEnemy(e, hit, origin);
+                    StrikeEnemy(e, effect.ModifyHit(e, hit), origin);
                 }
-                if (definition.Type == DamageType.Fire)
-                {
-                    var center = origin + facing * visual.Range * 0.6f;
-                    _room.BurnMoss(center, visual.Range * 0.6f);
-                    foreach (var cloud in _room.Effects.GetChildren().OfType<SporeCloudNode>())
-                        if (cloud.Position.DistanceTo(center) < visual.Range * 0.7f + cloud.Radius) cloud.Burn();
-                }
+                if (definition.Type == DamageType.Fire) BurnAround(origin + facing * visual.Range * 0.6f, visual.Range * 0.6f);
                 break;
         }
+        effect.After(use);
     }
+
+    /// <summary>El Fuego quema el musgo y las nubes de Vacío de la zona.</summary>
+    private void BurnAround(Vector2 center, float radius)
+    {
+        _room!.BurnMoss(center, radius);
+        foreach (var cloud in _room.Effects.GetChildren().OfType<SporeCloudNode>())
+            if (cloud.Position.DistanceTo(center) < radius * 1.15f + cloud.Radius) cloud.Burn();
+    }
+
+    public void StrikeArea(Vector2 center, float radius, Hit hit, Color color)
+    {
+        _room!.Effects.AddChild(new SwingFx(AttackShape.Nova, radius, 0, color) { Position = center });
+        foreach (var e in _room.Enemies.ToList())
+            if (e.Position.DistanceTo(center) <= radius + e.Radius) StrikeEnemy(e, hit, center);
+    }
+
+    public void ShootHeroProjectile(AttackDefinition attack, Hit hit, Vector2 from, Vector2 direction)
+    {
+        _room!.Effects.AddChild(new PlayerProjectile(this, attack, hit, direction, AttackVisuals.For(attack.Id)) { Position = from });
+    }
+
+    public bool TryAbsorbProjectile() => _passive.TryAbsorbProjectile(this);
+
+    private static Color ResourceColor(string resourceId) => resourceId switch
+    {
+        "egida" => new Color("6AE8FF"),
+        "mana_cristalino" => new Color("8AA8FF"),
+        "corrupcion" => new Color("B07AFF"),
+        "impulso" => new Color("FFE45C"),
+        "ascuas" => new Color("FF8A2A"),
+        _ => new Color("FFD58A"),
+    };
 
     public void StrikeEnemy(EnemyNode enemy, Hit hit, Vector2 from)
     {
         if (enemy.Model.IsDefeated) return;
+        var critical = Critical.Is(enemy.Model);
+        hit = _passive.BeforeStrike(enemy, hit, critical);
         var result = _combat.Strike(hit, enemy.Model, enemy.Brain,
             new Vec2(from.X, from.Y), new Vec2(enemy.Position.X, enemy.Position.Y), _world.Definition.Affinity);
         enemy.Flash();
@@ -436,6 +487,9 @@ public partial class GameRoot : Node2D, IArena
         }
         if (result.Outcome.Combo is { } combo) Popup(UiStyle.Name(combo), at + new Vector2(0, -20), new Color("FFE45C"));
         foreach (var action in result.DeathActions) Execute(action, enemy);
+        if (result.Outcome.DamageDealt > 0) _run!.Player.Resource.OnDealtHit(critical);
+        if (critical && result.Outcome.DamageDealt > 0) Popup("¡Crítico!", at + new Vector2(0, -30), UiStyle.Gold);
+        _passive.AfterStrike(this, enemy, result.Outcome.DamageDealt);
         var knock = (enemy.Position - from).Normalized() * (enemy.IsBoss ? 2 : 6);
         enemy.Position += knock;
     }
@@ -472,7 +526,13 @@ public partial class GameRoot : Node2D, IArena
 
     public void HurtPlayer(int halfHearts)
     {
-        if (_run!.Player.TakeHit(halfHearts))
+        var player = _run!.Player;
+        var warded = player.HasWard;
+        if (!player.TakeHit(halfHearts))
+        {
+            if (warded && !player.HasWard) Popup("¡Bloqueado!", _hero.Position + new Vector2(0, -14), new Color("FF9A3A"));
+        }
+        else
         {
             _hero.PlayHurt();
             Popup($"-{halfHearts}", _hero.Position + new Vector2(0, -14), UiStyle.Danger);
@@ -647,7 +707,7 @@ public partial class GameRoot : Node2D, IArena
 
     public void DebugOpenLoadout() => OpenLoadout();
 
-    /// <summary>Solo para pruebas: mata a Tilo para probar la muerte y el pago.</summary>
+    /// <summary>Solo para pruebas: mata al Portador para probar la muerte y el pago.</summary>
     public void DebugKill()
     {
         DebugGodMode = false;

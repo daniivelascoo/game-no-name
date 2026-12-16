@@ -2,7 +2,10 @@ using LaUltimaLlama.Domain.Shared;
 
 namespace LaUltimaLlama.Domain.Combat;
 
-/// <summary>Definición de datos de un ataque. Se carga desde los recursos del juego.</summary>
+/// <summary>
+/// Definición de datos de un ataque. Se carga desde los recursos del juego. <see cref="Effect"/> nombra un efecto
+/// especial (embestida, bastión, estallido…) que el juego resuelve con su propio registro.
+/// </summary>
 public sealed record AttackDefinition(
     AttackId Id,
     string Name,
@@ -13,7 +16,8 @@ public sealed record AttackDefinition(
     TimeSpan Cooldown,
     StatusEffect? AppliesStatus = null,
     string? UnlockedBy = null,
-    bool IsBasic = false);
+    bool IsBasic = false,
+    string? Effect = null);
 
 /// <summary>Ataque que se comporta según sus datos. Cubre la mayoría de ataques sin escribir clases nuevas.</summary>
 public sealed class DataDrivenAttack(AttackDefinition definition) : IAttack

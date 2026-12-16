@@ -22,9 +22,11 @@ description: Crear o cambiar el arte HD-2D de La Última Llama (escenarios 3D re
 | Script | Qué hace |
 | --- | --- |
 | `spr.py` | `native(rejilla, paleta)`: convierte una rejilla de caracteres en RGBA, con contorno y sombreado de 3 tonos |
-| `heroes.py` | Sprites de los Portadores (Aegis, Selene, Hollow, Wren y Ash) en `src/Game/art/heroes/`, y una lámina de revisión en `tools/art/salida/` |
-| `iconos.py` | Iconos de habilidad de 16×16 en `src/Game/art/icons/` |
-| `personajes.py`, `portadores.py`, `bosque.py`, `animaciones.py`, `retratos.py` | Arte 2D heredado del juego actual (Tilo, setas, escarabajos, tiles); se sustituye en las tareas 18, 19 y 01 |
+| `heroes.py` | Sprites de frente de los Portadores (Aegis, Selene, Hollow, Wren y Ash) en `src/Game/art/heroes/<id>.png` (retrato de la selección) y una lámina en `tools/art/salida/` |
+| `heroes_anim.py` | Hojas de animación de los Portadores (`<id>_sheet.png`): frente, espalda y lado, en reposo y andando |
+| `enemigos.py`, `formas.py` | Bestiario del Bosque: 3 formas por familia y el jefe, con sus hojas de animación en `src/Game/art/enemies/` |
+| `iconos.py` | Iconos de habilidad de 16×16 en `src/Game/art/icons/` (dibujados o teñidos a partir de otro) |
+| `personajes.py`, `bosque.py` | Tiles 2D heredados del Bosque (el escenario ya es 3D; quedan como referencia) |
 
 Cómo dibujar un sprite:
 1. Una rejilla en la que cada carácter es un píxel y cada letra, un color de la paleta. Un color con tres tonos

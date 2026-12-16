@@ -25,8 +25,15 @@ public sealed class JsonSaveRepository(string folder) : ISaveRepository
 
     public Task SaveOrderAsync(OrderSave save, CancellationToken ct = default) => WriteAsync(OrderPath, save, ct);
 
-    public Task<ExpeditionSave?> LoadExpeditionAsync(CancellationToken ct = default) =>
-        ReadAsync<ExpeditionSave>(ExpeditionPath, ct);
+    public async Task<ExpeditionSave?> LoadExpeditionAsync(CancellationToken ct = default)
+    {
+        if (await ReadAsync<ExpeditionSave>(ExpeditionPath, ct) is not { } save) return null;
+        if (save.Version >= ExpeditionSave.CurrentVersion) return save;
+        // v1 → v2: el Portador retirado pasa al nuevo (D-033).
+        var migrated = save with { Version = ExpeditionSave.CurrentVersion, CharacterId = RetiredCharacters.Replace(save.CharacterId) };
+        await SaveExpeditionAsync(migrated, ct);
+        return migrated;
+    }
 
     public Task SaveExpeditionAsync(ExpeditionSave save, CancellationToken ct = default) =>
         WriteAsync(ExpeditionPath, save, ct);
@@ -40,6 +47,8 @@ public sealed class JsonSaveRepository(string folder) : ISaveRepository
     /// <summary>
     /// Migraciones encadenadas: cada paso sube una versión hasta la actual.
     /// v1 → v2: aparece la semilla en la Orden; se toma la de la expedición en curso si la hay.
+    /// v2 → v3: el progreso de los Portadores retirados pasa a los nuevos (D-033); si dos caen en el mismo,
+    /// se queda el primero.
     /// </summary>
     private async Task<OrderSave> MigrateAsync(OrderSave save, CancellationToken ct)
     {
@@ -48,6 +57,13 @@ public sealed class JsonSaveRepository(string folder) : ISaveRepository
             save = save.Version switch
             {
                 1 => save with { Version = 2, Seed = (await LoadExpeditionAsync(ct))?.Seed ?? 0 },
+                2 => save with
+                {
+                    Version = 3,
+                    Characters = save.Characters
+                        .Select(c => c with { CharacterId = RetiredCharacters.Replace(c.CharacterId) })
+                        .DistinctBy(c => c.CharacterId).ToList(),
+                },
                 _ => throw new InvalidDataException($"Versión de guardado desconocida: {save.Version}."),
             };
         }

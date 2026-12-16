@@ -8,7 +8,7 @@ namespace LaUltimaLlama.Game.Dev;
 /// <summary>
 /// Herramienta de desarrollo. Solo actúa si se arranca con argumentos tras «--»:
 /// --capture=carpeta --at=1,3,6 hace capturas en esos segundos y cierra;
-/// --autoplay mueve a Tilo hacia el enemigo más cercano y ataca, para probar el combate sin manos.
+/// --autoplay mueve al Portador hacia el enemigo más cercano y ataca, para probar el combate sin manos.
 /// </summary>
 public partial class DevCapture : Node
 {

@@ -91,14 +91,8 @@ for d in 'nswe': tiles.append(rim(d))                      #18 n,19 s,20 w,21 e
 atlas=np.zeros((16,16*len(tiles),4),np.uint8)
 for i,t in enumerate(tiles): atlas[:,i*16:(i+1)*16]=t
 Image.fromarray(atlas,'RGBA').save(f"{OUT}/tiles/bosque_atlas.png"); print("tiles",len(tiles))
-# sprites native
-def save_native(grid,pal,name):
-    nat,_=native(grid,pal); Image.fromarray(nat,'RGBA').save(f"{OUT}/sprites/{name}.png")
-save_native(HERO1,HP1,"tilo")
-names={'seta':['brotin','seta_agria','rey_moho'],'escarabajo':['escarabajo_verde','escarabajo_cornudo','escarabajo_runico']}
-for fam,lst in names.items():
-    for (g,p),n in zip(E[fam],lst): save_native(full(g,True),p,n)
-g,p=BOSS['guardian']; save_native(full(g,True),p,"guardian")
+# Los sprites de Tilo, las setas y los escarabajos se retiraron (tareas 19 y 01).
+
 # fx
 def orb(r=3):
     s=2*r+2; t=np.zeros((s,s,4),np.uint8); y,x=np.mgrid[0:s,0:s]; d=np.sqrt((x-s/2+.5)**2+(y-s/2+.5)**2)

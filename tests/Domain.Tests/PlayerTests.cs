@@ -22,23 +22,54 @@ public class PlayerTests
     }
 
     [Fact]
-    public void Attacks_cost_light_and_have_cooldown()
+    public void Abilities_cost_resource_and_have_cooldown()
     {
-        var player = new Player(maxLight: 30);
+        var player = new Player(resource: new CrystalManaMeter());
 
         Assert.True(player.Use(Flame));
+        Assert.Equal(80, player.Resource.Value);
         Assert.False(player.Use(Flame));
         player.Tick(6f);
         Assert.True(player.CanUse(Flame));
-        Assert.Equal(30, player.Light);
+        Assert.Equal(100, player.Resource.Value);
     }
 
     [Fact]
-    public void Not_enough_light_blocks_the_attack()
+    public void Not_enough_resource_blocks_the_ability()
     {
-        var player = new Player(maxLight: 10);
+        var player = new Player(resource: new EmberMeter());
+        player.Use(Flame);
+        player.Use(new DataDrivenAttack(Flame.Definition with { Id = new AttackId("otra") }));
 
-        Assert.False(player.Use(Flame));
+        Assert.False(player.CanUse(new DataDrivenAttack(Flame.Definition with { Id = new AttackId("tercera") })));
+    }
+
+    [Fact]
+    public void A_ward_stops_the_next_hit()
+    {
+        var player = new Player();
+        player.GrantWard();
+
+        Assert.False(player.TakeHit(2));
+        Assert.Equal(6, player.HalfHearts);
+        Assert.False(player.HasWard);
+    }
+
+    [Fact]
+    public void Wren_dodges_twice_in_a_row_and_charges_come_back()
+    {
+        var single = new Player();
+        var wren = new Player(dashCharges: 2);
+
+        Assert.True(single.TryDash());
+        Assert.False(single.TryDash());
+        Assert.True(wren.TryDash());
+        Assert.True(wren.TryDash());
+        Assert.False(wren.TryDash());
+        wren.Tick(Player.DashCooldown + 0.01f);
+        Assert.Equal(1, wren.DashCharges);
+        wren.Tick(Player.DashCooldown + 0.01f);
+        Assert.Equal(2, wren.DashCharges);
     }
 
     [Fact]

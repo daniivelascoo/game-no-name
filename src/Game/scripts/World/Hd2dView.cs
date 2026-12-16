@@ -232,7 +232,7 @@ public partial class Hd2dView : Node
         if (Hero is not null && IsInstanceValid(Hero) && Hero.IsInsideTree())
         {
             _target = _target.Lerp(ToWorld(Hero.GlobalPosition), 1 - Mathf.Exp(-dt * 8));
-            var ratio = Hero.Model.Light / Hero.Model.MaxLight;
+            var ratio = 0.6f + 0.4f * Hero.Model.Resource.Ratio;
             _lantern.Position = ToWorld(Hero.GlobalPosition, 1.8f);
             _lantern.LightEnergy = 0.8f + 1.8f * ratio;
             var mouse = GetViewport().GetMousePosition();
