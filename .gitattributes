@@ -1,0 +1,17 @@
+# Todo el texto se guarda y se saca con LF, también en Windows.
+# Godot escribe LF; si git sacara CRLF (core.autocrlf=true), cada archivo que Godot
+# reescribe cambiaría de tamaño y git lo daría por modificado aunque fuera idéntico.
+* text=auto eol=lf
+
+# Binarios: sin conversión ni diff de texto.
+*.png binary
+*.jpg binary
+*.ttf binary
+*.otf binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.glb binary
+*.blend binary
+*.res binary
+*.scn binary
