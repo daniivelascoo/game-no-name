@@ -1,53 +1,49 @@
 ---
 name: arte-3d
-description: Crear o cambiar el arte de La Última Llama en 3D (modelos de Portadores, enemigos y escenarios, luz por mundo, imágenes de concepto, iconos de habilidad) y mantener el arte 2D heredado mientras dure el paso a 3D. Úsala siempre que haga falta arte nuevo o una imagen de cómo se verá algo.
+description: Crear o cambiar el arte HD-2D de La Última Llama (escenarios 3D renderizados como pixel art, sprites 2D de Portadores y enemigos, imágenes de concepto e iconos de habilidad). Úsala siempre que haga falta arte nuevo o una imagen de cómo se verá algo.
 ---
 
-# Arte 3D
+# Arte HD-2D
 
-## Estilo (GDD §14, decisiones D-025 a D-030)
+## Estilo (GDD §14, decisiones D-029 a D-036)
 
-- **3D renderizado como pixel art**: 480×270, caras planas, paleta limitada, contorno de 1 px y tramado. Si algo
+- **HD-2D**, como en *Octopath Traveler*: escenarios en **3D renderizados como pixel art** y personajes y enemigos
+  como **sprites 2D dibujados a mano**.
+- Escenario a 480×270 con escala entera: caras planas, paleta limitada, contorno de 1 px y tramado suave. Si algo
   parece blando o de plastilina, está mal.
-- Portadores de unos 32 px de alto a 480×270.
+- Sprites nítidos, sin tramado, alineados a la rejilla de 480×270. Los Portadores miden unos 27 px; los enemigos
+  van a escala (0,6, 0,9 y 1,3 veces el Portador) y solo los jefes son claramente más grandes.
+- Paleta de los Portadores: azul noche, índigo y violeta, con un acento propio y magia que brilla. Las referencias
+  del autor son un caballero estelar con escudo de galaxia, una maga de cristal y un mago encapuchado. Son imágenes
+  de stock: se usan solo como inspiración, nunca se copian.
 
-- 3D con cámara cenital fija, elevada unos 57° y alejada como en un MOBA.
-- Proporciones realistas (unas 7 cabezas), con siluetas que se lean desde arriba. Nada de cabezones.
-- Noche y luz atmosférica: las fuentes de luz forman parte del mundo (farol, runas, setas, velas, lava). Niebla de
-  color, sombras, brillo suave y viñeta.
-- Paleta por mundo: Bosque verde nocturno con dorado y cian; Ruinas en azul y turquesa; Cripta morada con velas
-  cálidas; Fragua negra y naranja.
+## Sprites (`tools/art`, Python 3 con numpy y Pillow)
+
+| Script | Qué hace |
+| --- | --- |
+| `spr.py` | `native(rejilla, paleta)`: convierte una rejilla de caracteres en RGBA, con contorno y sombreado de 3 tonos |
+| `heroes.py` | Sprites de los Portadores (Aegis, Selene, Hollow, Wren y Ash) en `src/Game/art/heroes/`, y una lámina de revisión en `tools/art/salida/` |
+| `iconos.py` | Iconos de habilidad de 16×16 en `src/Game/art/icons/` |
+| `personajes.py`, `portadores.py`, `bosque.py`, `animaciones.py`, `retratos.py` | Arte 2D heredado del juego actual (Tilo, setas, escarabajos, tiles); se sustituye en las tareas 18, 19 y 01 |
+
+Cómo dibujar un sprite:
+1. Una rejilla en la que cada carácter es un píxel y cada letra, un color de la paleta. Un color con tres tonos
+   (oscuro, medio, claro) recibe sombreado automático; uno de un solo tono, como el cian de una veta, brilla plano.
+2. Silueta primero: tiene que leerse a 1× desde la cámara cenital. Después, los detalles de acento y la magia.
+3. Ejecuta el script y revisa la lámina ampliada con Read. Es determinista: si cambia un PNG que no querías tocar,
+   revisa el diff.
 
 ## Imágenes de concepto (`tools/concepto3d`)
 
-Antes de implementar algo visual grande, enséñale al autor cómo se verá:
+1. Escenas en `escenas.html` (funciones de `SCENES`). Los sprites se colocan con `heroSprite(id, x, z, flip, escala)`
+   y se dibujan por encima del filtro de pixel art, como hará el motor.
+2. Render en el estilo del juego: `ANCHO=1920 RES=480 CAM=0.82 python3 tools/concepto3d/render.py <escena>`
+   (480×270 ampliado ×4, con los Portadores a unos 27 px). La salida va a `tools/concepto3d/salida/`.
+3. Revisa la imagen y envíala al autor. SwiftShader exagera el brillo: ajústalo a la baja.
 
-1. Añade o cambia la escena en `tools/concepto3d/escenas.html`. Cada escena es una función de `SCENES` que monta
-   luces, terreno, props, personajes (`PORTADORES`, `humanoid`), enemigos y HUD.
-2. Renderízala en el estilo del juego: `RES=480 CAM=0.68 python3 tools/concepto3d/render.py <escena>`
-   (sin `RES` sale en 3D suave, solo para comparar). La imagen sale en `tools/concepto3d/salida/`.
-   Retratos de criaturas: `retrato:<id>`.
-3. Revisa la imagen (Read). Corrige el brillo quemado, los textos solapados y los personajes que no se leen.
-   Después envíala al autor.
-4. `tools/concepto3d/prueba-jugable.html` es la prueba jugable en el navegador (cámara, luz y combate).
+## En Godot (tarea 18)
 
-El render usa SwiftShader, así que el brillo y la luz se ven algo más fuertes que en una GPU real: ajusta a la baja.
-
-## En Godot
-
-- Modelos en `src/Game/art/models/<id>.glb` (glTF binario), con las animaciones dentro y nombres en español:
-  `reposo`, `caminar`, `aviso`, `ataque`, `golpe`, `aturdido`, `muerte`.
-- Mientras no haya arte final, los prototipos se construyen con mallas sencillas en código (como en las imágenes
-  de concepto), en clases de `src/Game/scripts/Actors/` separadas de la lógica.
-- Los materiales emisivos y las luces de cada mundo se definen por mundo, no en cada actor.
-
-## Iconos de habilidad
-
-Ahora son pixel art de 16×16, generados con `tools/art/iconos.py`. Según el GDD §14 pasarán a ser ilustraciones a
-color (tarea 18). Hasta entonces, cada habilidad nueva sigue necesitando su icono en `src/Game/art/icons/<id>.png`.
-
-## Arte 2D heredado (hasta que termine la tarea 18)
-
-`tools/art/` genera el arte pixel del juego 2D actual: `spr.py` (rejilla → RGBA con contorno), `personajes.py`,
-`portadores.py`, `bosque.py` (tiles), `animaciones.py` (hojas) y `retratos.py`. Son deterministas.
-No añadas arte 2D nuevo salvo para arreglar algo del juego actual.
+- Escenario 3D en un SubViewport de 480×270 con el filtro de pixel art y escalado entero a la ventana.
+- Sprites en `Sprite3D` (o en una capa 2D por encima del SubViewport), con filtro nearest, alineados a la rejilla y
+  sin el filtro de tramado.
+- Interfaz a resolución nativa, por encima de todo.

@@ -25,8 +25,9 @@ description: Añadir un enemigo o un jefe a La Última Llama (familia con tres f
 3. **Reacciones al golpe** (voltearse, reflejar, regenerarse): en el cerebro, mediante `IncomingHit` y
    `EnemyCombat.Strike`, no en Godot.
 4. **Pista** del menú de muerte: añade sus soluciones a `HintFor` en `GameRoot` (máximo 38 caracteres cada una).
-5. **Arte** con la skill `arte-3d`: modelo con las animaciones de reposo, caminar, aviso, ataque, golpe, aturdido y muerte.
-   Hasta que termine la tarea 18 (paso a 3D), el juego usa los sprites 2D de `EnemyNode.Sprites`.
+5. **Arte** con la skill `arte-3d`: sprite HD-2D a escala del Portador (pequeño 0,6, mediano 0,9 y grande 1,3; D-032),
+   con las animaciones de reposo, caminar, aviso, ataque, golpe, aturdido y muerte.
+   Hasta que termine la tarea 18 (paso a HD-2D), el juego usa los sprites 2D de `EnemyNode.Sprites`.
 6. **Pruebas**:
    - `tests/Domain.Tests/AiTests.cs`: cada forma de vencerlo funciona (por ejemplo, voltear → expuesto → recibe daño).
    - `ContentValidationTests` ya comprueba que los comportamientos estén registrados y que las formas no tengan huecos.

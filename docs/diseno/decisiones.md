@@ -33,8 +33,14 @@ Estados: **Vigente** · **Sustituida** · **Propuesta** (pendiente de que la con
 | D-023 | 2026-12-15 | Cada enemigo y cada jefe tiene al menos dos formas de vencerlo; la pista de muerte muestra una al azar. | Vigente |
 | D-024 | 2026-12-15 | Flujo de trabajo: develop → feature/<id>-<descripcion> → PR → develop → main. El diseño vive en `docs/diseno/`. | Vigente |
 | D-025 | 2026-12-16 | El juego pasa a **3D con cámara cenital fija**, al estilo de LoL o de WoW con la cámara alejada. Sustituye al pixel art 2D. La ambientación nocturna del Bosque y la Cripta se mantiene. | Vigente |
-| D-026 | 2026-12-16 | Portadores, PNJ y enemigos humanoides con **proporciones realistas**, al estilo de WoW (no cabezones). | Vigente |
+| D-026 | 2026-12-16 | Portadores, PNJ y enemigos humanoides con **proporciones realistas**, al estilo de WoW (no cabezones). | **Sustituida por D-031** |
 | D-027 | 2026-12-16 | Cámara algo más alejada que en la primera prueba 3D, para ver la sala casi entera. | **Sustituida por D-030** |
 | D-028 | 2026-12-16 | Se mantiene el estilo de la interfaz de las imágenes de concepto: corazones, barra de recurso, minimapa y barra de habilidades. | Vigente |
 | D-029 | 2026-12-16 | El 3D se **renderiza como pixel art** (baja resolución, caras planas, paleta limitada, contorno y tramado) porque el 3D suave parecía plastilina. | Vigente |
-| D-030 | 2026-12-16 | Más detalle de pixel art: resolución interna de **480×270** y Portadores de **unos 32 px**. La distancia de la cámara se fija para cumplirlo. | Vigente |
+| D-030 | 2026-12-16 | Más detalle de pixel art: resolución interna de **480×270** y Portadores de **unos 32 px**. La distancia de la cámara se fija para cumplirlo. | **Sustituida por D-032** (se mantiene la resolución de 480×270) |
+| D-031 | 2026-12-16 | **HD-2D**: escenarios en 3D pixelado y personajes y enemigos como sprites 2D dibujados a mano, siguiendo las referencias del autor (caballero estelar, maga de cristal y mago encapuchado). | Vigente |
+| D-032 | 2026-12-16 | Portadores de **unos 27 px** de alto. Enemigos a escala: pequeños 0,6, medianos 0,9 y grandes 1,3 veces el Portador; solo los jefes son claramente más grandes. | Vigente |
+| D-033 | 2026-12-16 | **Portadores nuevos**, desde cero: Aegis (tanque), Selene (control), Hollow (mago del Vacío), Wren (arquera) y Ash (apoyo e invocador). Sustituyen a Tilo, Brena, Ix, Nox y Maela. Sigue vigente D-016: los cinco están disponibles desde el principio. | Vigente |
+| D-034 | 2026-12-16 | Nombres de los Portadores en inglés, iguales en todos los idiomas. | Vigente |
+| D-035 | 2026-12-16 | Juego en **español, inglés, portugués y francés** desde el principio, con todos los textos en archivos de traducción. | Vigente |
+| D-036 | 2026-12-16 | Se descarta el bestiario oscuro del Bosque en 3D (Espora rastrera, Cadáver fúngico…). Los enemigos se rediseñarán como sprites HD-2D. | Vigente |

@@ -3,6 +3,7 @@
 Uso:  python3 tools/concepto3d/render.py [escena,escena,...]   (por defecto, todas)
       Retrato de una criatura: retrato:<id>, por ejemplo retrato:espora
       Pixel art: RES=480 python3 tools/concepto3d/render.py ...  (resolución interna de 480×270)
+      Tamaño de la imagen: ANCHO=1920 (con RES=480 da un escalado exacto ×4)
       Distancia de cámara: CAM=0.7 (multiplica la distancia de la cámara de juego)
 Salida: tools/concepto3d/salida/<escena>.png  (1600×900)
 
@@ -23,7 +24,9 @@ def build_page():
     icons = {os.path.basename(f)[:-4]: "data:image/png;base64," + base64.b64encode(open(f, "rb").read()).decode()
              for f in glob.glob(os.path.join(REPO, "src/Game/art/icons/*.png"))}
     html = open(os.path.join(HERE, "escenas.html"), encoding="utf-8").read()
-    html = html.replace("__ICONS__", json.dumps(icons)).replace("https://cdn.jsdelivr.net/npm/three@0.170.0/", "/node_modules/three/")
+    heroes = {os.path.basename(f)[:-4]: "data:image/png;base64," + base64.b64encode(open(f, "rb").read()).decode()
+              for f in glob.glob(os.path.join(REPO, "src/Game/art/heroes/*.png"))}
+    html = html.replace("__ICONS__", json.dumps(icons)).replace("__HEROES__", json.dumps(heroes)).replace("https://cdn.jsdelivr.net/npm/three@0.170.0/", "/node_modules/three/")
     open(os.path.join(HERE, "_render.html"), "w", encoding="utf-8").write(html)
 
 
@@ -45,12 +48,12 @@ async def main(names):
     async with async_playwright() as p:
         browser = await p.chromium.launch(channel="chrome", args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
         for name in names:
-            page = await browser.new_page(viewport={"width": 1600, "height": 900})
+            page = await browser.new_page(viewport={"width": int(os.environ.get("ANCHO", 1600)), "height": int(os.environ.get("ANCHO", 1600)) * 9 // 16})
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             shot, _, extra = name.partition(":")
             opts = {k: os.environ[k.upper()] for k in ("pix", "res", "cam") if os.environ.get(k.upper())}
-            query = f"shot={shot}" + (f"&bicho={extra}" if extra else "") + "".join(f"&{k}={v}" for k, v in opts.items())
+            query = f"shot={shot}" + (f"&bicho={extra}&heroe={extra}" if extra else "") + "".join(f"&{k}={v}" for k, v in opts.items())
             await page.goto(f"http://127.0.0.1:{port}/_render.html?{query}")
             await page.wait_for_function("document.title === 'listo'", timeout=120000)
             suffix = "".join(f"_{k}{v}" for k, v in opts.items())
