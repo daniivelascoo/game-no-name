@@ -7,11 +7,14 @@ public static class SpriteSheets
 {
     private static readonly Dictionary<string, SpriteFrames> Cache = [];
 
-    /// <summary>Tilo: 3 filas (abajo, arriba, lado) × 5 columnas (quieto, respirar, paso A, quieto, paso B).</summary>
-    public static SpriteFrames Hero()
+    /// <summary>
+    /// Portador: 3 filas (abajo, arriba, lado) × 5 columnas (quieto, respirar, paso A, quieto, paso B).
+    /// Las hojas salen de tools/art/heroes_anim.py.
+    /// </summary>
+    public static SpriteFrames Hero(string id)
     {
-        if (Cache.TryGetValue("tilo", out var cached)) return cached;
-        var sheet = Fx.Sprite("tilo_sheet");
+        if (Cache.TryGetValue(id, out var cached)) return cached;
+        var sheet = GD.Load<Texture2D>($"res://art/heroes/{id}_sheet.png");
         var fw = sheet.GetWidth() / 5;
         var fh = sheet.GetHeight() / 3;
         var frames = new SpriteFrames();
@@ -22,7 +25,7 @@ public static class SpriteSheets
             Add(frames, $"idle_{dirs[row]}", sheet, fw, fh, row, [0, 1], 2.5f);
             Add(frames, $"walk_{dirs[row]}", sheet, fw, fh, row, [2, 3, 4, 3], 9f);
         }
-        return Cache["tilo"] = frames;
+        return Cache[id] = frames;
     }
 
     /// <summary>Enemigo: una fila de 6 fotogramas (reposo ×2, caminar ×4).</summary>

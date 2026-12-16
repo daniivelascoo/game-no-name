@@ -1,4 +1,5 @@
 using Godot;
+using LaUltimaLlama.Domain.Players;
 using LaUltimaLlama.Application.Ports;
 using LaUltimaLlama.Domain.Combat;
 using LaUltimaLlama.Domain.Rooms;
@@ -12,6 +13,9 @@ namespace LaUltimaLlama.Game.Ui;
 /// <summary>Interfaz durante la partida. Se dibuja a la resolución interna (480×270) y se escala sin suavizado.</summary>
 public partial class Hud : Control
 {
+    /// <summary>Color de la barra del recurso del Portador.</summary>
+    public Color ResourceColor { get; set; } = new("FFD58A");
+
     private const float Slot = 20, SlotGap = 3, BarY = Screen.Height - Slot - 4;
     private static readonly string[] Keys = ["1", "2", "3", "4"];
     private Texture2D _full = null!, _half = null!, _empty = null!;
@@ -64,8 +68,14 @@ public partial class Hud : Control
             var left = player.HalfHearts - i * 2;
             DrawTexture(left >= 2 ? _full : left == 1 ? _half : _empty, new Vector2(6 + i * 9, 6));
         }
+        // Barra del recurso del Portador. La Corrupción de Hollow al máximo se pone roja y parpadea.
         DrawRect(new Rect2(6, 15, 52, 4), new Color(0.04f, 0.03f, 0.06f));
-        DrawRect(new Rect2(7, 16, 50 * player.Light / player.MaxLight, 2), new Color("FFD58A"));
+        var overloaded = player.Resource is CorruptionMeter { IsOverloaded: true };
+        var barColor = overloaded ? ((int)(Time.GetTicksMsec() / 150) % 2 == 0 ? UiStyle.Danger : ResourceColor) : ResourceColor;
+        DrawRect(new Rect2(7, 16, 50 * player.Resource.Ratio, 2), barColor);
+        for (var i = 0; i < player.MaxDashCharges && player.MaxDashCharges > 1; i++)
+            DrawRect(new Rect2(60 + i * 4, 15, 3, 4), i < player.DashCharges ? ResourceColor : new Color(0.2f, 0.18f, 0.24f));
+        if (player.HasWard) DrawRect(new Rect2(6, 4, 2, 2), new Color("FF9A3A"));
 
         DrawToolbar();
 
@@ -126,7 +136,7 @@ public partial class Hud : Control
         var attack = Content!.GetAttack(attackId);
         var player = Run!.Player;
         var cooldown = Math.Clamp(player.CooldownLeft(attackId) / (float)Math.Max(0.01, attack.Cooldown.TotalSeconds), 0, 1);
-        var affordable = player.Light >= attack.Cost;
+        var affordable = player.Resource.CanAfford(attack.Cost);
         var ready = cooldown <= 0 && affordable;
 
         DrawRect(rect, UiStyle.For(attack.Type), false, 1);

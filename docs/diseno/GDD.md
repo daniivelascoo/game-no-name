@@ -66,6 +66,31 @@ están en inglés y son los mismos en todos los idiomas (§15).
 
 - Las metas de cada Portador (por qué baja al Abismo) se definirán con la historia (§13).
 - Cada Portador **empieza la expedición con 4 habilidades base propias**. El resto se consigue durante la partida (§9).
+
+### Recursos
+
+| Recurso | Cómo se gana | Cómo se gasta |
+| --- | --- | --- |
+| **Égida** (Aegis) | Al recibir golpes (+25), absorber proyectiles (+15), golpear (+4) y muy despacio con el tiempo | Las habilidades cuestan Égida |
+| **Maná cristalino** (Selene) | Se recarga solo (12 por segundo) | Las habilidades cuestan maná |
+| **Corrupción** (Hollow) | Las habilidades la **suben** en vez de gastarla; baja sola (8 por segundo) | Siempre puede lanzar. Al máximo hace un 50 % más de daño, pero pierde medio corazón cada 3 s hasta que baja |
+| **Impulso** (Wren) | Al moverse; cada **crítico** (golpe a un enemigo aturdido, congelado o expuesto, que hace un 50 % más) lo llena | Las habilidades cuestan Impulso. Quieta no se recarga |
+| **Ascuas** (Ash) | Recogiendo las ascuas que sueltan los enemigos dañados (+10); muy despacio con el tiempo | Las habilidades cuestan Ascuas. Cada 5 ascuas recogidas, el espíritu cura medio corazón |
+
+### Habilidades base
+
+| Portador | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- |
+| **Aegis** | Golpe de escudo · Impacto, voltea | Embestida estelar · se lanza hacia delante y golpea (Impacto) | Juicio estelar · Luz en área, expone | Bastión · alza el escudo 2,5 s: absorbe proyectiles (Escudo estelar) |
+| **Selene** | Prisión de cristal · Hielo en área, congela y siembra cristales | Lanza de cristal · Perforación que atraviesa y deja un cristal | Estallido · hace estallar todos sus cristales (Impacto) | Destello prismático · Luz en área |
+| **Hollow** | Grieta · Impacto en cono, detona las marcas | Llama negra · Fuego en cono, quema el musgo | Cadenas del Vacío · Rayo que atraviesa | Colapso · atrae a los enemigos hacia él y detona las marcas |
+| **Wren** | Flecha helada · Hielo | Lluvia de flechas · Perforación en cono amplio | Flecha ígnea · Fuego | Cometa · salta hacia delante y deja una estela de Luz |
+| **Ash** | Farol ardiente · Fuego a su alrededor, quema el musgo | Humo venenoso · Veneno | Espíritu protector · el siguiente golpe no le hace daño y cura medio corazón | Luz del farol · Luz en área, expone y apaga runas |
+
+- Pasivas en números: cada fragmento del Escudo estelar suma un 40 % al siguiente golpe (hasta 3); Selene tiene como
+  mucho 6 cristales en el suelo y el enemigo que pisa uno se congela 1,5 s; cada marca del Vacío (hasta 5) suma
+  8 de daño al detonarse; el espíritu del farol de Ash ataca cada 1,6 s a lo que tenga a menos de 90 px.
+- Con este reparto, cada Portador tiene al menos una forma de vencer a cada criatura del Bosque (§6).
 - El aspecto del Portador cambia con las mejoras que lleva (reliquias, rango de habilidades).
 
 ---

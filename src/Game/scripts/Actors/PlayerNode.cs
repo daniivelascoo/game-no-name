@@ -6,7 +6,7 @@ using LaUltimaLlama.Game.World;
 namespace LaUltimaLlama.Game.Actors;
 
 /// <summary>
-/// Tilo en pantalla. Se mueve con WASD o el stick izquierdo y mira hacia donde apunta el ratón
+/// El Portador en pantalla. Se mueve con WASD o el stick izquierdo y mira hacia donde apunta el ratón
 /// (o el stick derecho): ahí salen sus ataques. Anima en cuatro direcciones, deja estela al esquivar,
 /// se inclina al atacar y da un respingo al recibir daño.
 /// </summary>
@@ -27,7 +27,7 @@ public partial class PlayerNode : CharacterBody2D
     /// <summary>Dirección de la mira (normalizada). Los ataques salen hacia aquí.</summary>
     public Vector2 Facing { get; private set; } = Vector2.Down;
 
-    /// <summary>True si se está apuntando con mando; la mira se dibuja entonces junto a Tilo.</summary>
+    /// <summary>True si se está apuntando con mando; la mira se dibuja entonces junto al Portador.</summary>
     public bool AimingWithStick { get; private set; }
 
     /// <summary>Solo para pruebas automáticas: fija la mira sin ratón.</summary>
@@ -45,7 +45,20 @@ public partial class PlayerNode : CharacterBody2D
     public Node2D? ScreenLayer { get; set; }
     public Func<Vector2, Vector2>? ScreenOf { get; set; }
 
-    public void Setup(Player model) => Model = model;
+    private string _spriteId = "aegis";
+
+    public void Setup(Player model, string spriteId)
+    {
+        Model = model;
+        _spriteId = spriteId;
+    }
+
+    /// <summary>Embestida o salto (Embestida estelar, Cometa): avanza de golpe hasta chocar, sin recibir daño.</summary>
+    public void Lunge(Vector2 offset)
+    {
+        MoveAndCollide(offset);
+        for (var i = 0; i < 3; i++) SpawnGhost();
+    }
 
     public override void _Ready()
     {
@@ -53,7 +66,7 @@ public partial class PlayerNode : CharacterBody2D
         CollisionLayer = 2;
         CollisionMask = 1;
         AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = Radius }, Position = new Vector2(0, 4) });
-        _sprite = new AnimatedSprite2D { SpriteFrames = SpriteSheets.Hero(), Animation = "idle_down", Offset = new Vector2(0, -2) };
+        _sprite = new AnimatedSprite2D { SpriteFrames = SpriteSheets.Hero(_spriteId), Animation = "idle_down", Offset = new Vector2(0, -2) };
         AddChild(_sprite);
         _sprite.Play();
         _lantern = new PointLight2D { Texture = Fx.Light, Color = new Color("FFC878"), Energy = 0.7f, TextureScale = 1.4f };
@@ -94,9 +107,11 @@ public partial class PlayerNode : CharacterBody2D
         {
             Velocity = input.Length() > 0.2f ? input.Normalized() * Speed * Math.Min(1f, input.Length()) : Vector2.Zero;
         }
+        var before = Position;
         MoveAndSlide();
+        Model.Resource.OnMoved(Position.DistanceTo(before));
         Animate();
-        _lantern.Energy = 0.35f + 0.45f * (Model.Light / Model.MaxLight);
+        _lantern.Energy = 0.35f + 0.45f * Model.Resource.Ratio;
     }
 
     private void UpdateAim()

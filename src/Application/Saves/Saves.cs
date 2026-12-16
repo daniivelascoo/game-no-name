@@ -23,12 +23,13 @@ public sealed record OrderSave(
     IReadOnlyList<ExpeditionTicket> Tickets,
     int Seed = 0)
 {
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     public static OrderSave New() => new(CurrentVersion, 0, [], [], [], []);
 }
 
 /// <summary>Guardado temporal de la expedición en curso. Se borra al morir.</summary>
+/// <remarks>Versión 2: los Portadores son Aegis, Selene, Hollow, Wren y Ash (D-033).</remarks>
 public sealed record ExpeditionSave(
     int Version,
     int Number,
@@ -41,4 +42,21 @@ public sealed record ExpeditionSave(
     int GuardsBroken,
     IReadOnlyList<string> Potions,
     int Coins,
-    int Seed);
+    int Seed)
+{
+    public const int CurrentVersion = 2;
+}
+
+/// <summary>
+/// Los Portadores antiguos (Tilo, Brena, Ix, Nox y Maela) se sustituyeron por los nuevos (D-033). Al migrar un
+/// guardado, cada uno pasa al Portador nuevo que más se le parece.
+/// </summary>
+public static class RetiredCharacters
+{
+    private static readonly Dictionary<string, string> Replacements = new()
+    {
+        ["tilo"] = "aegis", ["brena"] = "aegis", ["ix"] = "selene", ["nox"] = "wren", ["maela"] = "ash",
+    };
+
+    public static string Replace(string characterId) => Replacements.GetValueOrDefault(characterId, characterId);
+}

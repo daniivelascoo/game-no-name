@@ -23,7 +23,7 @@ public class ContentValidationTests
     [Fact]
     public void Every_starting_attack_exists_and_is_not_locked()
     {
-        foreach (var character in _content.AllCharacters.Where(c => c.IsAvailable))
+        foreach (var character in _content.AllCharacters)
         {
             Assert.Equal(4, character.StartingAttacks.Count);
             foreach (var attack in character.StartingAttacks)
@@ -32,9 +32,9 @@ public class ContentValidationTests
     }
 
     [Fact]
-    public void Every_available_portador_has_a_free_basic_attack_outside_the_bar()
+    public void Every_portador_has_a_free_basic_attack_outside_the_bar()
     {
-        foreach (var character in _content.AllCharacters.Where(c => c.IsAvailable))
+        foreach (var character in _content.AllCharacters)
         {
             Assert.NotNull(character.BasicAttack);
             var basic = _content.GetAttack(character.BasicAttack!.Value);

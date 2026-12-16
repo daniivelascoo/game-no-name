@@ -100,4 +100,16 @@ public sealed class Enemy : ICombatTarget
 
     /// <summary>Recupera vida (por ejemplo, el Rey Moho sobre el musgo). Nunca supera el máximo.</summary>
     public void Heal(int amount) => Health = Math.Min(MaxHealth, Health + Math.Max(0, amount));
+
+    /// <summary>Marcas del Vacío que lleva (Hollow).</summary>
+    public int Marks { get; private set; }
+
+    public void AddMarks(int count, int max) => Marks = Math.Clamp(Marks + count, 0, max);
+
+    public int ConsumeMarks()
+    {
+        var marks = Marks;
+        Marks = 0;
+        return marks;
+    }
 }

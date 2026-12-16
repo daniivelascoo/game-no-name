@@ -23,11 +23,11 @@ public sealed class PrototypeContent : IContentCatalog
     public static readonly EnemyFamilyId Owls = new("buhos");
     public static readonly EnemyFamilyId Bears = new("osos");
     public static readonly EnemyFamilyId StagKing = new("rey_ciervo");
-    public static readonly CharacterClassId Tilo = new("tilo");
-    public static readonly CharacterClassId Brena = new("brena");
-    public static readonly CharacterClassId Ix = new("ix");
-    public static readonly CharacterClassId Nox = new("nox");
-    public static readonly CharacterClassId Maela = new("maela");
+    public static readonly CharacterClassId Aegis = new("aegis");
+    public static readonly CharacterClassId Selene = new("selene");
+    public static readonly CharacterClassId Hollow = new("hollow");
+    public static readonly CharacterClassId Wren = new("wren");
+    public static readonly CharacterClassId Ash = new("ash");
 
     private readonly Dictionary<AttackId, AttackDefinition> _attacks;
     private readonly Dictionary<EnemyFamilyId, EnemyFamily> _families;
@@ -38,7 +38,37 @@ public sealed class PrototypeContent : IContentCatalog
     {
         _attacks = new[]
         {
-            Attack("baston", "Golpe de bastón", Slash, power: 8, guard: 4, cost: 0, cooldown: 0.35, basic: true),
+            // Aegis, the Starbound (Égida)
+            Attack("tajo_luz", "Tajo de luz", Slash, power: 10, guard: 6, cost: 0, cooldown: 0.4, basic: true),
+            Attack("golpe_escudo", "Golpe de escudo", Impact, power: 14, guard: 35, cost: 20, cooldown: 3),
+            Attack("embestida_estelar", "Embestida estelar", Impact, power: 12, guard: 25, cost: 25, cooldown: 6, effect: "embestida"),
+            Attack("juicio_estelar", "Juicio estelar", Light, power: 10, guard: 15, cost: 35, cooldown: 10, applies: StatusEffect.Exposed),
+            Attack("bastion", "Bastión", Impact, power: 0, guard: 0, cost: 15, cooldown: 6, effect: "bastion"),
+            // Selene, the Shardweaver (Maná cristalino)
+            Attack("esquirla", "Esquirla", Frost, power: 8, guard: 4, cost: 0, cooldown: 0.45, basic: true),
+            Attack("prision_cristal", "Prisión de cristal", Frost, power: 10, guard: 10, cost: 30, cooldown: 8, applies: StatusEffect.Frozen, effect: "siembra"),
+            Attack("lanza_cristal", "Lanza de cristal", Pierce, power: 18, guard: 10, cost: 15, cooldown: 3, effect: "siembra"),
+            Attack("estallido", "Estallido", Impact, power: 14, guard: 30, cost: 25, cooldown: 6, effect: "estallido"),
+            Attack("destello_prismatico", "Destello prismático", Light, power: 10, guard: 15, cost: 30, cooldown: 10),
+            // Hollow, the Veiled (Corrupción: las habilidades la suben)
+            Attack("orbe_vacio", "Orbe del Vacío", Poison, power: 9, guard: 4, cost: 0, cooldown: 0.6, basic: true),
+            Attack("grieta", "Grieta", Impact, power: 12, guard: 25, cost: 20, cooldown: 4, effect: "detona"),
+            Attack("llama_negra", "Llama negra", Fire, power: 16, guard: 8, cost: 25, cooldown: 6),
+            Attack("cadenas_vacio", "Cadenas del Vacío", Lightning, power: 14, guard: 10, cost: 25, cooldown: 7),
+            Attack("colapso", "Colapso", Impact, power: 8, guard: 20, cost: 35, cooldown: 12, effect: "colapso"),
+            // Wren, the Skyhunter (Impulso)
+            Attack("flecha_luz", "Flecha de luz", Pierce, power: 9, guard: 4, cost: 0, cooldown: 0.35, basic: true),
+            Attack("flecha_helada", "Flecha helada", Frost, power: 10, guard: 8, cost: 15, cooldown: 3),
+            Attack("lluvia_flechas", "Lluvia de flechas", Pierce, power: 8, guard: 10, cost: 30, cooldown: 7),
+            Attack("flecha_ignea", "Flecha ígnea", Fire, power: 16, guard: 8, cost: 20, cooldown: 5),
+            Attack("cometa", "Cometa", Light, power: 10, guard: 15, cost: 25, cooldown: 6, effect: "cometa"),
+            // Ash, the Lanternkeeper (Ascuas)
+            Attack("brasa", "Brasa", Fire, power: 8, guard: 4, cost: 0, cooldown: 0.45, basic: true),
+            Attack("farol_ardiente", "Farol ardiente", Fire, power: 14, guard: 10, cost: 25, cooldown: 5),
+            Attack("humo_venenoso", "Humo venenoso", Poison, power: 6, guard: 0, cost: 20, cooldown: 6, applies: StatusEffect.Poisoned),
+            Attack("espiritu_protector", "Espíritu protector", Light, power: 0, guard: 0, cost: 30, cooldown: 14, effect: "salvaguarda"),
+            Attack("luz_farol", "Luz del farol", Light, power: 8, guard: 15, cost: 30, cooldown: 10, applies: StatusEffect.Exposed),
+            // Botín (tarea 04): habilidades que se consiguen durante la partida.
             Attack("tajo", "Tajo de farol", Slash, power: 10, guard: 5, cost: 0, cooldown: 0.4),
             Attack("volteo", "Golpe de volteo", Impact, power: 14, guard: 30, cost: 10, cooldown: 3),
             Attack("lanza_luz", "Lanza de luz", Pierce, power: 16, guard: 10, cost: 15, cooldown: 4),
@@ -99,37 +129,35 @@ public sealed class PrototypeContent : IContentCatalog
 
         _characters = new[]
         {
-            new CharacterClass(Tilo, "Tilo", "El Farolero", CharacterRole.Balanced, "Luz del farol", "revelar",
-                [new("volteo"), new("lanza_luz"), new("llamarada"), new("destello")])
+            new CharacterClass(Aegis, "Aegis", "the Starbound", CharacterRole.Tank, "Égida", "escudo_estelar",
+                [new("golpe_escudo"), new("embestida_estelar"), new("juicio_estelar"), new("bastion")])
             {
-                BasicAttack = new("baston"),
-                PassiveText = "Revelar: el farol muestra el punto débil de los enemigos cercanos.",
-                Goal = "Encontrar a su abuelo, que bajó al Abismo y no volvió.",
-                Difficulty = 1,
+                ResourceId = "egida", BasicAttack = new("tajo_luz"), Difficulty = 1,
+                PassiveText = "Escudo estelar: con Bastión absorbe proyectiles; cada uno potencia su siguiente golpe.",
             },
-            new CharacterClass(Brena, "Brena", "La Guardiana", CharacterRole.Defender, "Guardia", "parada_perfecta", [])
+            new CharacterClass(Selene, "Selene", "the Shardweaver", CharacterRole.Control, "Maná cristalino", "siembra_cristales",
+                [new("prision_cristal"), new("lanza_cristal"), new("estallido"), new("destello_prismatico")])
             {
-                PassiveText = "Parada perfecta: bloquear a tiempo aturde y devuelve el golpe.",
-                Goal = "Rescatar lo que quede de la ciudad que el Abismo se tragó.",
-                Difficulty = 2, IsAvailable = false,
+                ResourceId = "mana_cristalino", BasicAttack = new("esquirla"), Difficulty = 2,
+                PassiveText = "Siembra de cristales: sus habilidades dejan cristales que congelan o estallan.",
             },
-            new CharacterClass(Ix, "Ix", "El Arcanista de Ceniza", CharacterRole.Elementalist, "Maná", "resonancia", [])
+            new CharacterClass(Hollow, "Hollow", "the Veiled", CharacterRole.AreaMage, "Corrupción", "marca_vacio",
+                [new("grieta"), new("llama_negra"), new("cadenas_vacio"), new("colapso")])
             {
-                PassiveText = "Resonancia: dos elementos distintos seguidos hacen un 30 % más.",
-                Goal = "Demostrar que el poder del Abismo se puede dominar.",
-                Difficulty = 3, IsAvailable = false,
+                ResourceId = "corrupcion", BasicAttack = new("orbe_vacio"), Difficulty = 3,
+                PassiveText = "Marca del Vacío: sus golpes marcan y sus habilidades detonan las marcas. Al máximo de Corrupción pega más y se daña.",
             },
-            new CharacterClass(Nox, "Nox", "La Acechadora", CharacterRole.Assassin, "Sombra", "penumbra", [])
+            new CharacterClass(Wren, "Wren", "the Skyhunter", CharacterRole.Archer, "Impulso", "estela_cometa",
+                [new("flecha_helada"), new("lluvia_flechas"), new("flecha_ignea"), new("cometa")])
             {
-                PassiveText = "Penumbra: invisible en la oscuridad; su primer golpe es crítico.",
-                Goal = "Recuperar el fragmento de la Llama que robó y perdió.",
-                Difficulty = 3, IsAvailable = false,
+                ResourceId = "impulso", BasicAttack = new("flecha_luz"), DashCharges = 2, Difficulty = 2,
+                PassiveText = "Estela de cometa: doble esquiva; cada crítico recarga el Impulso.",
             },
-            new CharacterClass(Maela, "Maela", "La Alquimista", CharacterRole.Support, "Reactivos", "destilacion", [])
+            new CharacterClass(Ash, "Ash", "the Lanternkeeper", CharacterRole.Support, "Ascuas", "espiritu_farol",
+                [new("farol_ardiente"), new("humo_venenoso"), new("espiritu_protector"), new("luz_farol")])
             {
-                PassiveText = "Destilación: cada poción tiene doble efecto y se puede lanzar.",
-                Goal = "Encontrar la cura de la corrupción que crea a los monstruos.",
-                Difficulty = 2, IsAvailable = false,
+                ResourceId = "ascuas", BasicAttack = new("brasa"), Difficulty = 2,
+                PassiveText = "Espíritu del farol: un espíritu de fuego ataca a su lado y cura al recoger ascuas.",
             },
         }.ToDictionary(c => c.Id);
 
@@ -160,8 +188,8 @@ public sealed class PrototypeContent : IContentCatalog
 
     private static AttackDefinition Attack(
         string id, string name, DamageType type, int power, int guard, int cost, double cooldown,
-        StatusEffect? applies = null, string? unlockedBy = null, bool basic = false) =>
-        new(new AttackId(id), name, type, power, guard, cost, TimeSpan.FromSeconds(cooldown), applies, unlockedBy, basic);
+        StatusEffect? applies = null, string? unlockedBy = null, bool basic = false, string? effect = null) =>
+        new(new AttackId(id), name, type, power, guard, cost, TimeSpan.FromSeconds(cooldown), applies, unlockedBy, basic, effect);
 
     private static EnemyForm Form(string name, int min, int max, int health, int guard, Resistances resistances, string behaviour) =>
         new(name, new LevelRange(min, max), health, health / 10, guard, guard / 20, resistances, behaviour, StatusSet.Empty);

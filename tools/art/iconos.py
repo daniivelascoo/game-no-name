@@ -182,9 +182,123 @@ fbfbfbfbfbfbfb
 ..............""", dict(O=O, b=("#1E4A9A", "#2E6AD0", "#5A94F0"), f="#E8FAFF")),
 }
 
+# Iconos nuevos de los Portadores (tarea 01).
+ICONS.update({
+    # Escudo con una estrella: Golpe de escudo; con otros colores, Bastión y Espíritu protector.
+    "golpe_escudo": ("""
+..ssssssssss..
+.svvvvvvvvvvs.
+.svvvvvwvvvvs.
+.svvvvwwwvvvs.
+.svvwwwwwwwvs.
+.svvvvwwwvvvs.
+.svvvwvvvwvvs.
+.svvvvvvvvvvs.
+..svvvvvvvvs..
+..svvvvvvvvs..
+...svvvvvvs...
+....svvvvs....
+.....svvs.....
+......ss......""", dict(O=O, s=("#2AA8C8", "#3CE0FF", "#A8F4FF"), v=("#2A1E6A", "#3A2A9A", "#5A4AC8"), w="#FFF0FA")),
+    # Esquirla de cristal: el básico de Selene.
+    "esquirla": ("""
+.........cc...
+........cxxc..
+.......cxxxc..
+......cxxwxc..
+.....cxxwxc...
+....cxxwxc....
+...cxxwxc.....
+..cxxxxc......
+..cxxxc.......
+.cxxxc........
+.cxxc.........
+.ccc..........
+..............
+..............""", dict(O=O, c=("#2A7AB0", "#3CC0FF", "#C8F4FF"), x=("#4A6AD8", "#6A8AFF", "#C8D8FF"), w="#FFFFFF")),
+    # Orbe del Vacío: el básico de Hollow.
+    "orbe_vacio": ("""
+.....vvvv.....
+...vvddddvv...
+..vddddddddv..
+.vddddqqdddv..
+.vdddqyyqddv..
+vddddqyyqdddv.
+vdddddqqddddv.
+vdddddddddddv.
+.vdddddddddv..
+.vddddddddv...
+..vvddddvv..q.
+....vvvv...q..
+..q.......q...
+...q..........""", dict(O=O, v=("#5A2A9A", "#8A4AD8", "#C8A0FF"), d=("#0E0818", "#1A1030", "#2A1A48"),
+                        q="#3CE0FF", y="#E8FCFF")),
+    # Flecha de luz: el básico de Wren; con otros colores, sus flechas.
+    "flecha_luz": ("""
+...........yyy
+..........yyyy
+.........yyyy.
+........yyy...
+.......yyy....
+......yyy.....
+.....yyy......
+....yyy.......
+...yyy........
+.fyyy.........
+ffyy..........
+.ff...........
+fff...........
+f.............""", dict(O=O, y=("#C89A10", "#FFE45C", "#FFF6C0"), f=("#A8A8C0", "#E0E0F0", "#FFFFFF"))),
+})
+
+# Iconos que reutilizan un dibujo con otro color (base, color): el color tiñe el dibujo y conserva sus luces.
+TINTED = {
+    "tajo_luz": ("tajo", "#6AE8FF"),
+    "embestida_estelar": ("volteo", "#3CA8FF"),
+    "juicio_estelar": ("destello", "#7AE8FF"),
+    "bastion": ("golpe_escudo", "#FFD060"),
+    "prision_cristal": ("ventisca", "#9AC8FF"),
+    "lanza_cristal": ("lanza_luz", "#8AD0FF"),
+    "estallido": ("esquirla", "#C8A0FF"),
+    "destello_prismatico": ("destello", "#D8B0FF"),
+    "grieta": ("volteo", "#8A4AD8"),
+    "llama_negra": ("llamarada", "#9A5AE0"),
+    "cadenas_vacio": ("chispa", "#B07AFF"),
+    "colapso": ("orbe_vacio", "#6A3AB0"),
+    "flecha_helada": ("flecha_luz", "#9AE0FF"),
+    "lluvia_flechas": ("lanza_luz", "#FFE45C"),
+    "flecha_ignea": ("flecha_luz", "#FF8A2A"),
+    "cometa": ("destello", "#FFF0A0"),
+    "brasa": ("llamarada", "#FF7A2A"),
+    "farol_ardiente": ("baston", "#FF9A3A"),
+    "humo_venenoso": ("esporas", "#9AE05A"),
+    "espiritu_protector": ("golpe_escudo", "#FF8A2A"),
+    "luz_farol": ("destello", "#FFD08A"),
+}
+
+
+def tint(rgba, color):
+    import numpy as np
+    out = rgba.copy().astype(float)
+    target = np.array([int(color[i:i + 2], 16) for i in (1, 3, 5)], float)
+    luma = (0.3 * out[..., 0] + 0.59 * out[..., 1] + 0.11 * out[..., 2]) / 255
+    body = out[..., 3] > 0
+    dark = luma < 0.09  # el contorno se queda oscuro
+    for c in range(3):
+        channel = np.clip(target[c] * (0.25 + 1.1 * luma) + 255 * np.maximum(0, luma - 0.85) * 2, 0, 255)
+        out[..., c] = np.where(body & ~dark, channel, out[..., c])
+    return out.astype("uint8")
+
+
 os.makedirs(OUT, exist_ok=True)
 for name, (art, palette) in ICONS.items():
     grid = art.strip("\n").split("\n")
     assert len(grid) == 14 and all(len(r) == 14 for r in grid), f"{name}: la rejilla debe ser de 14×14"
     Image.fromarray(native(grid, palette)[0], "RGBA").save(f"{OUT}/{name}.png")
+    print(name)
+
+for name, (base, color) in TINTED.items():
+    art, palette = ICONS[base]
+    grid = art.strip("\n").split("\n")
+    Image.fromarray(tint(native(grid, palette)[0], color), "RGBA").save(f"{OUT}/{name}.png")
     print(name)

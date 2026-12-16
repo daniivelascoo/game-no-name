@@ -18,8 +18,9 @@ public sealed class StartExpedition(ISaveRepository saves, ITicketIssuer issuer,
     public async Task<Result<StartedExpedition>> ExecuteAsync(
         CharacterClassId character, WorldId world, CancellationToken ct = default)
     {
-        if (!content.GetCharacter(character).IsAvailable)
-            return Result<StartedExpedition>.Fail("Este Portador aún no está disponible.");
+        // Los cinco Portadores están disponibles desde el principio (D-016); solo se rechaza un id desconocido.
+        if (content.AllCharacters.All(c => c.Id != character))
+            return Result<StartedExpedition>.Fail("Ese Portador no existe.");
         var order = await saves.LoadOrderAsync(ct);
 
         var isFirst = order.ExpeditionsStarted == 0;
@@ -40,7 +41,7 @@ public sealed class StartExpedition(ISaveRepository saves, ITicketIssuer issuer,
             Version = OrderSave.CurrentVersion, ExpeditionsStarted = number, Tickets = tickets, Seed = seed,
         }, ct);
         await saves.SaveExpeditionAsync(new ExpeditionSave(
-            1, number, character.Value, world.Value, expedition.CurrentRoom, expedition.StartedAt, 0, 0, 0, [], 0, seed), ct);
+            ExpeditionSave.CurrentVersion, number, character.Value, world.Value, expedition.CurrentRoom, expedition.StartedAt, 0, 0, 0, [], 0, seed), ct);
 
         return Result<StartedExpedition>.Ok(new StartedExpedition(expedition, seed));
     }

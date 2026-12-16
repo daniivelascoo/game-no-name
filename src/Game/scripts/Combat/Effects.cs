@@ -141,7 +141,7 @@ public partial class EnemyProjectile(IArena arena, Vector2 direction, float spee
         }
         if (Position.DistanceTo(arena.Hero.Position) < PlayerNode.Radius + 3)
         {
-            arena.HurtPlayer(halfHearts);
+            if (!arena.TryAbsorbProjectile()) arena.HurtPlayer(halfHearts);
             QueueFree();
         }
     }

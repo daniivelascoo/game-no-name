@@ -36,6 +36,9 @@ public partial class EnemyNode : CharacterBody2D
     private float _t;
 
     public Enemy Model { get; private set; } = null!;
+
+    /// <summary>Lo arrastra una fuerza (Colapso de Hollow) hasta chocar con algo.</summary>
+    public void Pull(Vector2 offset) => MoveAndCollide(offset);
     public IEnemyBrain Brain { get; private set; } = null!;
     public int FormIndex { get; private set; }
     public bool IsBoss { get; private set; }
