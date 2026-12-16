@@ -36,7 +36,7 @@ public static class PortadorPassives
         ["siembra_cristales"] = () => new CrystalPassive(),
         ["marca_vacio"] = () => new VoidMarkPassive(),
         ["estela_cometa"] = () => new CometTrailPassive(),
-        ["espiritu_farol"] = () => new LanternSpiritPassive(),
+        ["farol_campana"] = () => new CampLanternPassive(),
     };
 
     public static IPortadorPassive Create(string passiveId) =>
@@ -117,35 +117,43 @@ public sealed class CometTrailPassive : IPortadorPassive
         critical ? hit with { Damage = (int)MathF.Round(hit.Damage * Critical.Bonus) } : hit;
 }
 
-/// <summary>Ash: un espíritu de fuego ataca a su lado; los enemigos dañados sueltan ascuas que curan.</summary>
-public sealed class LanternSpiritPassive : IPortadorPassive
+/// <summary>
+/// Ash: planta su farol al entrar en cada sala (y con Luz del farol); el farol lanza brasas a lo que se acerca.
+/// Los enemigos dañados sueltan ascuas que la recargan y, cada 5, la curan.
+/// </summary>
+public sealed class CampLanternPassive : IPortadorPassive
 {
     public const int HitsPerEmber = 2;
 
-    private static readonly AttackDefinition SpiritBolt = new(
-        new AttackId("brasa"), "Espíritu del farol", DamageType.Fire, 5, 2, 0, TimeSpan.Zero);
+    private static readonly AttackDefinition LanternBolt = new(
+        new AttackId("brasa"), "Farol de campaña", DamageType.Fire, 5, 2, 0, TimeSpan.Zero);
 
-    private readonly LanternSpirit _spirit = new();
-    private SpiritNode? _node;
+    private readonly CampLantern _lantern = new();
+    private LanternNode? _node;
     private int _hits;
 
     public void EnterRoom(IPortadorArena arena)
     {
-        _node = new SpiritNode();
+        _node = new LanternNode();
         arena.Room.Effects.AddChild(_node);
-        _node.Position = arena.Hero.Position;
+        Plant(arena.Hero.Position);
+    }
+
+    /// <summary>Planta el farol junto a Ash.</summary>
+    public void Plant(Vector2 at)
+    {
+        if (_node is not null && GodotObject.IsInstanceValid(_node)) _node.Position = at + new Vector2(10, 4);
     }
 
     public void Tick(IPortadorArena arena, float dt)
     {
         if (_node is null || !GodotObject.IsInstanceValid(_node)) return;
-        _node.Follow(arena.Hero.Position, dt);
         var target = arena.Room.Enemies.Where(e => !e.Model.IsDefeated).OrderBy(e => e.Position.DistanceTo(_node.Position)).FirstOrDefault();
         var distance = target is null ? float.MaxValue : target.Position.DistanceTo(_node.Position);
-        if (_spirit.Tick(dt, distance) && target is not null)
+        if (_lantern.Tick(dt, distance) && target is not null)
         {
-            var direction = (target.Position - _node.Position).Normalized();
-            arena.ShootHeroProjectile(SpiritBolt, new Hit(DamageType.Fire, SpiritBolt.Power, SpiritBolt.GuardDamage), _node.Position, direction);
+            var from = _node.Position + new Vector2(0, -8);
+            arena.ShootHeroProjectile(LanternBolt, new Hit(DamageType.Fire, LanternBolt.Power, LanternBolt.GuardDamage), from, (target.Position - from).Normalized());
         }
     }
 
@@ -161,7 +169,7 @@ public sealed class LanternSpiritPassive : IPortadorPassive
     {
         var player = arena.Run.Player;
         player.Resource.OnEmberCollected();
-        var heal = _spirit.CollectEmber();
+        var heal = _lantern.CollectEmber();
         if (heal <= 0) return;
         player.Heal(heal);
         arena.Popup("+1", arena.Hero.Position + new Vector2(0, -16), new Color("FF9A3A"));

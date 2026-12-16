@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ccsx8qsfklktt"
-path="res://.godot/imported/espiritu_protector.png-a5fe4d847e86aecb6ad742dce5742584.ctex"
+uid="uid://csuvdgpesqiek"
+path="res://.godot/imported/abrigo_brasas.png-4d080123cafaf2c9982e080cc7c5b5de.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/icons/espiritu_protector.png"
-dest_files=["res://.godot/imported/espiritu_protector.png-a5fe4d847e86aecb6ad742dce5742584.ctex"]
+source_file="res://art/icons/abrigo_brasas.png"
+dest_files=["res://.godot/imported/abrigo_brasas.png-4d080123cafaf2c9982e080cc7c5b5de.ctex"]
 
 [params]
 

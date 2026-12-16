@@ -38,7 +38,7 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⚠️ el código contrad
 
 ## Hoja de ruta (en orden)
 
-Orden: 18 (paso a HD-2D), 19 (enemigos) y 01 (Portadores) hechas; sigue 20 (idiomas) y después el resto.
+Orden: 18, 19, 01 y 21 hechas; sigue 20 (idiomas), después 24 (diálogos), 22 y 23 (Lumen) y el resto.
 
 | Id | Tarea | Rama | Estado |
 | --- | --- | --- | --- |
@@ -46,6 +46,11 @@ Orden: 18 (paso a HD-2D), 19 (enemigos) y 01 (Portadores) hechas; sigue 20 (idio
 | 18 | **Paso a HD-2D** en Godot: escenario 3D pixelado a 480×270 (caras planas, paleta, contorno y tramado) a partir de los `.room`, cámara cenital fija, luz y niebla, efectos proyectados en el suelo, sprites nítidos por encima del filtro y mira en el suelo | `feature/18-paso-a-hd2d` | ✅ Los sprites nuevos llegan con las tareas 19 y 01, y la interfaz nueva queda como deuda 10 |
 | 19 | **Enemigos HD-2D**: rediseño del bestiario del Bosque y su jefe como sprites, a escala (D-032), con al menos dos formas de vencer a cada uno (D-023) | `feature/19-enemigos-hd2d` | ✅ D-037 y D-038 |
 | 01 | Los cinco Portadores jugables (Aegis, Selene, Hollow, Wren y Ash): recurso, pasiva, ataque básico, 4 habilidades base y sprites animados en 4 direcciones. Sprites en `tools/art/heroes.py` y `heroes_anim.py` | `feature/01-portadores` | ✅ D-039. Las metas de cada uno llegan con la historia |
+| 21 | Historia de Lumen en el GDD (§13) y farol de campaña de Ash | `feature/21-historia-lumen` | ✅ D-040 a D-043 |
+| 22 | **Lumen aliado**: aparece al romper el corazón del primer jefe, flota, ilumina y lucha a tu lado; cambia de forma | `feature/22-lumen-aliado` | ⬜ |
+| 23 | **Dependencia y recuerdo**: pedir ayuda, barra de dependencia, casillas que Lumen se queda y salas para recordar | `feature/23-dependencia` | ⬜ |
+| 24 | **Diálogos** con PNJ y con Lumen, sobre los archivos de traducción | `feature/24-dialogos` | ⬜ |
+| 25 | **Jefe final y finales**: la copia del Portador y la elección (juntos o apagarla) | `feature/25-finales` | ⬜ |
 | 20 | Localización: archivos de traducción y los cuatro idiomas (ES, EN, PT, FR) | `feature/20-idiomas` | ⬜ |
 | 02 | Barra de herramientas 1–4 con iconos, ataque básico con clic y HUD compacto | `feature/02-barra-habilidades` | ✅ Iconos para las habilidades de los cinco Portadores |
 | 03 | Menú de pausa: reordenar la barra, ajustes y guardar y salir | `feature/03-pausa` | ⬜ |

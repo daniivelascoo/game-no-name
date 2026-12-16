@@ -66,8 +66,8 @@ public sealed class PrototypeContent : IContentCatalog
             Attack("brasa", "Brasa", Fire, power: 8, guard: 4, cost: 0, cooldown: 0.45, basic: true),
             Attack("farol_ardiente", "Farol ardiente", Fire, power: 14, guard: 10, cost: 25, cooldown: 5),
             Attack("humo_venenoso", "Humo venenoso", Poison, power: 6, guard: 0, cost: 20, cooldown: 6, applies: StatusEffect.Poisoned),
-            Attack("espiritu_protector", "Espíritu protector", Light, power: 0, guard: 0, cost: 30, cooldown: 14, effect: "salvaguarda"),
-            Attack("luz_farol", "Luz del farol", Light, power: 8, guard: 15, cost: 30, cooldown: 10, applies: StatusEffect.Exposed),
+            Attack("abrigo_brasas", "Abrigo de brasas", Fire, power: 0, guard: 0, cost: 30, cooldown: 14, effect: "salvaguarda"),
+            Attack("luz_farol", "Luz del farol", Light, power: 8, guard: 15, cost: 30, cooldown: 10, applies: StatusEffect.Exposed, effect: "replanta_farol"),
             // Botín (tarea 04): habilidades que se consiguen durante la partida.
             Attack("tajo", "Tajo de farol", Slash, power: 10, guard: 5, cost: 0, cooldown: 0.4),
             Attack("volteo", "Golpe de volteo", Impact, power: 14, guard: 30, cost: 10, cooldown: 3),
@@ -153,11 +153,11 @@ public sealed class PrototypeContent : IContentCatalog
                 ResourceId = "impulso", BasicAttack = new("flecha_luz"), DashCharges = 2, Difficulty = 2,
                 PassiveText = "Estela de cometa: doble esquiva; cada crítico recarga el Impulso.",
             },
-            new CharacterClass(Ash, "Ash", "the Lanternkeeper", CharacterRole.Support, "Ascuas", "espiritu_farol",
-                [new("farol_ardiente"), new("humo_venenoso"), new("espiritu_protector"), new("luz_farol")])
+            new CharacterClass(Ash, "Ash", "the Lanternkeeper", CharacterRole.Support, "Ascuas", "farol_campana",
+                [new("farol_ardiente"), new("humo_venenoso"), new("abrigo_brasas"), new("luz_farol")])
             {
                 ResourceId = "ascuas", BasicAttack = new("brasa"), Difficulty = 2,
-                PassiveText = "Espíritu del farol: un espíritu de fuego ataca a su lado y cura al recoger ascuas.",
+                PassiveText = "Farol de campaña: planta su farol en cada sala; lanza brasas y cura al recoger ascuas.",
             },
         }.ToDictionary(c => c.Id);
 

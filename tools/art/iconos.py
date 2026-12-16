@@ -184,7 +184,7 @@ fbfbfbfbfbfbfb
 
 # Iconos nuevos de los Portadores (tarea 01).
 ICONS.update({
-    # Escudo con una estrella: Golpe de escudo; con otros colores, Bastión y Espíritu protector.
+    # Escudo con una estrella: Golpe de escudo; con otros colores, Bastión y Abrigo de brasas.
     "golpe_escudo": ("""
 ..ssssssssss..
 .svvvvvvvvvvs.
@@ -272,7 +272,7 @@ TINTED = {
     "brasa": ("llamarada", "#FF7A2A"),
     "farol_ardiente": ("baston", "#FF9A3A"),
     "humo_venenoso": ("esporas", "#9AE05A"),
-    "espiritu_protector": ("golpe_escudo", "#FF8A2A"),
+    "abrigo_brasas": ("golpe_escudo", "#FF8A2A"),
     "luz_farol": ("destello", "#FFD08A"),
 }
 
