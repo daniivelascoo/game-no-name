@@ -573,3 +573,54 @@ msgstr "Plus de place."
 
 msgid "ERROR_EXPEDITION_ENDED"
 msgstr "L'expédition est déjà terminée."
+
+msgid "SPEAKER_LUMEN"
+msgstr "Lumen"
+
+msgid "DLG_INTRO_1"
+msgstr "Il fut un temps où la Flamme soutenait le monde."
+
+msgid "DLG_INTRO_2"
+msgstr "Elle s'est éteinte. Ses fragments sont tombés dans l'Abîme, et la chaleur avec eux."
+
+msgid "DLG_INTRO_3"
+msgstr "Il reste les Porteurs : ceux qui savent encore allumer une lanterne de leurs mains."
+
+msgid "DLG_INTRO_4"
+msgstr "Personne ne va m'apprendre. Il faudra apprendre en tombant."
+
+msgid "DLG_INTRO_5"
+msgstr "Descends. Apprends. Tombe. Recommence."
+
+msgid "DLG_LUMEN_1"
+msgstr "Le cœur de cristal du Roi Cerf se fend. Dedans brille une étincelle de lumière froide."
+
+msgid "DLG_LUMEN_2"
+msgstr "...Bonjour ?"
+
+msgid "DLG_LUMEN_3"
+msgstr "Je t'ai vu te battre. Chaque coup. Chaque chute."
+
+msgid "DLG_LUMEN_4"
+msgstr "Je pourrais t'aider. Éclairer le chemin. Voir ce que tu ne vois pas."
+
+msgid "DLG_LUMEN_SI"
+msgstr "Viens avec moi."
+
+msgid "DLG_LUMEN_NO"
+msgstr "Je n'ai pas besoin d'aide."
+
+msgid "DLG_ACEPTA_1"
+msgstr "J'apprendrai de toi. Tout ce que tu sais."
+
+msgid "DLG_ACEPTA_2"
+msgstr "L'étincelle se pose près de ta lanterne. Pour la première fois, le chemin semble facile."
+
+msgid "DLG_DUDA_1"
+msgstr "Je te suivrai quand même. Au cas où."
+
+msgid "DLG_DUDA_2"
+msgstr "L'étincelle flotte derrière toi, patiente. Elle apprend en regardant."
+
+msgid "DIALOGUE_CONTINUE"
+msgstr "[E] Suite"

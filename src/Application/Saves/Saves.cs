@@ -13,6 +13,7 @@ public sealed record CharacterProgress(
 /// <summary>
 /// Guardado permanente de la Orden. <see cref="Seed"/> es la semilla del mapa: se mantiene entre muertes
 /// y solo cambia cuando el jugador elige «Reiniciar semilla» (0 = aún no hay ninguna).
+/// <see cref="SeenDialogues"/>: diálogos de la historia ya vistos (v4).
 /// </summary>
 public sealed record OrderSave(
     int Version,
@@ -21,11 +22,12 @@ public sealed record OrderSave(
     IReadOnlyList<string> DiscoveredWeaknesses,
     IReadOnlyList<string> DefeatedBosses,
     IReadOnlyList<ExpeditionTicket> Tickets,
-    int Seed = 0)
+    int Seed = 0,
+    IReadOnlyList<string>? SeenDialogues = null)
 {
-    public const int CurrentVersion = 3;
+    public const int CurrentVersion = 4;
 
-    public static OrderSave New() => new(CurrentVersion, 0, [], [], [], []);
+    public static OrderSave New() => new(CurrentVersion, 0, [], [], [], [], 0, []);
 }
 
 /// <summary>Guardado temporal de la expedición en curso. Se borra al morir.</summary>

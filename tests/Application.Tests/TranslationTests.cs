@@ -59,6 +59,22 @@ public partial class TranslationTests
     }
 
     [Fact]
+    public void Every_dialogue_text_is_a_known_key_and_every_branch_exists()
+    {
+        var dialogues = Directory.EnumerateFiles(Path.Combine(Repo, "src", "Game", "content", "dialogues"), "*.dlg")
+            .Select(f => Domain.Dialogues.DialogueParser.Parse(File.ReadAllText(f))).ToList();
+        var ids = dialogues.Select(d => d.Id).ToHashSet();
+
+        Assert.NotEmpty(dialogues);
+        foreach (var d in dialogues)
+        {
+            Assert.All(d.Lines.Select(l => l.Text).Concat(d.Choices.Select(c => c.Text)),
+                key => Assert.True(Po["es"].ContainsKey(key), $"Falta la clave {key} ({d.Id})"));
+            Assert.All(d.Choices.Where(c => c.Next is not null), c => Assert.True(ids.Contains(c.Next!), $"No hay diálogo {c.Next}"));
+        }
+    }
+
+    [Fact]
     public void Every_key_used_in_the_code_exists()
     {
         var code = Directory.EnumerateFiles(Path.Combine(Repo, "src"), "*.cs", SearchOption.AllDirectories)
@@ -101,6 +117,6 @@ public partial class TranslationTests
     private static partial Regex Placeholder();
 
     // "CLAVE_EN_MAYUSCULAS" con un prefijo conocido.
-    [GeneratedRegex("\"((?:PROMPT|SELECT|ROLE|STATUS|RESOURCE|PASSIVE|ATTACK|UNLOCK|ENEMY|FAMILY|LEVEL|WORLD|ROOM|SANCTUARY|HINT|CHEST|REFLECTED|IMMATERIAL|GUARD|CRITICAL|BLOCKED|RUNE|BOSS|SHARD|NO|WARD|HUD|DEATH|PAY|FLAME|VICTORY|MESA|ADVICE|ERROR)_?[A-Z0-9_]*)\"")]
+    [GeneratedRegex("\"((?:SPEAKER|DIALOGUE|PROMPT|SELECT|ROLE|STATUS|RESOURCE|PASSIVE|ATTACK|UNLOCK|ENEMY|FAMILY|LEVEL|WORLD|ROOM|SANCTUARY|HINT|CHEST|REFLECTED|IMMATERIAL|GUARD|CRITICAL|BLOCKED|RUNE|BOSS|SHARD|NO|WARD|HUD|DEATH|PAY|FLAME|VICTORY|MESA|ADVICE|ERROR)_?[A-Z0-9_]*)\"")]
     private static partial Regex KeyLiteral();
 }

@@ -1,0 +1,9 @@
+# Acto 1 · Antes (GDD §13). Al empezar la primera expedición.
+id: intro
+trigger: inicio_expedicion
+---
+narrador: DLG_INTRO_1
+narrador: DLG_INTRO_2
+narrador: DLG_INTRO_3
+portador: DLG_INTRO_4
+narrador: DLG_INTRO_5

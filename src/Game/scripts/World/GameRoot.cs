@@ -69,6 +69,7 @@ public partial class GameRoot : Node2D, IPortadorArena
     RunState IPortadorArena.Run => _run!;
     public IPortadorPassive Passive => _passive;
     public PlayerNode Hero => _hero;
+    public bool InDialogue => _overlay is DialogueOverlay;
 
     public override void _Ready()
     {
@@ -182,6 +183,7 @@ public partial class GameRoot : Node2D, IPortadorArena
         _hero = new PlayerNode { Name = "Heroe" };
         _hero.Setup(_run.Player, character.Id.Value);
         _hud.ResourceColor = ResourceColor(character.ResourceId);
+        _ = PlayStoryAsync("inicio_expedicion", null);
         _hd.Hero = _hero;
         EnterRoom(plan.Start, null);
     }
@@ -550,13 +552,58 @@ public partial class GameRoot : Node2D, IPortadorArena
     {
         _run!.BossDefeated = true;
         _room!.SetRunesLit(false);
-        var victory = new VictoryOverlay();
-        victory.Continue += () =>
+        _ = PlayStoryAsync("jefe_vencido", () =>
         {
-            victory.QueueFree();
+            var victory = new VictoryOverlay();
+            victory.Continue += () =>
+            {
+                victory.QueueFree();
+                _overlay = null;
+            };
+            ShowOverlay(victory);
+        });
+    }
+
+    // ---------------------------------------------------------------- historia
+
+    /// <summary>Solo para pruebas (--dialogo=id): pone un diálogo concreto aunque ya se haya visto.</summary>
+    public void DebugDialogue(string id)
+    {
+        var portrait = GD.Load<Texture2D>($"res://art/heroes/{_character.Id.Value}.png");
+        var overlay = new DialogueOverlay(new Domain.Dialogues.DialogueRunner(_services.Story.All, id), _character.Name, portrait);
+        overlay.Finished += _ =>
+        {
+            overlay.QueueFree();
             _overlay = null;
         };
-        ShowOverlay(victory);
+        ShowOverlay(overlay);
+    }
+
+    /// <summary>
+    /// Pone el diálogo que toque en ese momento (si aún no se ha visto) y, al acabar, sigue con <paramref name="then"/>.
+    /// El Portador no se mueve mientras se habla.
+    /// </summary>
+    private async Task PlayStoryAsync(string trigger, Action? then)
+    {
+        var story = _services.Story;
+        var dialogue = await story.NextForAsync(trigger);
+        if (dialogue is null)
+        {
+            then?.Invoke();
+            return;
+        }
+        _hero.Frozen = true;
+        var portrait = GD.Load<Texture2D>($"res://art/heroes/{_character.Id.Value}.png");
+        var overlay = new DialogueOverlay(new Domain.Dialogues.DialogueRunner(story.All, dialogue.Id), _character.Name, portrait);
+        overlay.Finished += async seen =>
+        {
+            overlay.QueueFree();
+            if (_overlay == overlay) _overlay = null;
+            _hero.Frozen = false;
+            await story.MarkSeenAsync(seen);
+            then?.Invoke();
+        };
+        ShowOverlay(overlay);
     }
 
     // ---------------------------------------------------------------- santuario

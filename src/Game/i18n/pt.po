@@ -573,3 +573,54 @@ msgstr "Não cabe mais."
 
 msgid "ERROR_EXPEDITION_ENDED"
 msgstr "A expedição já terminou."
+
+msgid "SPEAKER_LUMEN"
+msgstr "Lumen"
+
+msgid "DLG_INTRO_1"
+msgstr "Houve um tempo em que a Chama sustentava o mundo."
+
+msgid "DLG_INTRO_2"
+msgstr "Ela se apagou. Seus fragmentos caíram no Abismo, e o calor se foi com eles."
+
+msgid "DLG_INTRO_3"
+msgstr "Restam os Portadores: os que ainda sabem acender uma lanterna com as próprias mãos."
+
+msgid "DLG_INTRO_4"
+msgstr "Ninguém vai me ensinar. Vou ter que aprender caindo."
+
+msgid "DLG_INTRO_5"
+msgstr "Desça. Aprenda. Caia. Tente de novo."
+
+msgid "DLG_LUMEN_1"
+msgstr "O coração de cristal do Rei Cervo se parte. Lá dentro brilha uma faísca de luz fria."
+
+msgid "DLG_LUMEN_2"
+msgstr "...Olá?"
+
+msgid "DLG_LUMEN_3"
+msgstr "Eu vi você lutar. Cada golpe. Cada queda."
+
+msgid "DLG_LUMEN_4"
+msgstr "Eu poderia te ajudar. Iluminar o caminho. Ver o que você não vê."
+
+msgid "DLG_LUMEN_SI"
+msgstr "Venha comigo."
+
+msgid "DLG_LUMEN_NO"
+msgstr "Não preciso de ajuda."
+
+msgid "DLG_ACEPTA_1"
+msgstr "Vou aprender com você. Tudo o que você sabe."
+
+msgid "DLG_ACEPTA_2"
+msgstr "A faísca pousa ao lado da sua lanterna. Pela primeira vez, o caminho parece fácil."
+
+msgid "DLG_DUDA_1"
+msgstr "Vou te seguir mesmo assim. Por via das dúvidas."
+
+msgid "DLG_DUDA_2"
+msgstr "A faísca flutua atrás de você, paciente. Aprende observando."
+
+msgid "DIALOGUE_CONTINUE"
+msgstr "[E] Continuar"

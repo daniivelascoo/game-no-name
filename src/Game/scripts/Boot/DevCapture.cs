@@ -8,6 +8,7 @@ namespace LaUltimaLlama.Game.Dev;
 /// <summary>
 /// Herramienta de desarrollo. Solo actúa si se arranca con argumentos tras «--»:
 /// --capture=carpeta --at=1,3,6 hace capturas en esos segundos y cierra;
+/// --dialogo=id abre ese diálogo a los 3 s;
 /// --autoplay mueve al Portador hacia el enemigo más cercano y ataca, para probar el combate sin manos.
 /// </summary>
 public partial class DevCapture : Node
@@ -21,6 +22,8 @@ public partial class DevCapture : Node
     private string? _goto;
     private bool _god;
     private bool _mesa;
+    private bool _talking;
+    private string? _dialogue;
     private Vector2? _mouse;
     private readonly List<float> _deaths = [];
     private readonly List<(float At, string Action)> _keys = [];
@@ -39,6 +42,7 @@ public partial class DevCapture : Node
             if (arg.StartsWith("--goto=")) _goto = arg["--goto=".Length..];
             if (arg == "--god") _god = true;
             if (arg == "--mesa") _mesa = true;
+            if (arg.StartsWith("--dialogo=")) _dialogue = arg["--dialogo=".Length..];
             if (arg.StartsWith("--die="))
             {
                 foreach (var t in arg["--die=".Length..].Split(','))
@@ -70,6 +74,11 @@ public partial class DevCapture : Node
             root.DebugGoTo(_goto);
             _goto = null;
         }
+        if (root is not null && _dialogue is not null && _time > 3f && root.Room is not null)
+        {
+            root.DebugDialogue(_dialogue);
+            _dialogue = null;
+        }
         if (root is not null && _mesa && _time > 3f)
         {
             root.DebugOpenLoadout();
@@ -99,6 +108,14 @@ public partial class DevCapture : Node
 
     private void Drive()
     {
+        // Pasa los diálogos solo, para que las pruebas sin manos no se queden esperando.
+        if (_talking) Input.ActionRelease(InputSetup.Interact);
+        _talking = GetTree().Root.GetNodeOrNull<GameRoot>("Main") is { InDialogue: true };
+        if (_talking)
+        {
+            if ((int)(_time * 3) % 2 == 0) Input.ActionPress(InputSetup.Interact);
+            return;
+        }
         foreach (var a in new[] { InputSetup.Left, InputSetup.Right, InputSetup.Up, InputSetup.Down }) Input.ActionRelease(a);
         for (var i = 1; i <= 4; i++) Input.ActionRelease($"attack_{i}");
         Input.ActionRelease(InputSetup.Basic);
@@ -131,4 +148,5 @@ public partial class DevCapture : Node
             Input.ActionPress(_attack % 2 == 0 ? InputSetup.Basic : $"attack_{_attack / 2 % 4 + 1}");
         }
     }
+
 }

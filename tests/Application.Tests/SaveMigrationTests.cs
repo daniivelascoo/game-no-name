@@ -60,4 +60,21 @@ public class SaveMigrationTests
         Assert.Equal("ash", expedition!.CharacterId);
         Assert.Equal(ExpeditionSave.CurrentVersion, expedition.Version);
     }
+
+    [Fact]
+    public async Task Version_3_gets_an_empty_list_of_seen_dialogues()
+    {
+        using var game = new TestGame();
+        Directory.CreateDirectory(game.Folder);
+        await File.WriteAllTextAsync(Path.Combine(game.Folder, "orden.json"), """
+            { "Version": 3, "ExpeditionsStarted": 2, "Characters": [], "DiscoveredWeaknesses": [], "DefeatedBosses": [],
+              "Tickets": [], "Seed": 5 }
+            """);
+
+        var order = await game.Saves.LoadOrderAsync();
+
+        Assert.Equal(OrderSave.CurrentVersion, order.Version);
+        Assert.Empty(order.SeenDialogues!);
+        Assert.Equal(5, order.Seed);
+    }
 }
