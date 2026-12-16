@@ -72,6 +72,7 @@ public partial class GameRoot : Node2D, IPortadorArena
 
     public override void _Ready()
     {
+        Loc.Init();
         InputSetup.Register();
         _services = CompositionRoot.Services;
         _templates = ContentFiles.Rooms(World);
@@ -138,11 +139,11 @@ public partial class GameRoot : Node2D, IPortadorArena
     private async Task StartExpeditionAsync(CharacterSelectOverlay overlay, CharacterClassId character)
     {
         overlay.Busy = true;
-        overlay.Status = "Encendiendo el farol...";
+        overlay.Status = Loc.T("STATUS_LIGHTING");
         var started = await _services.StartExpedition.ExecuteAsync(character, _worldId);
         if (!started.IsSuccess)
         {
-            overlay.Status = started.Error ?? "";
+            overlay.Status = Loc.T(started.Error ?? "");
             overlay.Busy = false;
             return;
         }
@@ -211,11 +212,11 @@ public partial class GameRoot : Node2D, IPortadorArena
                 var level = Math.Clamp(1 + planned.Depth * 3, 1, 60);
                 var boss = SpawnEnemy(PrototypeContent.StagKing, level, RoomView.TileCenter(bossTile), true, null);
                 _hud.Boss = boss;
-                _hud.ShowBanner("El Rey Ciervo");
+                _hud.ShowBanner(Loc.T("ENEMY_REY_CIERVO"));
             }
             _room!.SetLocked(_room.Enemies.Count > 0);
         }
-        if (planned.Type != RoomType.Boss) _hud.ShowBanner(planned.Template.Name);
+        if (planned.Type != RoomType.Boss) _hud.ShowBanner(Loc.T(planned.Template.Name));
     }
 
     private static Vector2 Half(Direction d) => d is Direction.North or Direction.South ? new Vector2(8, 0) : new Vector2(0, 8);
@@ -329,7 +330,7 @@ public partial class GameRoot : Node2D, IPortadorArena
             room.SetLocked(false);
             _run!.Cleared.Add(_run.Current);
             _run.Expedition.RecordRoomCleared();
-            _hud.ShowBanner("Sala despejada");
+            _hud.ShowBanner(Loc.T("ROOM_CLEARED"));
         }
     }
 
@@ -341,23 +342,23 @@ public partial class GameRoot : Node2D, IPortadorArena
             var mesa = _sanctuary.Chests[0];
             if (_hero.Position.DistanceTo(RoomView.TileCenter(mesa)) < 22)
             {
-                hint = "[E] Mesa de Ataques";
+                hint = Loc.T("PROMPT_MESA");
                 if (Input.IsActionJustPressed(InputSetup.Interact)) OpenLoadout();
             }
-            else hint = "[F] Volver";
+            else hint = Loc.T("PROMPT_BACK");
         }
         else if (_run!.Room.Type == RoomType.Treasure && !_run.ChestsOpened.Contains(_run.Current))
         {
             var chest = _run.Room.Template.Chests[0];
             if (_hero.Position.DistanceTo(RoomView.TileCenter(chest)) < 22)
             {
-                hint = "[E] Abrir el cofre";
+                hint = Loc.T("PROMPT_CHEST");
                 if (Input.IsActionJustPressed(InputSetup.Interact))
                 {
                     _run.ChestsOpened.Add(_run.Current);
                     _room!.OpenChest(chest);
                     _run.Player.Heal(_run.Player.MaxHalfHearts);
-                    Popup("+ Corazones y luz", RoomView.TileCenter(chest), UiStyle.Gold);
+                    Popup(Loc.T("CHEST_REWARD"), RoomView.TileCenter(chest), UiStyle.Gold);
                 }
             }
         }
@@ -393,7 +394,7 @@ public partial class GameRoot : Node2D, IPortadorArena
         if (!run.Player.Use(attack))
         {
             if (!quiet && !run.Player.Resource.CanAfford(attack.Cost))
-                Popup($"Sin {_character.ResourceName}", _hero.Position + new Vector2(0, -16), UiStyle.Muted);
+                Popup(Loc.T("NO_RESOURCE", Loc.T(_character.ResourceName)), _hero.Position + new Vector2(0, -16), UiStyle.Muted);
             return;
         }
         // La Corrupción de Hollow al máximo multiplica el daño de todo lo que lanza.
@@ -477,18 +478,18 @@ public partial class GameRoot : Node2D, IPortadorArena
             new Vec2(from.X, from.Y), new Vec2(enemy.Position.X, enemy.Position.Y), _world.Definition.Affinity);
         enemy.Flash();
         var at = enemy.Position + new Vector2(0, -enemy.Radius - 8);
-        if (result.Reflected) Popup("Reflejado", at, UiStyle.Muted);
-        else if (result.Outcome.Nullified) Popup("Inmaterial", at, UiStyle.Muted);
+        if (result.Reflected) Popup(Loc.T("REFLECTED"), at, UiStyle.Muted);
+        else if (result.Outcome.Nullified) Popup(Loc.T("IMMATERIAL"), at, UiStyle.Muted);
         else Popup(result.Outcome.DamageDealt.ToString(), at, result.Outcome.DamageDealt == 0 ? UiStyle.Muted : UiStyle.Ink);
         if (result.Outcome.GuardBroken)
         {
-            Popup("¡Guardia rota!", at + new Vector2(0, -10), UiStyle.Gold);
+            Popup(Loc.T("GUARD_BROKEN"), at + new Vector2(0, -10), UiStyle.Gold);
             _run!.Expedition.RecordGuardBroken();
         }
         if (result.Outcome.Combo is { } combo) Popup(UiStyle.Name(combo), at + new Vector2(0, -20), new Color("FFE45C"));
         foreach (var action in result.DeathActions) Execute(action, enemy);
         if (result.Outcome.DamageDealt > 0) _run!.Player.Resource.OnDealtHit(critical);
-        if (critical && result.Outcome.DamageDealt > 0) Popup("¡Crítico!", at + new Vector2(0, -30), UiStyle.Gold);
+        if (critical && result.Outcome.DamageDealt > 0) Popup(Loc.T("CRITICAL"), at + new Vector2(0, -30), UiStyle.Gold);
         _passive.AfterStrike(this, enemy, result.Outcome.DamageDealt);
         var knock = (enemy.Position - from).Normalized() * (enemy.IsBoss ? 2 : 6);
         enemy.Position += knock;
@@ -519,7 +520,7 @@ public partial class GameRoot : Node2D, IPortadorArena
                 break;
             case BossPhaseChanged phase:
                 room.SetRunesLit(phase.Phase == 2);
-                _hud.ShowBanner(phase.Phase == 2 ? "¡Las runas se encienden!" : "¡El corazón del Rey Ciervo queda al descubierto!");
+                _hud.ShowBanner(Loc.T(phase.Phase == 2 ? "BOSS_RUNES" : "BOSS_HEART"));
                 break;
         }
     }
@@ -530,7 +531,7 @@ public partial class GameRoot : Node2D, IPortadorArena
         var warded = player.HasWard;
         if (!player.TakeHit(halfHearts))
         {
-            if (warded && !player.HasWard) Popup("¡Bloqueado!", _hero.Position + new Vector2(0, -14), new Color("FF9A3A"));
+            if (warded && !player.HasWard) Popup(Loc.T("BLOCKED"), _hero.Position + new Vector2(0, -14), new Color("FF9A3A"));
         }
         else
         {
@@ -570,7 +571,7 @@ public partial class GameRoot : Node2D, IPortadorArena
             _inSanctuary = true;
             BuildRoom(_sanctuary, new HashSet<Direction>(), false, null);
             _room!.OpenChest(_sanctuary.Chests[0]);
-            _hud.ShowBanner("Santuario: la Cabaña de Raíces");
+            _hud.ShowBanner(Loc.T("SANCTUARY_BANNER", Loc.T(_sanctuary.Name)));
             _transitioning = false;
         });
     }
@@ -606,7 +607,7 @@ public partial class GameRoot : Node2D, IPortadorArena
     {
         _hero.Frozen = true;
         var killer = _room!.Enemies.OrderBy(e => e.Position.DistanceTo(_hero.Position)).FirstOrDefault();
-        var name = killer?.Model.Name ?? "El Bosque";
+        var name = killer?.Model.Name ?? "WORLD_BOSQUE";
         var level = killer?.Model.Level ?? 1;
         try
         {
@@ -631,13 +632,13 @@ public partial class GameRoot : Node2D, IPortadorArena
     private async Task PayAndContinueAsync(PaymentOverlay overlay, bool hasTicket, bool newSeed, int seed)
     {
         overlay.Busy = true;
-        overlay.Status = "Conectando con la tienda...";
+        overlay.Status = Loc.T("STATUS_STORE");
         if (!hasTicket)
         {
             var paid = await _services.PurchaseExpedition.ExecuteAsync();
             if (!paid.IsSuccess)
             {
-                overlay.Status = paid.Error ?? "No se ha completado el pago.";
+                overlay.Status = Loc.T(paid.Error ?? "ERROR_PAYMENT_INCOMPLETE");
                 overlay.Busy = false;
                 return;
             }
@@ -647,7 +648,7 @@ public partial class GameRoot : Node2D, IPortadorArena
             var rerolled = await _services.RerollSeed.ExecuteAsync();
             if (!rerolled.IsSuccess)
             {
-                overlay.Status = rerolled.Error ?? "";
+                overlay.Status = Loc.T(rerolled.Error ?? "");
                 overlay.Busy = false;
                 return;
             }
@@ -657,19 +658,21 @@ public partial class GameRoot : Node2D, IPortadorArena
     }
 
     // Cada criatura tiene dos formas de vencerla (D-023); la pista enseña una u otra, según la semilla y el nivel.
-    private static readonly Dictionary<string, string[]> Hints = new()
+    // Clave de las pistas de cada criatura: HINT_<CRIATURA>_1 y _2 (dos formas de vencerla, D-023).
+    private static readonly Dictionary<string, string> Hints = new()
     {
-        ["explota_al_morir"] = ["Pista: mátalo de lejos.", "Pista: el Hielo lo apaga sin estallar."],
-        ["voltear_para_exponer"] = ["Pista: voltéalo con Impacto.", "Pista: el Veneno corroe su caparazón."],
-        ["bloquea_de_frente"] = ["Pista: rodéalo y golpea por detrás.", "Pista: el Fuego quema su escudo."],
-        ["embiste"] = ["Pista: esquiva y que choque.", "Pista: frénalo con Hielo o Raíces."],
-        ["runa_refleja"] = ["Pista: refleja la magia; usa golpes.", "Pista: el Destello apaga sus runas."],
-        ["regenera_en_moho"] = ["Pista: quema el musgo con Fuego.", "Pista: sácalo del musgo y usa Luz."],
-        ["rey_ciervo"] = ["Pista: apaga las runas con la Lanza.", "Pista: golpea su corazón al embestir."],
+        ["explota_al_morir"] = "HINT_FATUO",
+        ["voltear_para_exponer"] = "HINT_ESCARABAJO",
+        ["bloquea_de_frente"] = "HINT_CORTEZA",
+        ["embiste"] = "HINT_JABALI",
+        ["runa_refleja"] = "HINT_BUHO",
+        ["regenera_en_moho"] = "HINT_OSO",
+        ["rey_ciervo"] = "HINT_REY_CIERVO",
     };
 
+    /// <summary>Clave de una de las dos pistas, elegida por la semilla y el nivel (siempre la misma para esa muerte).</summary>
     private static string HintFor(string behaviour, int seed, int level) =>
-        Hints.TryGetValue(behaviour, out var options) ? options[(int)((uint)(seed * 31 + level) % options.Length)] : "";
+        Hints.TryGetValue(behaviour, out var prefix) ? $"{prefix}_{(uint)(seed * 31 + level) % 2 + 1}" : "";
 
     // ---------------------------------------------------------------- desarrollo
 

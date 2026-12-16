@@ -41,3 +41,8 @@ En Godot: `-- --goto=sala:<id> --capture=/tmp/sala --at=2` y mira la captura (sk
 
 `tools/salas_bosque.py` es el generador con el que se hicieron las salas del Bosque; sirve de ejemplo, pero las
 salas nuevas se dibujan a mano o con un script propio. No lo vuelvas a ejecutar sin revisar el diff.
+
+## Textos
+
+Todo nombre o texto visible es una clave (`ENEMY_…`, `ATTACK_…`, `ROOM_…`, `RESOURCE_…`, `PASSIVE_…`, `HINT_…`)
+que se añade a los **cuatro** archivos `src/Game/i18n/<idioma>.po` (es, en, pt, fr). `TranslationTests` lo comprueba.

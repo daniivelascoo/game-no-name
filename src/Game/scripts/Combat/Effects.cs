@@ -94,7 +94,7 @@ public partial class PlayerProjectile(IArena arena, AttackDefinition attack, Hit
 
         if (attack.Type == DamageType.Pierce && arena.Room.ExtinguishRuneAt(Position))
         {
-            arena.Popup("¡RUNA APAGADA!", Position, UiStyle.Gold);
+            arena.Popup(Loc.T("RUNE_OFF"), Position, UiStyle.Gold);
             QueueFree();
             return;
         }

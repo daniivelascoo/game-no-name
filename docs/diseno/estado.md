@@ -19,6 +19,7 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⚠️ el código contrad
 | Santuario y Mesa de Ataques | 🟡 | Funciona, pero elige entre habilidades fijas, no entre las conseguidas en la partida |
 | Flujo de partida: elegir Portador, semilla guardada, reintentar o reiniciar | ✅ | |
 | Muerte y pago (tienda de prueba) y tickets | ✅ | Faltan las tiendas reales |
+| Textos en cuatro idiomas (`src/Game/i18n/*.po`) con prueba de coherencia | ✅ | D-044 |
 | Los cinco Portadores jugables con recurso, pasiva, básico, 4 habilidades y sprites animados en 4 direcciones | ✅ | D-039 |
 | Guardado en JSON con migraciones (v1 → v3) | ✅ | v3: los Portadores retirados pasan a los nuevos |
 
@@ -28,7 +29,6 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⚠️ el código contrad
 | --- | --- | --- |
 | 03 | ⚠️ No hay pausa | D-018 |
 | 04 | ⚠️ El menú de muerte dice «Conservas todo lo aprendido» | D-022 |
-| 09 | ⚠️ Los textos del juego están escritos en el código, en español | D-035 |
 | 06 | ⚠️ Hay aleatoriedad fuera de la semilla: la posición de los esbirros invocados usa `GD.RandRange` | D-015 |
 | 10 | ⚠️ La interfaz usa la fuente pixel Press Start 2P dibujada a 480×270, no una serif y una sans a resolución nativa | D-028, GDD §14 |
 
@@ -38,7 +38,7 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⚠️ el código contrad
 
 ## Hoja de ruta (en orden)
 
-Orden: 18, 19, 01 y 21 hechas; sigue 20 (idiomas), después 24 (diálogos), 22 y 23 (Lumen) y el resto.
+Orden: 18, 19, 01, 21 y 20 hechas; sigue 24 (diálogos), después 22 y 23 (Lumen), 03 (pausa) y el resto.
 
 | Id | Tarea | Rama | Estado |
 | --- | --- | --- | --- |
@@ -51,9 +51,9 @@ Orden: 18, 19, 01 y 21 hechas; sigue 20 (idiomas), después 24 (diálogos), 22 y
 | 23 | **Dependencia y recuerdo**: pedir ayuda, barra de dependencia, casillas que Lumen se queda y salas para recordar | `feature/23-dependencia` | ⬜ |
 | 24 | **Diálogos** con PNJ y con Lumen, sobre los archivos de traducción | `feature/24-dialogos` | ⬜ |
 | 25 | **Jefe final y finales**: la copia del Portador y la elección (juntos o apagarla) | `feature/25-finales` | ⬜ |
-| 20 | Localización: archivos de traducción y los cuatro idiomas (ES, EN, PT, FR) | `feature/20-idiomas` | ⬜ |
+| 20 | Localización: archivos de traducción y los cuatro idiomas (ES, EN, PT, FR) | `feature/20-idiomas` | ✅ D-044. El selector de idioma llega con la pausa (03) |
 | 02 | Barra de herramientas 1–4 con iconos, ataque básico con clic y HUD compacto | `feature/02-barra-habilidades` | ✅ Iconos para las habilidades de los cinco Portadores |
-| 03 | Menú de pausa: reordenar la barra, ajustes y guardar y salir | `feature/03-pausa` | ⬜ |
+| 03 | Menú de pausa: reordenar la barra, ajustes (con el idioma) y guardar y salir | `feature/03-pausa` | ⬜ |
 | 04 | Botín al azar por semilla, rarezas, pérdida al morir y Códice | `feature/04-botin-y-codice` | ⬜ |
 | 05 | Segunda solución para cada enemigo del Bosque y pista al azar | `feature/05-dos-soluciones` | ✅ Hecho dentro de la tarea 19 |
 | 06 | Salas decoradas con interactuables (rompibles, entorno, altares, notas y secretos) | `feature/06-salas-vivas` | ⬜ |

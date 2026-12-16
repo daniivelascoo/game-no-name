@@ -32,3 +32,8 @@ description: Añadir un enemigo o un jefe a La Última Llama (familia con tres f
    - `tests/Domain.Tests/AiTests.cs`: cada forma de vencerlo funciona (por ejemplo, voltear → expuesto → recibe daño).
    - `ContentValidationTests` ya comprueba que los comportamientos estén registrados y que las formas no tengan huecos.
 7. **Verifica** en Godot con `--goto=sala:<id>` o `--autoplay --god` (skill `verificar-en-godot`).
+
+## Textos
+
+Todo nombre o texto visible es una clave (`ENEMY_…`, `ATTACK_…`, `ROOM_…`, `RESOURCE_…`, `PASSIVE_…`, `HINT_…`)
+que se añade a los **cuatro** archivos `src/Game/i18n/<idioma>.po` (es, en, pt, fr). `TranslationTests` lo comprueba.

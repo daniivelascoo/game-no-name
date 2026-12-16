@@ -13,17 +13,9 @@ namespace LaUltimaLlama.Game.Actors;
 /// </summary>
 public partial class EnemyNode : CharacterBody2D
 {
-    // Nombre de cada forma → su hoja en art/enemies (tools/art/enemigos.py). Las formas 2 y 3 son la evolución.
-    private static readonly Dictionary<string, string> Sprites = new()
-    {
-        ["Fatuo"] = "fatuo_1", ["Fatuo voraz"] = "fatuo_2", ["Fatuo del abismo"] = "fatuo_3",
-        ["Escarabajo de obsidiana"] = "escarabajo_1", ["Escarabajo de cristal"] = "escarabajo_2", ["Escarabajo coronado"] = "escarabajo_3",
-        ["Corteza hueca"] = "corteza_1", ["Corteza nudosa"] = "corteza_2", ["Corteza ancestral"] = "corteza_3",
-        ["Jabalí espinoso"] = "jabali_1", ["Jabalí de cuarzo"] = "jabali_2", ["Jabalí colmillo de vacío"] = "jabali_3",
-        ["Búho rúnico"] = "buho_1", ["Búho vigía"] = "buho_2", ["Gran búho rúnico"] = "buho_3",
-        ["Oso de musgo"] = "oso_1", ["Oso cristalino"] = "oso_2", ["Oso del abismo"] = "oso_3",
-        ["El Rey Ciervo"] = "rey_ciervo",
-    };
+    /// <summary>Hoja de la forma en art/enemies: ENEMY_FATUO_2 → fatuo_2 (tools/art/enemigos.py).</summary>
+    private static string SpriteOf(string formKey) =>
+        formKey.StartsWith("ENEMY_") ? formKey["ENEMY_".Length..].ToLowerInvariant() : "fatuo_1";
 
     private IArena _arena = null!;
     private AnimatedSprite2D _sprite = null!;
@@ -60,7 +52,7 @@ public partial class EnemyNode : CharacterBody2D
         MotionMode = MotionModeEnum.Floating;
         CollisionLayer = 4;
         CollisionMask = 1;
-        var frames = SpriteSheets.Enemy(Sprites.GetValueOrDefault(Model.Name, "fatuo_1"));
+        var frames = SpriteSheets.Enemy(SpriteOf(Model.Name));
         var texture = frames.GetFrameTexture("idle", 0);
         Radius = IsBoss ? 18 : Math.Max(5, texture.GetWidth() / 2f - 3);
         AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = Radius }, Position = new Vector2(0, IsBoss ? 6 : 2) });
@@ -242,7 +234,7 @@ public partial class LevelBadge(int level, int formIndex) : Node2D
     {
         ZIndex = 5;
         var (fill, border, text) = UiStyle.Tier(formIndex);
-        var label = UiStyle.Label($"Nv{level}", 8, text);
+        var label = UiStyle.Label(Loc.T("LEVEL_SHORT", level), 8, text);
         label.LabelSettings.OutlineSize = 0;
         var width = 8 * label.Text.Length + 4;
         AddChild(new Panel

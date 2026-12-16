@@ -1,0 +1,575 @@
+# La Última Llama · textos del juego (GDD §15). Un archivo por idioma; las claves son las mismas en todos.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: pt\n"
+
+msgid "SELECT_TITLE"
+msgstr "Escolha seu Portador"
+
+msgid "SELECT_SEED_NEW"
+msgstr "Nova semente"
+
+msgid "SELECT_SEED"
+msgstr "Semente {0}"
+
+msgid "SELECT_START"
+msgstr "[E] Começar expedição"
+
+msgid "ROLE_TANK"
+msgstr "Tanque"
+
+msgid "ROLE_CONTROL"
+msgstr "Feiticeira de controle"
+
+msgid "ROLE_AREAMAGE"
+msgstr "Mago sombrio de área"
+
+msgid "ROLE_ARCHER"
+msgstr "Arqueira ágil"
+
+msgid "ROLE_SUPPORT"
+msgstr "Suporte e controle de zona"
+
+msgid "STATUS_LIGHTING"
+msgstr "Acendendo a lanterna..."
+
+msgid "STATUS_STORE"
+msgstr "Conectando à loja..."
+
+msgid "RESOURCE_EGIDA"
+msgstr "Égide"
+
+msgid "RESOURCE_MANA_CRISTALINO"
+msgstr "Mana cristalina"
+
+msgid "RESOURCE_CORRUPCION"
+msgstr "Corrupção"
+
+msgid "RESOURCE_IMPULSO"
+msgstr "Impulso"
+
+msgid "RESOURCE_ASCUAS"
+msgstr "Brasas"
+
+msgid "NO_RESOURCE"
+msgstr "Sem {0}"
+
+msgid "PASSIVE_ESCUDO_ESTELAR"
+msgstr "Escudo estelar: Bastião absorve projéteis; cada um fortalece o próximo golpe."
+
+msgid "PASSIVE_SIEMBRA_CRISTALES"
+msgstr "Semeadura de cristais: suas habilidades deixam cristais que congelam ou explodem."
+
+msgid "PASSIVE_MARCA_VACIO"
+msgstr "Marca do Vazio: seus golpes marcam e suas habilidades detonam as marcas. Com Corrupção máxima bate mais forte e se fere."
+
+msgid "PASSIVE_ESTELA_COMETA"
+msgstr "Rastro de cometa: esquiva dupla; cada crítico recarrega o Impulso."
+
+msgid "PASSIVE_FAROL_CAMPANA"
+msgstr "Lanterna de campanha: planta a lanterna em cada sala; ela lança brasas e cura ao recolher brasas."
+
+msgid "ATTACK_TAJO_LUZ"
+msgstr "Corte de luz"
+
+msgid "ATTACK_GOLPE_ESCUDO"
+msgstr "Golpe de escudo"
+
+msgid "ATTACK_EMBESTIDA_ESTELAR"
+msgstr "Investida estelar"
+
+msgid "ATTACK_JUICIO_ESTELAR"
+msgstr "Juízo estelar"
+
+msgid "ATTACK_BASTION"
+msgstr "Bastião"
+
+msgid "ATTACK_ESQUIRLA"
+msgstr "Estilhaço"
+
+msgid "ATTACK_PRISION_CRISTAL"
+msgstr "Prisão de cristal"
+
+msgid "ATTACK_LANZA_CRISTAL"
+msgstr "Lança de cristal"
+
+msgid "ATTACK_ESTALLIDO"
+msgstr "Estouro"
+
+msgid "ATTACK_DESTELLO_PRISMATICO"
+msgstr "Clarão prismático"
+
+msgid "ATTACK_ORBE_VACIO"
+msgstr "Orbe do Vazio"
+
+msgid "ATTACK_GRIETA"
+msgstr "Fenda"
+
+msgid "ATTACK_LLAMA_NEGRA"
+msgstr "Chama negra"
+
+msgid "ATTACK_CADENAS_VACIO"
+msgstr "Correntes do Vazio"
+
+msgid "ATTACK_COLAPSO"
+msgstr "Colapso"
+
+msgid "ATTACK_FLECHA_LUZ"
+msgstr "Flecha de luz"
+
+msgid "ATTACK_FLECHA_HELADA"
+msgstr "Flecha gélida"
+
+msgid "ATTACK_LLUVIA_FLECHAS"
+msgstr "Chuva de flechas"
+
+msgid "ATTACK_FLECHA_IGNEA"
+msgstr "Flecha ígnea"
+
+msgid "ATTACK_COMETA"
+msgstr "Cometa"
+
+msgid "ATTACK_BRASA"
+msgstr "Brasa"
+
+msgid "ATTACK_FAROL_ARDIENTE"
+msgstr "Lanterna ardente"
+
+msgid "ATTACK_HUMO_VENENOSO"
+msgstr "Fumaça venenosa"
+
+msgid "ATTACK_ABRIGO_BRASAS"
+msgstr "Manto de brasas"
+
+msgid "ATTACK_LUZ_FAROL"
+msgstr "Luz da lanterna"
+
+msgid "ATTACK_TAJO"
+msgstr "Corte de lanterna"
+
+msgid "ATTACK_VOLTEO"
+msgstr "Golpe de virada"
+
+msgid "ATTACK_LANZA_LUZ"
+msgstr "Lança de luz"
+
+msgid "ATTACK_LLAMARADA"
+msgstr "Labareda"
+
+msgid "ATTACK_VENTISCA"
+msgstr "Nevasca curta"
+
+msgid "ATTACK_CHISPA"
+msgstr "Faísca em cadeia"
+
+msgid "ATTACK_DESTELLO"
+msgstr "Lampejo"
+
+msgid "ATTACK_ESPORAS"
+msgstr "Frasco de esporos"
+
+msgid "ATTACK_RAICES"
+msgstr "Raízes captoras"
+
+msgid "ATTACK_MAREA"
+msgstr "Maré"
+
+msgid "UNLOCK_REY_CIERVO"
+msgstr "Derrote o Rei Cervo"
+
+msgid "UNLOCK_SACERDOTISA"
+msgstr "Derrote a Sacerdotisa Afogada"
+
+msgid "ENEMY_FATUO_1"
+msgstr "Fátuo"
+
+msgid "ENEMY_FATUO_2"
+msgstr "Fátuo voraz"
+
+msgid "ENEMY_FATUO_3"
+msgstr "Fátuo do abismo"
+
+msgid "ENEMY_ESCARABAJO_1"
+msgstr "Besouro de obsidiana"
+
+msgid "ENEMY_ESCARABAJO_2"
+msgstr "Besouro de cristal"
+
+msgid "ENEMY_ESCARABAJO_3"
+msgstr "Besouro coroado"
+
+msgid "ENEMY_CORTEZA_1"
+msgstr "Casca oca"
+
+msgid "ENEMY_CORTEZA_2"
+msgstr "Casca nodosa"
+
+msgid "ENEMY_CORTEZA_3"
+msgstr "Casca ancestral"
+
+msgid "ENEMY_JABALI_1"
+msgstr "Javali espinhoso"
+
+msgid "ENEMY_JABALI_2"
+msgstr "Javali de quartzo"
+
+msgid "ENEMY_JABALI_3"
+msgstr "Javali presa-do-vazio"
+
+msgid "ENEMY_BUHO_1"
+msgstr "Coruja rúnica"
+
+msgid "ENEMY_BUHO_2"
+msgstr "Coruja vigia"
+
+msgid "ENEMY_BUHO_3"
+msgstr "Grande coruja rúnica"
+
+msgid "ENEMY_OSO_1"
+msgstr "Urso de musgo"
+
+msgid "ENEMY_OSO_2"
+msgstr "Urso cristalino"
+
+msgid "ENEMY_OSO_3"
+msgstr "Urso do abismo"
+
+msgid "ENEMY_REY_CIERVO"
+msgstr "O Rei Cervo"
+
+msgid "FAMILY_FATUOS"
+msgstr "Fátuos"
+
+msgid "FAMILY_ESCARABAJOS"
+msgstr "Besouros"
+
+msgid "FAMILY_CORTEZAS"
+msgstr "Cascas"
+
+msgid "FAMILY_JABALIES"
+msgstr "Javalis"
+
+msgid "FAMILY_BUHOS"
+msgstr "Corujas"
+
+msgid "FAMILY_OSOS"
+msgstr "Ursos"
+
+msgid "FAMILY_REY_CIERVO"
+msgstr "O Rei Cervo"
+
+msgid "LEVEL_SHORT"
+msgstr "Nv{0}"
+
+msgid "WORLD_BOSQUE"
+msgstr "Bosque Sombrio"
+
+msgid "ROOM_SANTUARIO_BOSQUE"
+msgstr "A Cabana de Raízes"
+
+msgid "ROOM_ANILLO"
+msgstr "Roda do carvalho velho"
+
+msgid "ROOM_ARENA_GUARDIAN"
+msgstr "Clareira das Runas"
+
+msgid "ROOM_BIFURCACION"
+msgstr "Bifurcação das raízes"
+
+msgid "ROOM_CLARO_ROCAS"
+msgstr "Pedregal musgoso"
+
+msgid "ROOM_CODO"
+msgstr "Trilha do cotovelo"
+
+msgid "ROOM_CRUCE"
+msgstr "Cruzamento de trilhas"
+
+msgid "ROOM_DIAMANTE"
+msgstr "Clareira do losango"
+
+msgid "ROOM_ELE"
+msgstr "Curva das samambaias"
+
+msgid "ROOM_ESTANQUE"
+msgstr "Lago das ninfeias"
+
+msgid "ROOM_INICIO_CLARO"
+msgstr "Clareira da lanterna"
+
+msgid "ROOM_MUSGO"
+msgstr "Vale do musgo"
+
+msgid "ROOM_SENDERO"
+msgstr "Trilha estreita"
+
+msgid "ROOM_TESORO"
+msgstr "Recanto do baú"
+
+msgid "SANCTUARY_BANNER"
+msgstr "Santuário: {0}"
+
+msgid "ROOM_CLEARED"
+msgstr "Sala limpa"
+
+msgid "PROMPT_MESA"
+msgstr "[E] Mesa de Ataques"
+
+msgid "PROMPT_BACK"
+msgstr "[F] Voltar"
+
+msgid "PROMPT_CHEST"
+msgstr "[E] Abrir o baú"
+
+msgid "CHEST_REWARD"
+msgstr "+ Corações e recurso"
+
+msgid "REFLECTED"
+msgstr "Refletido"
+
+msgid "IMMATERIAL"
+msgstr "Imaterial"
+
+msgid "GUARD_BROKEN"
+msgstr "Guarda quebrada!"
+
+msgid "CRITICAL"
+msgstr "Crítico!"
+
+msgid "BLOCKED"
+msgstr "Bloqueado!"
+
+msgid "RUNE_OFF"
+msgstr "RUNA APAGADA!"
+
+msgid "BOSS_RUNES"
+msgstr "As runas se acendem!"
+
+msgid "BOSS_HEART"
+msgstr "O coração do Rei Cervo está exposto!"
+
+msgid "SHARD"
+msgstr "Fragmento {0}"
+
+msgid "NO_CRYSTALS"
+msgstr "Sem cristais"
+
+msgid "WARD"
+msgstr "Proteção"
+
+msgid "HUD_TO_SANCTUARY"
+msgstr "Ao Santuário..."
+
+msgid "DAMAGE_SLASH"
+msgstr "Corte"
+
+msgid "DAMAGE_IMPACT"
+msgstr "Impacto"
+
+msgid "DAMAGE_PIERCE"
+msgstr "Perfuração"
+
+msgid "DAMAGE_FIRE"
+msgstr "Fogo"
+
+msgid "DAMAGE_FROST"
+msgstr "Gelo"
+
+msgid "DAMAGE_LIGHTNING"
+msgstr "Raio"
+
+msgid "DAMAGE_LIGHT"
+msgstr "Luz"
+
+msgid "DAMAGE_POISON"
+msgstr "Veneno"
+
+msgid "COMBO_ELECTROCUTED"
+msgstr "Eletrocutado!"
+
+msgid "COMBO_FROZEN"
+msgstr "Congelado!"
+
+msgid "COMBO_SHATTERED"
+msgstr "Despedaçado!"
+
+msgid "COMBO_EXPLOSION"
+msgstr "Explosão!"
+
+msgid "COMBO_BRITTLE"
+msgstr "Quebradiço!"
+
+msgid "COMBO_EXPOSED"
+msgstr "Exposto!"
+
+msgid "HINT_FATUO_1"
+msgstr "Dica: mate-o de longe."
+
+msgid "HINT_FATUO_2"
+msgstr "Dica: o Gelo o apaga sem explosão."
+
+msgid "HINT_ESCARABAJO_1"
+msgstr "Dica: vire-o com Impacto."
+
+msgid "HINT_ESCARABAJO_2"
+msgstr "Dica: o Veneno corrói a carapaça."
+
+msgid "HINT_CORTEZA_1"
+msgstr "Dica: contorne e ataque por trás."
+
+msgid "HINT_CORTEZA_2"
+msgstr "Dica: o Fogo queima o escudo."
+
+msgid "HINT_JABALI_1"
+msgstr "Dica: desvie e deixe-o bater."
+
+msgid "HINT_JABALI_2"
+msgstr "Dica: pare-o com Gelo ou Impacto."
+
+msgid "HINT_BUHO_1"
+msgstr "Dica: reflete magia; use golpes."
+
+msgid "HINT_BUHO_2"
+msgstr "Dica: a Luz apaga suas runas."
+
+msgid "HINT_OSO_1"
+msgstr "Dica: queime o musgo com Fogo."
+
+msgid "HINT_OSO_2"
+msgstr "Dica: tire-o do musgo e use Luz."
+
+msgid "HINT_REY_CIERVO_1"
+msgstr "Dica: apague as runas de longe."
+
+msgid "HINT_REY_CIERVO_2"
+msgstr "Dica: golpeie o coração na investida."
+
+msgid "DEATH_START_NEW"
+msgstr "Começar · nova semente"
+
+msgid "DEATH_RETRY"
+msgstr "Tentar de novo · semente {0}"
+
+msgid "DEATH_REROLL"
+msgstr "Nova semente · novo mapa"
+
+msgid "PAY_ALREADY"
+msgstr "já pago"
+
+msgid "PAY_REKINDLE"
+msgstr "[E] Reacender a chama · {0}"
+
+msgid "FLAME_OUT"
+msgstr "A chama está apagada"
+
+msgid "FLAME_KEEP"
+msgstr "O que aprendeu fica com você."
+
+msgid "DEATH_TITLE"
+msgstr "Sua lanterna se apagou"
+
+msgid "DEATH_ROOM"
+msgstr "Sala {0} · Expedição {1}"
+
+msgid "DEATH_TIME"
+msgstr "Tempo  {0}"
+
+msgid "DEATH_ENEMIES"
+msgstr "Inimigos  {0}"
+
+msgid "DEATH_ROOMS"
+msgstr "Salas  {0}"
+
+msgid "DEATH_GUARDS"
+msgstr "Guardas  {0}"
+
+msgid "DEATH_KILLED_BY"
+msgstr "Derrotado por"
+
+msgid "DEATH_KILLER"
+msgstr "{0} · Nv {1}"
+
+msgid "DEATH_KEEP"
+msgstr "Você mantém tudo o que aprendeu."
+
+msgid "VICTORY_FRAGMENT"
+msgstr "Fragmento da Chama recuperado!"
+
+msgid "VICTORY_BOSS_REST"
+msgstr "O Rei Cervo enfim descansa."
+
+msgid "VICTORY_END"
+msgstr "Fim do {0} (versão de teste)"
+
+msgid "VICTORY_CONTINUE"
+msgstr "[E] Continuar explorando"
+
+msgid "MESA_TITLE"
+msgstr "Mesa de Ataques"
+
+msgid "MESA_HELP"
+msgstr "A/D espaço  W/S ataque  E equipar"
+
+msgid "MESA_ALL_COVERED"
+msgstr "Você cobre as fraquezas conhecidas do Bosque."
+
+msgid "ADVICE_NO_IMPACT"
+msgstr "Sem Impacto: não dá para virar Besouros nem parar Javalis."
+
+msgid "ADVICE_NO_FIRE"
+msgstr "Sem Fogo: os Ursos se curam no musgo e as Cascas te bloqueiam."
+
+msgid "ADVICE_NO_LIGHT"
+msgstr "Sem Luz: as Corujas rúnicas refletem sua magia."
+
+msgid "ERROR_UNKNOWN_BEARER"
+msgstr "Esse Portador não existe."
+
+msgid "ERROR_NEED_REKINDLE"
+msgstr "Reacenda a chama para começar outra expedição."
+
+msgid "ERROR_TICKET_INVALID"
+msgstr "O tíquete não é válido."
+
+msgid "ERROR_PURCHASE_CANCELLED"
+msgstr "Compra cancelada."
+
+msgid "ERROR_PURCHASE_PENDING"
+msgstr "A loja está processando o pagamento."
+
+msgid "ERROR_PURCHASE_FAILED"
+msgstr "Não foi possível concluir a compra."
+
+msgid "ERROR_PAYMENT_INCOMPLETE"
+msgstr "O pagamento não foi concluído."
+
+msgid "ERROR_RECEIPT_INVALID"
+msgstr "O recibo não é válido."
+
+msgid "ERROR_RECEIPT_EMPTY"
+msgstr "Recibo vazio."
+
+msgid "ERROR_RECEIPT_USED"
+msgstr "Este recibo já foi usado."
+
+msgid "ERROR_REROLL_NEEDS_PAYMENT"
+msgstr "Reiniciar a semente exige reacender a chama."
+
+msgid "ERROR_REROLL_ONLY_AFTER_DEATH"
+msgstr "Só dá para reiniciar a semente depois de morrer."
+
+msgid "ERROR_SLOT_MISSING"
+msgstr "Esse espaço não existe."
+
+msgid "ERROR_ATTACK_NOT_LEARNED"
+msgstr "Você ainda não aprendeu esse ataque."
+
+msgid "ERROR_ULTIMATE_NOT_LEARNED"
+msgstr "Você ainda não aprendeu esse supremo."
+
+msgid "ERROR_TOO_MANY"
+msgstr "Não cabe mais."
+
+msgid "ERROR_EXPEDITION_ENDED"
+msgstr "A expedição já terminou."

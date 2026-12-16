@@ -21,7 +21,7 @@ public class MesaDeAtaquesTests
 
         Assert.True(view.IsSuccess);
         var warning = Assert.Single(view.Value!.Advice);
-        Assert.StartsWith("Sin Luz", warning.Message);
+        Assert.Equal("ADVICE_NO_LIGHT", warning.Message);
 
         var fixedView = useCase.Execute(loadout, 3, new AttackId("destello"), Learned, PrototypeContent.Forest);
         Assert.Empty(fixedView.Value!.Advice);

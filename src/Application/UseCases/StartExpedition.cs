@@ -20,15 +20,15 @@ public sealed class StartExpedition(ISaveRepository saves, ITicketIssuer issuer,
     {
         // Los cinco Portadores están disponibles desde el principio (D-016); solo se rechaza un id desconocido.
         if (content.AllCharacters.All(c => c.Id != character))
-            return Result<StartedExpedition>.Fail("Ese Portador no existe.");
+            return Result<StartedExpedition>.Fail("ERROR_UNKNOWN_BEARER");
         var order = await saves.LoadOrderAsync(ct);
 
         var isFirst = order.ExpeditionsStarted == 0;
         var ticket = order.Tickets.FirstOrDefault(t => !t.Consumed);
         if (!isFirst)
         {
-            if (ticket is null) return Result<StartedExpedition>.Fail("Necesitas reavivar la llama para empezar otra expedición.");
-            if (!await issuer.VerifyAsync(ticket, ct)) return Result<StartedExpedition>.Fail("El ticket no es válido.");
+            if (ticket is null) return Result<StartedExpedition>.Fail("ERROR_NEED_REKINDLE");
+            if (!await issuer.VerifyAsync(ticket, ct)) return Result<StartedExpedition>.Fail("ERROR_TICKET_INVALID");
         }
 
         var seed = order.Seed != 0 ? order.Seed : seeds.NewSeed();

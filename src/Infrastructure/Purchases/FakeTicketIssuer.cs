@@ -15,8 +15,8 @@ public sealed class FakeTicketIssuer(string devKey = "solo-desarrollo") : ITicke
 
     public Task<TicketResult> RedeemReceiptAsync(string receipt, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(receipt)) return Task.FromResult(new TicketResult(null, "Recibo vacío."));
-        if (!_redeemed.Add(receipt)) return Task.FromResult(new TicketResult(null, "Este recibo ya se usó."));
+        if (string.IsNullOrWhiteSpace(receipt)) return Task.FromResult(new TicketResult(null, "ERROR_RECEIPT_EMPTY"));
+        if (!_redeemed.Add(receipt)) return Task.FromResult(new TicketResult(null, "ERROR_RECEIPT_USED"));
 
         var id = Guid.NewGuid().ToString("N");
         return Task.FromResult(new TicketResult(new ExpeditionTicket(id, Sign(id))));

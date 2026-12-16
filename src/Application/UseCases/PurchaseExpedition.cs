@@ -15,9 +15,9 @@ public sealed class PurchaseExpedition(IPurchaseService purchases, ITicketIssuer
         return purchase.Status switch
         {
             PurchaseStatus.Completed when purchase.Receipt is { } receipt => await RedeemAsync(receipt, ct),
-            PurchaseStatus.Cancelled => Result.Fail("Compra cancelada."),
-            PurchaseStatus.Pending => Result.Fail("La tienda está procesando el pago. Te avisaremos al terminar."),
-            _ => Result.Fail(purchase.Error ?? "No se ha podido completar la compra."),
+            PurchaseStatus.Cancelled => Result.Fail("ERROR_PURCHASE_CANCELLED"),
+            PurchaseStatus.Pending => Result.Fail("ERROR_PURCHASE_PENDING"),
+            _ => Result.Fail(purchase.Error ?? "ERROR_PURCHASE_FAILED"),
         };
     }
 
@@ -34,7 +34,7 @@ public sealed class PurchaseExpedition(IPurchaseService purchases, ITicketIssuer
     private async Task<Result> RedeemAsync(string receipt, CancellationToken ct)
     {
         var ticket = await issuer.RedeemReceiptAsync(receipt, ct);
-        if (!ticket.IsSuccess) return Result.Fail(ticket.Error ?? "El recibo no es válido.");
+        if (!ticket.IsSuccess) return Result.Fail(ticket.Error ?? "ERROR_RECEIPT_INVALID");
 
         var order = await saves.LoadOrderAsync(ct);
         await saves.SaveOrderAsync(order with { Tickets = [.. order.Tickets, ticket.Ticket!] }, ct);

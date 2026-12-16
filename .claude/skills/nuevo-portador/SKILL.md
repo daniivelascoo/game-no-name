@@ -28,3 +28,8 @@ La tabla de Portadores del GDD (§3) es la referencia: título, rol, recurso, pa
 6. **Pruebas**: `ContentValidationTests` y `PortadoresContentTests` comprueban sus datos; añade las de su recurso y
    su pasiva en `PortadorTests`.
 7. **Verifica** en Godot: selección, movimiento en las 4 direcciones, básico, habilidades, pasiva y muerte.
+
+## Textos
+
+Todo nombre o texto visible es una clave (`ENEMY_…`, `ATTACK_…`, `ROOM_…`, `RESOURCE_…`, `PASSIVE_…`, `HINT_…`)
+que se añade a los **cuatro** archivos `src/Game/i18n/<idioma>.po` (es, en, pt, fr). `TranslationTests` lo comprueba.

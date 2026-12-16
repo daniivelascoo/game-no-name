@@ -60,17 +60,17 @@ public partial class CharacterSelectOverlay(IReadOnlyList<CharacterClass> charac
     public override void _Draw()
     {
         DrawRect(Screen.FullFromPanel, new Color(0.03f, 0.02f, 0.04f, 0.96f));
-        Centered("Elige a tu Portador", 18, UiStyle.Gold);
-        Centered(seed == 0 ? "Semilla nueva" : $"Semilla {seed}", 31, UiStyle.Muted);
+        Centered(Loc.T("SELECT_TITLE"), 18, UiStyle.Gold);
+        Centered(seed == 0 ? Loc.T("SELECT_SEED_NEW") : Loc.T("SELECT_SEED", seed), 31, UiStyle.Muted);
 
         for (var i = 0; i < characters.Count; i++) DrawCard(i);
 
         var c = characters[_selected];
         Text($"{c.Name} · {c.Title}", 14, 146, UiStyle.Gold);
-        Text($"{Role(c.Role)} · {c.ResourceName}", 14, 158, UiStyle.Muted);
+        Text($"{Role(c.Role)} · {Loc.T(c.ResourceName)}", 14, 158, UiStyle.Muted);
         var y = 172f;
-        foreach (var line in Wrap(c.PassiveText, 44)) { Text(line, 14, y, UiStyle.Ink); y += 11; }
-        Centered(Busy ? Status : "[E] Empezar expedición", 208, Busy ? UiStyle.Muted : UiStyle.Gold);
+        foreach (var line in Wrap(Loc.T(c.PassiveText), 44)) { Text(line, 14, y, UiStyle.Ink); y += 11; }
+        Centered(Busy ? Status : Loc.T("SELECT_START"), 208, Busy ? UiStyle.Muted : UiStyle.Gold);
     }
 
     private void DrawCard(int i)
@@ -98,11 +98,11 @@ public partial class CharacterSelectOverlay(IReadOnlyList<CharacterClass> charac
 
     private static string Role(CharacterRole role) => role switch
     {
-        CharacterRole.Tank => "Tanque",
-        CharacterRole.Control => "Hechicera de control",
-        CharacterRole.AreaMage => "Mago oscuro de área",
-        CharacterRole.Archer => "Arquera móvil",
-        CharacterRole.Support => "Apoyo y control de zona",
+        CharacterRole.Tank => Loc.T("ROLE_TANK"),
+        CharacterRole.Control => Loc.T("ROLE_CONTROL"),
+        CharacterRole.AreaMage => Loc.T("ROLE_AREAMAGE"),
+        CharacterRole.Archer => Loc.T("ROLE_ARCHER"),
+        CharacterRole.Support => Loc.T("ROLE_SUPPORT"),
         _ => "",
     };
 

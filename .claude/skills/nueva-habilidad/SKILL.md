@@ -23,3 +23,8 @@ description: Añadir una habilidad, un ataque básico, un definitivo o una combi
 5. **Pruebas** en `tests/Domain.Tests/CombatTests.cs`: daño, resistencias y combos. Si cambian las reglas de la
    Mesa, también en `MesaDeAtaquesTests`.
 6. **Equilibrio**: comprueba en Godot con `--goto=sala:<id> --god` que se siente bien (alcance, recarga y aviso visual).
+
+## Textos
+
+Todo nombre o texto visible es una clave (`ENEMY_…`, `ATTACK_…`, `ROOM_…`, `RESOURCE_…`, `PASSIVE_…`, `HINT_…`)
+que se añade a los **cuatro** archivos `src/Game/i18n/<idioma>.po` (es, en, pt, fr). `TranslationTests` lo comprueba.
