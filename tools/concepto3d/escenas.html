@@ -47,6 +47,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 {
 const ICONS = __ICONS__;
+const HERO_SPRITES = __HEROES__;
 const SHOT = new URLSearchParams(location.search).get("shot") || "exploracion";
 const W = innerWidth, H = innerHeight;
 const R = new THREE.WebGLRenderer({ canvas: document.getElementById("c"), antialias: true, preserveDrawingBuffer: true });
@@ -376,6 +377,129 @@ const BESTIARIO = {
   },
 };
 
+// ---------------------------------------------------------------- héroes nuevos (prueba de técnica): sombreado en franjas y formas angulosas
+const TOON = (() => { const d = new Uint8Array([60, 140, 255]); const t = new THREE.DataTexture(d, 3, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
+const toon = c => new THREE.MeshToonMaterial({ color: c, gradientMap: TOON });
+const shine = (c, i = 2.5) => new THREE.MeshToonMaterial({ color: c, emissive: c, emissiveIntensity: i, gradientMap: TOON });
+const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+function galaxyTexture() {
+  const cv = document.createElement("canvas"); cv.width = cv.height = 64; const x = cv.getContext("2d");
+  x.fillStyle = "#1a1040"; x.fillRect(0, 0, 64, 64);
+  for (let i = 0; i < 260; i++) { const a = i * 0.11, r = i * 0.11; x.fillStyle = i % 3 ? "#8a6aff" : "#c8b0ff"; x.fillRect(32 + Math.cos(a) * r, 32 + Math.sin(a) * r * 0.8, 2, 2); x.fillRect(32 - Math.cos(a) * r, 32 - Math.sin(a) * r * 0.8, 2, 2); }
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 10); g.addColorStop(0, "#fff6d0"); g.addColorStop(1, "rgba(255,200,120,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  for (let i = 0; i < 30; i++) { x.fillStyle = "#ffffff"; x.fillRect(rnd() * 64, rnd() * 64, 1, 1); }
+  const t = new THREE.CanvasTexture(cv); t.magFilter = t.minFilter = THREE.NearestFilter; return t;
+}
+function wisps(g, color, n, r, h) {
+  for (let i = 0; i < n; i++) { const a = rnd() * 6.28, d = r * (0.4 + rnd() * 0.7), c = add(new THREE.Mesh(new THREE.ConeGeometry(0.05 + rnd() * 0.06, h * (0.4 + rnd()), 4), shine(color, 1.6)), Math.cos(a) * d, h * 0.3, Math.sin(a) * d, g, false); c.rotation.set((rnd() - .5) * 0.6, rnd() * 3, (rnd() - .5) * 0.6); }
+}
+const HEROES = {
+  caballero() {
+    const g = new THREE.Group(), dark = toon(0x1a2848), mid = toon(0x2c4a80), light = toon(0x4a78b8), line = shine(0x3ce0ff, 2);
+    [-1, 1].forEach(sd => {
+      add(new THREE.Mesh(B(0.17, 0.42, 0.19), dark), sd * 0.12, 0.78, 0, g);
+      add(new THREE.Mesh(B(0.15, 0.4, 0.17), mid), sd * 0.12, 0.34, 0.02, g);
+      add(new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), light), sd * 0.12, 0.57, 0.1, g);
+      add(new THREE.Mesh(B(0.16, 0.1, 0.3), dark), sd * 0.12, 0.05, 0.06, g);
+      add(new THREE.Mesh(B(0.02, 0.26, 0.02), line), sd * 0.12, 0.34, 0.11, g, false);
+    });
+    add(new THREE.Mesh(B(0.38, 0.22, 0.26), mid), 0, 1.02, 0, g);
+    [-1, 1].forEach(sd => add(new THREE.Mesh(B(0.16, 0.26, 0.04), dark), sd * 0.1, 0.85, 0.14, g).rotation.z = sd * 0.12);
+    add(new THREE.Mesh(B(0.5, 0.44, 0.3), dark), 0, 1.36, 0, g);
+    add(new THREE.Mesh(B(0.3, 0.3, 0.04), mid), 0, 1.38, 0.16, g);
+    add(new THREE.Mesh(new THREE.OctahedronGeometry(0.06, 0), shine(0x9af0ff, 3)), 0, 1.4, 0.19, g, false);
+    [[-0.12, 1.25], [0.12, 1.25], [0, 1.52]].forEach(([x, y]) => add(new THREE.Mesh(B(0.12, 0.02, 0.02), line), x, y, 0.18, g, false));
+    [-1, 1].forEach(sd => {
+      const pd = add(new THREE.Mesh(new THREE.DodecahedronGeometry(0.17, 0), mid), sd * 0.34, 1.55, 0, g); pd.scale.set(1.2, 0.8, 1.1);
+      add(new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.22, 4), light), sd * 0.42, 1.68, 0, g).rotation.z = -sd * 0.6;
+      add(new THREE.Mesh(B(0.13, 0.3, 0.14), dark), sd * 0.36, 1.32, 0, g);
+      add(new THREE.Mesh(B(0.14, 0.3, 0.15), mid), sd * 0.37, 1.04, 0.05, g);
+    });
+    add(new THREE.Mesh(B(0.22, 0.26, 0.24), dark), 0, 1.75, 0.01, g);
+    add(new THREE.Mesh(B(0.18, 0.03, 0.02), shine(0x3ce0ff, 4)), 0, 1.76, 0.135, g, false);
+    add(new THREE.Mesh(B(0.04, 0.16, 0.02), line), 0, 1.69, 0.135, g, false);
+    [-1, 1].forEach(sd => { const h = add(new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.36, 4), light), sd * 0.17, 1.98, 0, g); h.rotation.z = -sd * 0.45; });
+    // escudo de cometa con una galaxia
+    const kite = new THREE.Shape(); kite.moveTo(0, 0.42); kite.lineTo(0.27, 0.3); kite.lineTo(0.24, -0.1); kite.lineTo(0, -0.48); kite.lineTo(-0.24, -0.1); kite.lineTo(-0.27, 0.3); kite.lineTo(0, 0.42);
+    const sg = new THREE.ExtrudeGeometry(kite, { depth: 0.05, bevelEnabled: false }); const uv = sg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 1.8 + 0.5, uv.getY(i) * 1.1 + 0.5);
+    const shield = new THREE.Group(); add(new THREE.Mesh(sg, [new THREE.MeshBasicMaterial({ map: galaxyTexture() }), shine(0x3ce0ff, 1.8)]), 0, 0, 0, shield);
+    const rim = new THREE.Mesh(new THREE.ExtrudeGeometry(kite, { depth: 0.03, bevelEnabled: false }), shine(0x3ce0ff, 2)); rim.scale.setScalar(1.12); rim.position.z = -0.02; shield.add(rim);
+    shield.position.set(-0.5, 1.15, 0.16); shield.rotation.y = 0.35; g.add(shield);
+    // espada de cristal
+    const sword = new THREE.Group();
+    add(new THREE.Mesh(B(0.07, 1.05, 0.03), shine(0x6ae8ff, 2.2)), 0, 0.62, 0, sword, false);
+    add(new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.2, 4), shine(0xb8f8ff, 3)), 0, 1.24, 0, sword, false);
+    for (let i = 0; i < 5; i++) add(new THREE.Mesh(new THREE.OctahedronGeometry(0.03, 0), shine(0x9af0ff, 3)), (rnd() - .5) * 0.18, 0.3 + i * 0.2, 0, sword, false);
+    add(new THREE.Mesh(B(0.26, 0.04, 0.05), light), 0, 0.08, 0, sword); add(new THREE.Mesh(B(0.04, 0.16, 0.04), dark), 0, -0.02, 0, sword);
+    sword.position.set(0.42, 0.95, 0.12); sword.rotation.set(0.2, 0, -0.75); g.add(sword);
+    wisps(g, 0x6a5aff, 14, 0.45, 0.5);
+    pl(0x3ce0ff, 6, 4, 0.5, 1.4, 0.6, g);
+    return g;
+  },
+  brujo() {
+    const g = new THREE.Group(), robe = toon(0x24305a), robe2 = toon(0x3a4a8a), trim = toon(0x6a3a8a), skin = toon(0xd8a080);
+    const cloak = add(new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.55, 7, 1, true), toon(0x1a2244)), 0, 0.8, -0.04, g); cloak.material.side = THREE.DoubleSide;
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.36, 1.2, 7), robe), 0, 0.68, 0.04, g);
+    add(new THREE.Mesh(B(0.1, 1.1, 0.03), trim), 0, 0.68, 0.24, g).rotation.x = -0.12;
+    add(new THREE.Mesh(B(0.36, 0.06, 0.3), toon(0x5a3a2a)), 0, 1.05, 0.03, g);
+    add(new THREE.Mesh(new THREE.OctahedronGeometry(0.035, 0), shine(0x3ce0ff, 3)), 0, 1.05, 0.19, g, false);
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.4, 7), robe2), 0, 1.35, 0.02, g);
+    const capelet = add(new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.3, 7), trim), 0, 1.5, 0.02, g);
+    const hood = add(new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.48, 7), robe2), 0, 1.86, -0.03, g); hood.rotation.x = -0.25;
+    add(new THREE.Mesh(new THREE.DodecahedronGeometry(0.17, 0), robe2), 0, 1.72, 0, g);
+    add(new THREE.Mesh(B(0.18, 0.16, 0.05), toon(0x0a0a14)), 0, 1.7, 0.14, g, false);
+    [-0.04, 0.04].forEach(x => add(new THREE.Mesh(B(0.03, 0.02, 0.02), shine(0x3ce0ff, 4)), x, 1.72, 0.17, g, false));
+    add(new THREE.Mesh(B(0.12, 0.06, 0.02), skin), 0, 1.64, 0.165, g, false);
+    [-1, 1].forEach(sd => { add(new THREE.Mesh(B(0.14, 0.42, 0.14), robe2), sd * 0.3, 1.2, 0.04, g).rotation.z = sd * 0.15; add(new THREE.Mesh(B(0.07, 0.08, 0.07), skin), sd * 0.34, 0.97, 0.08, g); });
+    const staff = new THREE.Group();
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 1.9, 5), toon(0x5a3a28)), 0, 0.95, 0, staff);
+    add(new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.025, 4, 8), toon(0xc8b090)), 0, 1.9, 0, staff);
+    const gem = add(new THREE.Mesh(new THREE.OctahedronGeometry(0.15, 0), shine(0x3ce0ff, 2.8)), 0, 2.08, 0, staff, false); gem.scale.set(0.75, 1.3, 0.75);
+    for (let i = 0; i < 6; i++) add(new THREE.Mesh(new THREE.OctahedronGeometry(0.025, 0), shine(0x9af0ff, 3)), (rnd() - .5) * 0.5, 1.9 + rnd() * 0.5, (rnd() - .5) * 0.3, staff, false);
+    pl(0x3ce0ff, 6, 4, 0, 2.1, 0.2, staff);
+    staff.position.set(0.36, 0, 0.1); g.add(staff);
+    wisps(g, 0x8a5aff, 10, 0.4, 0.35);
+    return g;
+  },
+};
+
+
+// ---------------------------------------------------------------- HD-2D: sprites 2D dentro del escenario 3D
+// Altura en el mundo para que un sprite de 27 px mida 27 px con la cámara de juego (CAM=0.82, RES=480).
+const PX_WORLD = 3.0 / 27;
+const spriteTextures = {};
+function spriteTex(id) {
+  if (spriteTextures[id]) return spriteTextures[id];
+  const img = new Image(); img.src = HERO_SPRITES[id];
+  const t = new THREE.Texture(img); t.magFilter = t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false;
+  img.onload = () => { t.needsUpdate = true; };
+  return spriteTextures[id] = { t, img };
+}
+const billboards = [];
+function heroSprite(id, x, z, flip = false, scale = 1) {
+  const { t, img } = spriteTex(id);
+  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+  const mat = new THREE.MeshStandardMaterial({ map: t, transparent: false, alphaTest: 0.5, roughness: 1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.35 });
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); g.add(plane);
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.55, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.45, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.02; shadow.scale.set(1.2 * scale, 0.7 * scale, 1); g.add(shadow);
+  billboards.push({ g, plane, img, flip, scale });
+  return g;
+}
+function placeBillboards() {
+  // Como en el motor: los sprites se dibujan después del filtro de pixel art, a escala entera y alineados a la rejilla.
+  cam.updateMatrixWorld();
+  const px = PIX || 1;
+  document.querySelectorAll(".spr").forEach(e => e.remove());
+  for (const b of billboards) {
+    b.plane.visible = false;
+    const p = b.g.position.clone().project(cam);
+    const fx = Math.round(((p.x + 1) / 2 * W) / px) * px, fy = Math.round(((1 - p.y) / 2 * H) / px) * px;
+    const w = b.img.naturalWidth * px * b.scale, h = b.img.naturalHeight * px * b.scale;
+    ui.insertAdjacentHTML("beforeend", `<img class="spr" src="${b.img.src}" style="position:fixed;z-index:1;image-rendering:pixelated;left:${fx - Math.round(w / 2 / px) * px}px;top:${fy - h + px}px;width:${w}px;height:${h}px;${b.flip ? "transform:scaleX(-1);" : ""}filter:brightness(.9) drop-shadow(0 0 ${px * 2}px rgba(60,200,255,.25))">`);
+  }
+}
+
 // ---------------------------------------------------------------- props
 function hut(x, z, ry) {
   const h = new THREE.Group();
@@ -435,6 +559,50 @@ function forestRoom(radius = 16) {
 }
 
 const SCENES = {
+  hd2d() {
+    lights(0x6a8ab8, 0x15281a, 0.75, 0x9db8ff, 1.2, 0x07120e, 0.022);
+    forestRoom(); hut(-9, -6, 0.5); pot(-5.6, -3.8); pot(-4.7, -4.6, 0x8a5a3a); barrel(-6.6, -2.7); chest(8.5, 5.5, true);
+    runestone(6, -7, 1.8); runestone(9, -3.5, 2.6); [[3, 7, 0.9], [-4, 3, 0.6], [-2, -8, 0.8]].forEach(([x, z, s]) => rock(x, z, s));
+    heroSprite("aegis", 0, 0.5); pl(0x3ce0ff, 6, 6, 0, 1.5, 1);
+    gameCam(0.3, 0.3, 1.0); hud({ who: "Aegis · the Starbound", light: 85 });
+  },
+  grupo() {
+    lights(0x9a8aaa, 0x2a2018, 1.4, 0xc8d0ff, 1.1, 0x0c0c14, 0.02);
+    ground(80, (x, z) => { const tile = (Math.floor(x / 1.6) + Math.floor(z / 1.6)) % 2 === 0; const r = Math.hypot(x, z); const c = C(tile ? 0x4a4640 : 0x3e3a36); if (r > 9.5) c.setHSL(0.3, 0.35, 0.12); return c.multiplyScalar(0.9 + noise(x, z) * 0.08); });
+    grass(3000, (x, z) => Math.hypot(x, z) > 9.6 && Math.hypot(x, z) < 15, 0.27, 0.25);
+    for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; if (i === 7) continue; const x = Math.cos(a) * 9, z = Math.sin(a) * 9; add(new THREE.Mesh(G.cyl(0.5, 0.6, 4.5 - (i % 3) * 1.2, 10), flat(0x8a847a)), x, (4.5 - (i % 3) * 1.2) / 2, z); }
+    for (let i = 0; i < 50; i++) { const a = rnd() * 6.28, r = 15 + rnd() * 16; tree(Math.cos(a) * r, Math.sin(a) * r, 1 + rnd() * 0.8); }
+    add(new THREE.Mesh(G.cyl(0.6, 0.45, 0.9, 10), flat(0x3a3a3a)), 0, 0.45, -1.5); sparks(new THREE.Vector3(0, 1.1, -1.5), new THREE.Vector3(0, 0, 1), 6.3, 90, 0.3, [0xc8321e, 0xff7a2a, 0xffb43a], 0.22); pl(0xff8a3a, 18, 10, 0, 1.8, -1.5);
+    [["aegis", -4.4, 1.6], ["selene", -2.2, 2.4], ["hollow", 0, 2.8], ["wren", 2.2, 2.4], ["ash", 4.4, 1.6]].forEach(([id, x, z]) => heroSprite(id, x, z, false, 2));
+    pl(0xffb46a, 30, 14, 0, 3, 3); flies(80, 24, 0xffe08a); gameCam(0, 0.8, 0.75);
+    ui.insertAdjacentHTML("beforeend", `<div class="label">Aegis · Selene · Hollow · Wren · Ash<small>Los cinco héroes en HD-2D junto a la hoguera del Santuario (ampliados ×2 para presentarlos; en partida miden unos 27 px)</small></div>`);
+  },
+  ficha() {
+    const id = Q.get("heroe") || "caballero";
+    scene.background = C(0x0c0e16);
+    scene.add(new THREE.HemisphereLight(0x8a9ad8, 0x1a1420, 1.2));
+    const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(2, 3, 4); scene.add(key);
+    const h = HEROES[id](); h.rotation.y = -0.35; scene.add(h);
+    cam.fov = 26; cam.updateProjectionMatrix(); cam.position.set(1.2, 1.6, 6.2); cam.lookAt(0, 1.0, 0);
+  },
+  heroesPartida() {
+    lights(0x6a8ab8, 0x15281a, 0.75, 0x9db8ff, 1.2, 0x07120e, 0.022);
+    forestRoom(); hut(-9, -6, 0.5); pot(-5.6, -3.8); runestone(6, -7, 1.8); [[3, 7, 0.9], [-4, 3, 0.6]].forEach(([x, z, s]) => rock(x, z, s));
+    const a = HEROES.caballero(); a.position.set(-0.9, 0, 0.4); a.rotation.y = 0.5; a.scale.setScalar(1.45); scene.add(a);
+    const b = HEROES.brujo(); b.position.set(1.4, 0, 0.9); b.rotation.y = -0.4; b.scale.setScalar(1.45); scene.add(b);
+    gameCam(0.3, 0.4, 1.0); hud({ who: "Vael · Caballero Astral", light: 85 });
+  },
+  escala() {
+    lights(0x6a8ab8, 0x15281a, 0.75, 0x9db8ff, 1.2, 0x07120e, 0.022);
+    forestRoom(); hut(-9, -6, 0.5); pot(-5.6, -3.8); barrel(-6.6, -2.7); runestone(6, -7, 1.8); [[3, 7, 0.9], [-4, 3, 0.6]].forEach(([x, z, s]) => rock(x, z, s));
+    // Escala relativa: héroe = 1; enemigo pequeño 0,6; mediano 0,9; grande 1,3.
+    const HS = 1.45, t = PORTADORES.tilo(); t.rotation.y = 0.7; t.scale.setScalar(HS); scene.add(t);
+    const small = BESTIARIO.carronero(); small.position.set(3.2, 0, 1.5); small.rotation.y = -2; small.scale.setScalar(HS * 0.55); scene.add(small);
+    const small2 = BESTIARIO.espora(); small2.position.set(-2.8, 0, 2.2); small2.rotation.y = 2.2; small2.scale.setScalar(HS * 0.75); scene.add(small2);
+    const mid = BESTIARIO.cadaver(); mid.position.set(4.2, 0, -1.8); mid.rotation.y = -1.9; mid.scale.setScalar(HS * 0.92); scene.add(mid);
+    const big = BESTIARIO.senor(); big.position.set(-3.6, 0, -2.6); big.rotation.y = 0.9; big.scale.setScalar(HS * 0.62); scene.add(big);
+    gameCam(0.3, 0.2, 1.0); hud({ light: 85 });
+  },
   retrato() {
     const id = new URLSearchParams(location.search).get("bicho") || "espora";
     const make = { espora: () => BESTIARIO.espora(), cadaver: () => BESTIARIO.cadaver(), senor: () => BESTIARIO.senor(), carronero: () => BESTIARIO.carronero(), cornamenta: () => BESTIARIO.carronero(true), runico: () => BESTIARIO.carronero(false, true), arbol: () => BESTIARIO.arbolHueco() }[id];
@@ -639,7 +807,12 @@ if (PIX) composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }
     float lv=7.;c=floor(c*lv+.5+bayer(gl_FragCoord.xy)*.3)/lv;
     if(e>.11&&c0<l(vec2(0,1))+.02)c*=.35;
     gl_FragColor=vec4(c,1.);}` }));
-composer.render(); composer.render();
-document.title = "listo";
+placeBillboards();
+const imgs = Object.values(spriteTextures).map(o => o.img);
+Promise.all(imgs.map(i => i.complete ? 1 : new Promise(r => { i.onload = () => { Object.values(spriteTextures).forEach(o => o.t.needsUpdate = true); r(); }; }))).then(() => {
+  Object.values(spriteTextures).forEach(o => o.t.needsUpdate = true); placeBillboards();
+  composer.render(); composer.render();
+  document.title = "listo";
+});
 }
 </script></body></html>

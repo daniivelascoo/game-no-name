@@ -1,8 +1,10 @@
 # La Última Llama · instrucciones para Claude
 
-Roguelike de salas en 3D con cámara cenital fija, en Godot 4.8 (.NET) con C# sobre .NET 10. Muy difícil,
+Roguelike de salas en HD-2D (escenario 3D pixelado y personajes en sprites 2D) con cámara cenital fija, en Godot 4.8
+(.NET) con C# sobre .NET 10. Disponible en español, inglés, portugués y francés. Muy difícil,
 y cada nueva expedición tras morir cuesta 0,99 €. El autor habla español: **responde, documenta y escribe los
-commits en español.** Los identificadores del código van en inglés; los textos del juego, en español.
+commits en español.** Los identificadores del código van en inglés. Los textos del juego salen de archivos de
+traducción (ES, EN, PT, FR; GDD §15), nunca escritos en el código.
 
 ## Antes de tocar nada
 
@@ -41,7 +43,7 @@ godot --path src/Game -- --autoplay     # jugar solo, para probar (ver opciones 
 | `diseno-del-juego` | Consultar o cambiar el diseño sin dejar contradicciones |
 | `nuevo-enemigo`, `nueva-sala`, `nueva-habilidad`, `nuevo-portador` | Añadir contenido |
 | `verificar-en-godot` | Compilar, ejecutar y revisar capturas del juego |
-| `arte-3d` | Modelos, escenas de concepto, iconos y el arte 2D heredado |
+| `arte-3d` | Arte HD-2D: escenarios 3D pixelados, sprites de personajes, imágenes de concepto e iconos |
 
 ## Agentes (`.claude/agents/`)
 

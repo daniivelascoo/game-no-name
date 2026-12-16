@@ -1,6 +1,6 @@
 # La Última Llama
 
-Roguelike de salas en 3D con cámara cenital fija. Godot 4.8 (.NET) con C#, para PC (Steam), Android e iOS.
+Roguelike de salas en HD-2D (escenario 3D pixelado y personajes en sprites 2D) con cámara cenital fija. Godot 4.8 (.NET) con C#, para PC (Steam), Android e iOS.
 
 | Documento | Qué contiene |
 | --- | --- |

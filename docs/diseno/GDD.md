@@ -5,13 +5,13 @@
 > [`decisiones.md`](decisiones.md) y se actualiza [`estado.md`](estado.md) en la misma PR.
 > Este documento describe **cómo es el juego**, no qué está hecho: lo que falta va en `estado.md`.
 
-Versión del documento: 4 · Última revisión: 16-12-2026
+Versión del documento: 5 · Última revisión: 16-12-2026
 
 ---
 
 ## 1. Visión
 
-Roguelike de salas en 3D renderizado como pixel art, con cámara cenital fija (como League of Legends o World of Warcraft con la cámara alejada). Es muy difícil, cada partida se resuelve
+Roguelike de salas en HD-2D (escenarios 3D renderizados como pixel art y personajes en sprites 2D), con cámara cenital fija (como League of Legends o World of Warcraft con la cámara alejada). Es muy difícil, cada partida se resuelve
 de una forma distinta y morir cuesta dinero: **0,99 € por cada nueva expedición** tras la primera.
 
 ### Pilares
@@ -52,17 +52,19 @@ Reglas:
 
 ## 3. Portadores
 
-Los cinco están disponibles desde la primera partida. Cada uno juega de forma muy distinta: recurso,
-pasiva, ataque básico y su propio repertorio de habilidades.
+Los héroes jugables se llaman **Portadores**. Los cinco están disponibles desde la primera partida, y cada uno juega
+de forma muy distinta: recurso, pasiva, ataque básico y su propio repertorio de habilidades. Sus nombres y títulos
+están en inglés y son los mismos en todos los idiomas (§15).
 
-| Portador | Título | Rol | Recurso | Pasiva | Ataque básico (clic) | Meta |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Tilo** | El Farolero | Equilibrado · Luz | Luz del farol | **Revelar**: el farol muestra el punto débil y el estado de los enemigos cercanos. | Golpe de bastón (Corte, corto) | Encontrar a su abuelo, que bajó al Abismo y no volvió. |
-| **Brena** | La Guardiana | Defensa · Contraataque | Guardia | **Parada perfecta**: bloquear justo a tiempo aturde y devuelve el golpe. | Escudazo (Impacto, empuja) | Rescatar lo que quede de la ciudad que el Abismo se tragó. |
-| **Ix** | El Arcanista de Ceniza | Hechicero elemental | Maná | **Resonancia**: dos elementos distintos seguidos hacen un 30 % más de daño. | Chispa (proyectil arcano) | Demostrar que el poder del Abismo se puede dominar. |
-| **Nox** | La Acechadora | Asesina · Movilidad | Sombra | **Penumbra**: invisible en zonas oscuras; su primer golpe es crítico. | Puñalada (Corte, muy rápido) | Recuperar el fragmento de la Llama que robó y perdió. |
-| **Maela** | La Alquimista | Apoyo · Trampas | Reactivos | **Destilación**: cada poción tiene doble efecto y se puede lanzar. | Frasco (proyectil que salpica) | Encontrar la cura de la corrupción que crea a los monstruos. |
+| Portador | Rol | Aspecto | Recurso | Pasiva | Ataque básico (clic) |
+| --- | --- | --- | --- | --- | --- |
+| **Aegis**, *the Starbound* | Tanque | Armadura azul noche con vetas cian, yelmo con aletas, escudo con una galaxia y espada de luz | Égida | **Escudo estelar**: bloquear con el escudo absorbe proyectiles y los convierte en fragmentos que potencian su siguiente golpe | Tajo de luz (Corte) |
+| **Selene**, *the Shardweaver* | Hechicera de control | Armadura ligera índigo, báculo con un gran cristal y cristales flotando a su alrededor | Maná cristalino | **Siembra de cristales**: sus habilidades dejan cristales que congelan o estallan | Esquirla (proyectil de Hielo) |
+| **Hollow**, *the Veiled* | Mago oscuro de área | Capucha morada, ojos cian y báculo con una gema del Vacío | Corrupción (de alto riesgo: al máximo pega más y se daña a sí mismo) | **Marca del Vacío**: sus golpes marcan a los enemigos y sus habilidades detonan las marcas | Orbe del Vacío (proyectil lento que atraviesa) |
+| **Wren**, *the Skyhunter* | Arquera móvil | Capa corta blanca y dorada, arco de luz y estela de cometa | Impulso | **Estela de cometa**: doble esquiva; cada golpe crítico recarga el impulso | Flecha de luz (Perforación) |
+| **Ash**, *the Lanternkeeper* | Apoyo e invocador | Túnica oscura con brasas y un farol con un espíritu de fuego dentro | Ascuas | **Espíritu del farol**: un espíritu de fuego le acompaña, ataca a los enemigos cercanos y cura al recoger ascuas | Brasa (proyectil de Fuego) |
 
+- Las metas de cada Portador (por qué baja al Abismo) se definirán con la historia (§13).
 - Cada Portador **empieza la expedición con 4 habilidades base propias**. El resto se consigue durante la partida (§9).
 - El aspecto del Portador cambia con las mejoras que lleva (reliquias, rango de habilidades).
 
@@ -169,8 +171,8 @@ objetos, vidas, monedas, habilidades, un comerciante, un PNJ o una trampa. Su co
 - **Lo único que se conserva entre expediciones es el conocimiento**: el **Códice** guarda los enemigos vistos y las
   debilidades descubiertas.
 - Rarezas del botín: común, rara, épica y legendaria, con color y brillo propios.
-- **Sinergias**: las reliquias y habilidades se combinan con las pasivas de cada Portador (por ejemplo, Maela
-  lanza pociones; con Ix, las reliquias elementales potencian la Resonancia).
+- **Sinergias**: las reliquias y habilidades se combinan con las pasivas de cada Portador (por ejemplo, con Selene
+  las reliquias de Hielo hacen que sus cristales congelen más tiempo; con Hollow, las de daño en área amplían la detonación de sus marcas).
 
 ---
 
@@ -229,27 +231,40 @@ mundo nuevo no exige cambiarla.
 
 ---
 
-## 14. Estilo visual
+## 14. Estilo visual: HD-2D
 
-Referencia: las imágenes de concepto de `tools/concepto3d` en modo pixel art (`RES=480`, 16-12-2026).
+Referencia: `tools/concepto3d` (escenas `hd2d` y `grupo`, `ANCHO=1920 RES=480 CAM=0.82`) y los sprites de
+`tools/art/heroes.py`, del 16-12-2026.
 
-- **3D renderizado como pixel art.** El juego se dibuja en 3D a una resolución interna de **480×270** y se amplía
-  con escala entera y sin suavizado. Las caras son planas (nada de superficies blandas o redondeadas), la paleta
-  está limitada, hay un contorno oscuro de 1 px y un tramado ordenado suave. **Nunca debe parecer plastilina.**
-- **Cámara cenital fija**: elevada unos 57° y a la distancia a la que un Portador mide **unos 32 px de alto**.
-  Sigue al Portador y no se gira.
-- **Proporciones realistas** (unas 7 cabezas), al estilo de World of Warcraft: siluetas claras y reconocibles
-  desde arriba. Nada de personajes cabezones.
-- **Iluminación atmosférica**: noche por defecto en el Bosque y la Cripta. La luz la ponen el farol, las runas, las
-  setas, las velas y la lava. Hay niebla de color por mundo, sombras, brillo suave y viñeta.
+- **HD-2D**, como en *Octopath Traveler*: **escenarios en 3D renderizados como pixel art**, con **personajes y
+  enemigos como sprites 2D dibujados a mano** dentro de ese escenario.
+- **Escenario 3D pixelado**: se dibuja a una resolución interna de **480×270** y se amplía con escala entera y sin
+  suavizado. Caras planas, paleta limitada, contorno oscuro de 1 px y tramado ordenado suave. **Nunca debe parecer
+  plastilina.**
+- **Sprites**: pixel art nítido, con contorno oscuro y brillos, alineado a la rejilla de 480×270. Se dibuja después
+  del filtro del escenario, así que no lleva tramado. Los Portadores miden **unos 27 px de alto**. Los enemigos
+  pequeños miden unas 0,6 veces el Portador, los medianos 0,9 y los grandes 1,3; solo los jefes son claramente
+  más grandes. Las animaciones cubren cuatro direcciones (reposo, caminar, ataque, esquiva, golpe y muerte).
+- **Paleta de los Portadores**: azul noche, índigo y violeta, con un acento propio para cada uno (Aegis cian,
+  Selene azul cristal, Hollow violeta, Wren dorado y Ash naranja) y magia que brilla (cristales, galaxias y brasas).
+- **Cámara cenital fija**, elevada unos 57°, a la distancia a la que un Portador mide unos 27 px. Sigue al Portador
+  y no se gira.
+- **Iluminación atmosférica**: noche por defecto en el Bosque y la Cripta. La luz la ponen las runas, las setas,
+  las velas, la lava y la magia de los Portadores. Hay niebla de color por mundo, sombras y brillo suave.
 - **Paleta por mundo**: el Bosque en verdes nocturnos con acentos dorados y cian; las Ruinas en azules y turquesas;
   la Cripta en morados con velas cálidas; la Fragua en negros y naranjas de lava.
 - **Lectura del combate**: los avisos, los efectos y los números de daño se ven por encima del ambiente, y cada
   enemigo tiene su nivel y su barra de vida encima.
-- **Interfaz**: corazones y barra de recurso arriba a la izquierda, minimapa arriba a la derecha y barra de
-  habilidades abajo en el centro, como en las imágenes de concepto. Títulos en una serif clásica y textos en una
-  sans-serif legible. Los iconos de habilidad son ilustraciones a color.
-- **Modelos**: low poly con caras planas y texturas pequeñas, pensados para verse a 480×270. Personajes y enemigos
-  animados (reposo, caminar, ataque, golpe, aturdido y muerte). Los prototipos se hacen con formas sencillas
-  generadas por código; el arte final son modelos glTF hechos a mano o comprados.
-- **Interfaz**: se dibuja a la resolución de la pantalla, por encima de la imagen pixelada, para que los textos se lean bien.
+- **Interfaz**: se dibuja a la resolución de la pantalla, por encima de la imagen pixelada, para que los textos se
+  lean bien. Corazones y barra de recurso arriba a la izquierda, minimapa arriba a la derecha y barra de
+  habilidades abajo en el centro. Títulos en una serif clásica y textos en una sans-serif legible.
+
+---
+
+## 15. Idiomas
+
+- El juego sale desde el principio en **español, inglés, portugués y francés**.
+- Ningún texto visible va escrito en el código: todos salen de archivos de traducción, uno por idioma.
+- Los nombres y títulos de los Portadores son los mismos en todos los idiomas (Aegis, *the Starbound*…). Los
+  nombres de los enemigos, objetos y lugares se traducen.
+- La interfaz tiene que caber con el texto más largo de los cuatro idiomas (normalmente el francés o el portugués).
