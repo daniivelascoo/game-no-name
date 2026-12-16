@@ -15,7 +15,7 @@ public interface IPortadorArena : IArena
     /// <summary>Golpea a todos los enemigos en un círculo, con su destello.</summary>
     void StrikeArea(Vector2 center, float radius, Hit hit, Color color);
 
-    /// <summary>Lanza un proyectil del Portador (o de su espíritu).</summary>
+    /// <summary>Lanza un proyectil del Portador (o de su farol de campaña).</summary>
     void ShootHeroProjectile(AttackDefinition attack, Hit hit, Vector2 from, Vector2 direction);
 }
 

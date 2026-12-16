@@ -167,22 +167,22 @@ public class PortadorTests
     }
 
     [Fact]
-    public void Lantern_spirit_attacks_nearby_enemies_on_its_own_rhythm()
+    public void Camp_lantern_shoots_nearby_enemies_on_its_own_rhythm()
     {
-        var spirit = new LanternSpirit();
+        var lantern = new CampLantern();
 
-        Assert.False(spirit.Tick(1f, 40));
-        Assert.True(spirit.Tick(0.7f, 40));
-        Assert.False(spirit.Tick(0.1f, 40));
-        Assert.False(spirit.Tick(5f, 200));
+        Assert.False(lantern.Tick(1f, 40));
+        Assert.True(lantern.Tick(0.7f, 40));
+        Assert.False(lantern.Tick(0.1f, 40));
+        Assert.False(lantern.Tick(5f, 200));
     }
 
     [Fact]
-    public void Lantern_spirit_heals_every_five_embers()
+    public void Camp_lantern_heals_every_five_embers()
     {
-        var spirit = new LanternSpirit();
+        var lantern = new CampLantern();
 
-        var heals = Enumerable.Range(0, 10).Sum(_ => spirit.CollectEmber());
+        var heals = Enumerable.Range(0, 10).Sum(_ => lantern.CollectEmber());
 
         Assert.Equal(2, heals);
     }

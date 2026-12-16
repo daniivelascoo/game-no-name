@@ -53,23 +53,31 @@ public partial class CrystalsView(CrystalPassive selene) : Node2D
     }
 }
 
-/// <summary>Espíritu de fuego del farol de Ash: sigue al Portador flotando a su lado.</summary>
-public partial class SpiritNode : Node2D
+/// <summary>Farol de campaña de Ash, de hierro forjado, plantado en el suelo con su luz cálida.</summary>
+public partial class LanternNode : Node2D
 {
     private float _t;
 
     public override void _Ready()
     {
-        ZIndex = 7;
-        AddChild(new Sprite2D { Texture = Fx.Orb, Modulate = new Color("FF8A2A"), Scale = new Vector2(0.9f, 0.9f) });
-        AddChild(new PointLight2D { Texture = Fx.Light, Color = new Color("FF9A3A"), Energy = 0.7f, TextureScale = 0.35f });
+        ZIndex = 6;
+        AddChild(new PointLight2D { Texture = Fx.Light, Color = new Color("FF9A3A"), Energy = 0.8f, TextureScale = 0.4f });
     }
 
-    public void Follow(Vector2 hero, float dt)
+    public override void _Process(double delta)
     {
-        _t += dt;
-        var target = hero + new Vector2(MathF.Cos(_t * 1.7f) * 12, -10 + MathF.Sin(_t * 3.1f) * 3);
-        Position = Position.Lerp(target, Math.Min(1, dt * 6));
+        _t += (float)delta;
+        QueueRedraw();
+    }
+
+    public override void _Draw()
+    {
+        var iron = new Color("2A2024");
+        var glow = new Color("FFB04A") with { A = 0.85f + 0.15f * MathF.Sin(_t * 9) };
+        DrawLine(new Vector2(0, 2), new Vector2(0, -6), iron, 1);
+        DrawRect(new Rect2(-3, -13, 6, 7), iron);
+        DrawRect(new Rect2(-2, -12, 4, 5), glow);
+        DrawLine(new Vector2(-2, -14), new Vector2(2, -14), iron, 1);
     }
 }
 

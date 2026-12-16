@@ -40,6 +40,7 @@ public static class AbilityEffects
         ["detona"] = new DetonateMarks(),
         ["colapso"] = new Collapse(),
         ["salvaguarda"] = new Ward(),
+        ["replanta_farol"] = new ReplantLantern(),
     };
 
     public static IAbilityEffect For(string? effect) => effect is null ? Nothing : Table.GetValueOrDefault(effect, Nothing);
@@ -128,7 +129,7 @@ public sealed class Collapse : IAbilityEffect
     public Hit ModifyHit(EnemyNode enemy, Hit hit) => VoidMarks.Detonate(enemy.Model, hit);
 }
 
-/// <summary>Espíritu protector: el siguiente golpe que reciba Ash no le hace daño, y cura medio corazón.</summary>
+/// <summary>Abrigo de brasas: el siguiente golpe que reciba Ash no le hace daño, y cura medio corazón.</summary>
 public sealed class Ward : IAbilityEffect
 {
     public void After(AbilityUse use)
@@ -137,5 +138,14 @@ public sealed class Ward : IAbilityEffect
         use.Arena.Run.Player.Heal(1);
         use.Arena.Room.Effects.AddChild(new ShieldRing(new Color("FF9A3A"), 1.2f));
         use.Arena.Popup("Salvaguarda", use.Arena.Hero.Position + new Vector2(0, -18), new Color("FF9A3A"));
+    }
+}
+
+/// <summary>Luz del farol: Ash vuelve a plantar su farol de campaña a su lado.</summary>
+public sealed class ReplantLantern : IAbilityEffect
+{
+    public void After(AbilityUse use)
+    {
+        if (use.Arena.Passive is CampLanternPassive ash) ash.Plant(use.Arena.Hero.Position);
     }
 }

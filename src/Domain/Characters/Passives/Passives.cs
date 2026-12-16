@@ -97,10 +97,11 @@ public sealed class CrystalGarden
 }
 
 /// <summary>
-/// Espíritu del farol (Ash): ataca solo al enemigo más cercano cada <see cref="AttackEvery"/> segundos y, cada
-/// <see cref="EmbersPerHeal"/> ascuas recogidas, cura medio corazón.
+/// Farol de campaña (Ash): plantado en el suelo, lanza una brasa al enemigo más cercano cada
+/// <see cref="AttackEvery"/> segundos si está a su alcance y, cada <see cref="EmbersPerHeal"/> ascuas recogidas,
+/// cura medio corazón. Es un farol hecho a mano: Lumen es el único compañero mágico (D-043).
 /// </summary>
-public sealed class LanternSpirit
+public sealed class CampLantern
 {
     public const float AttackEvery = 1.6f;
     public const float Range = 90;

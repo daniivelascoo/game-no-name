@@ -9,7 +9,7 @@ public enum AttackShape
     Projectile,
     Nova,
 
-    /// <summary>Sin golpe de área: el efecto lo hace todo (Bastión, Espíritu protector).</summary>
+    /// <summary>Sin golpe de área: el efecto lo hace todo (Bastión, Abrigo de brasas).</summary>
     Self,
 }
 
@@ -48,7 +48,7 @@ public static class AttackVisuals
         ["brasa"] = new(AttackShape.Projectile, 140, 0, 180, false, "Brasa"),
         ["farol_ardiente"] = new(AttackShape.Nova, 40, 180, 0, false, "Farol"),
         ["humo_venenoso"] = new(AttackShape.Projectile, 110, 0, 120, false, "Humo"),
-        ["espiritu_protector"] = new(AttackShape.Self, 0, 0, 0, false, "Espíritu"),
+        ["abrigo_brasas"] = new(AttackShape.Self, 0, 0, 0, false, "Abrigo"),
         ["luz_farol"] = new(AttackShape.Nova, 60, 180, 0, false, "Luz"),
         // Botín (tarea 04)
         ["tajo"] = new(AttackShape.Arc, 24, 65, 0, false, "Tajo"),

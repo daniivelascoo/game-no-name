@@ -52,7 +52,7 @@ public sealed class Player
 
     public void Heal(int halfHearts) => HalfHearts = Math.Min(MaxHalfHearts, HalfHearts + Math.Max(0, halfHearts));
 
-    /// <summary>Salvaguarda (Espíritu protector de Ash): el siguiente golpe no hace daño.</summary>
+    /// <summary>Salvaguarda (Abrigo de brasas de Ash): el siguiente golpe no hace daño.</summary>
     public void GrantWard() => HasWard = true;
 
     public float CooldownLeft(AttackId attack) => _cooldowns.GetValueOrDefault(attack);

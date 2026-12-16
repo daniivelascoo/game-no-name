@@ -47,3 +47,7 @@ Estados: **Vigente** · **Sustituida** · **Propuesta** (pendiente de que la con
 | D-037 | 2026-12-16 | **Bestiario del Bosque en HD-2D**: Fatuo, Escarabajo de obsidiana, Corteza hueca, Jabalí espinoso, Búho rúnico, Oso de musgo y el jefe El Rey Ciervo, con dos soluciones cada uno (GDD §6). Sustituye a Setas, Escarabajos y el Guardián Musgoso. | Vigente |
 | D-038 | 2026-12-16 | El Rey Ciervo mide **unos 50 px**, casi el doble que un Portador. | Vigente |
 | D-039 | 2026-12-16 | **Habilidades base de los cinco Portadores**, sus recursos y sus pasivas en números (GDD §3). Cada Portador empieza solo con sus 4 habilidades; las de Tilo quedan para el botín (tarea 04). | Vigente |
+| D-040 | 2026-12-16 | **Historia: la Llama y la Luz fría**, analogía de la IA sin nombrarla. Compañero **Lumen** (nombre provisional); cuatro actos (antes, aliado, dependencia, reemplazo) ligados al progreso y no a los mundos, para que la historia siga siendo independiente de ellos (GDD §13). | Vigente |
+| D-041 | 2026-12-16 | Lumen quita casillas de habilidad según **cuánto se le pide ayuda**, con una pérdida mínima por historia; se recuperan practicando. | Vigente |
+| D-042 | 2026-12-16 | **Dos finales**: reconciliarse con Lumen (pacto: ayuda sin ocupar casillas) o apagarlo. La reconciliación no es obligatoria. | Vigente |
+| D-043 | 2026-12-16 | El espíritu del farol de Ash pasa a ser un **farol de campaña** hecho a mano: Lumen es el único compañero mágico. | Vigente |

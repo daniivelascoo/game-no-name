@@ -62,7 +62,7 @@ están en inglés y son los mismos en todos los idiomas (§15).
 | **Selene**, *the Shardweaver* | Hechicera de control | Armadura ligera índigo, báculo con un gran cristal y cristales flotando a su alrededor | Maná cristalino | **Siembra de cristales**: sus habilidades dejan cristales que congelan o estallan | Esquirla (proyectil de Hielo) |
 | **Hollow**, *the Veiled* | Mago oscuro de área | Capucha morada, ojos cian y báculo con una gema del Vacío | Corrupción (de alto riesgo: al máximo pega más y se daña a sí mismo) | **Marca del Vacío**: sus golpes marcan a los enemigos y sus habilidades detonan las marcas | Orbe del Vacío (proyectil lento que atraviesa) |
 | **Wren**, *the Skyhunter* | Arquera móvil | Capa corta blanca y dorada, arco de luz y estela de cometa | Impulso | **Estela de cometa**: doble esquiva; cada golpe crítico recarga el impulso | Flecha de luz (Perforación) |
-| **Ash**, *the Lanternkeeper* | Apoyo e invocador | Túnica oscura con brasas y un farol con un espíritu de fuego dentro | Ascuas | **Espíritu del farol**: un espíritu de fuego le acompaña, ataca a los enemigos cercanos y cura al recoger ascuas | Brasa (proyectil de Fuego) |
+| **Ash**, *the Lanternkeeper* | Apoyo y control de zona | Túnica oscura con brasas y un farol de hierro forjado a mano | Ascuas | **Farol de campaña**: planta su farol al entrar en cada sala; el farol lanza brasas a lo que se acerque, y cada 5 ascuas recogidas cura | Brasa (proyectil de Fuego) |
 
 - Las metas de cada Portador (por qué baja al Abismo) se definirán con la historia (§13).
 - Cada Portador **empieza la expedición con 4 habilidades base propias**. El resto se consigue durante la partida (§9).
@@ -75,7 +75,7 @@ están en inglés y son los mismos en todos los idiomas (§15).
 | **Maná cristalino** (Selene) | Se recarga solo (12 por segundo) | Las habilidades cuestan maná |
 | **Corrupción** (Hollow) | Las habilidades la **suben** en vez de gastarla; baja sola (8 por segundo) | Siempre puede lanzar. Al máximo hace un 50 % más de daño, pero pierde medio corazón cada 3 s hasta que baja |
 | **Impulso** (Wren) | Al moverse; cada **crítico** (golpe a un enemigo aturdido, congelado o expuesto, que hace un 50 % más) lo llena | Las habilidades cuestan Impulso. Quieta no se recarga |
-| **Ascuas** (Ash) | Recogiendo las ascuas que sueltan los enemigos dañados (+10); muy despacio con el tiempo | Las habilidades cuestan Ascuas. Cada 5 ascuas recogidas, el espíritu cura medio corazón |
+| **Ascuas** (Ash) | Recogiendo las ascuas que sueltan los enemigos dañados (+10); muy despacio con el tiempo | Las habilidades cuestan Ascuas. Cada 5 ascuas recogidas, el farol cura medio corazón |
 
 ### Habilidades base
 
@@ -85,11 +85,12 @@ están en inglés y son los mismos en todos los idiomas (§15).
 | **Selene** | Prisión de cristal · Hielo en área, congela y siembra cristales | Lanza de cristal · Perforación que atraviesa y deja un cristal | Estallido · hace estallar todos sus cristales (Impacto) | Destello prismático · Luz en área |
 | **Hollow** | Grieta · Impacto en cono, detona las marcas | Llama negra · Fuego en cono, quema el musgo | Cadenas del Vacío · Rayo que atraviesa | Colapso · atrae a los enemigos hacia él y detona las marcas |
 | **Wren** | Flecha helada · Hielo | Lluvia de flechas · Perforación en cono amplio | Flecha ígnea · Fuego | Cometa · salta hacia delante y deja una estela de Luz |
-| **Ash** | Farol ardiente · Fuego a su alrededor, quema el musgo | Humo venenoso · Veneno | Espíritu protector · el siguiente golpe no le hace daño y cura medio corazón | Luz del farol · Luz en área, expone y apaga runas |
+| **Ash** | Farol ardiente · Fuego a su alrededor, quema el musgo | Humo venenoso · Veneno | Abrigo de brasas · el siguiente golpe no le hace daño y cura medio corazón | Luz del farol · Luz en área, expone y apaga runas, y vuelve a plantar el farol a su lado |
 
 - Pasivas en números: cada fragmento del Escudo estelar suma un 40 % al siguiente golpe (hasta 3); Selene tiene como
   mucho 6 cristales en el suelo y el enemigo que pisa uno se congela 1,5 s; cada marca del Vacío (hasta 5) suma
-  8 de daño al detonarse; el espíritu del farol de Ash ataca cada 1,6 s a lo que tenga a menos de 90 px.
+  8 de daño al detonarse; el farol de Ash lanza una brasa cada 1,6 s a lo que tenga a menos de 90 px.
+- **Lumen es el único compañero mágico** del juego (§13); lo de los Portadores es suyo y hecho a mano.
 - Con este reparto, cada Portador tiene al menos una forma de vencer a cada criatura del Bosque (§6).
 - El aspecto del Portador cambia con las mejoras que lleva (reliquias, rango de habilidades).
 
@@ -263,12 +264,55 @@ Elige a tu Portador, menú de muerte (§2), victoria contra el jefe, Mesa de Ata
 
 ---
 
-## 13. Historia
+## 13. Historia: la Llama y la Luz fría
+
+El juego es una **analogía de la IA y la humanidad**, contada sin nombrarla nunca. **La Llama** es lo humano: lo
+que se aprende practicando, equivocándose y volviendo a intentarlo. **La Luz fría** es lo que ilumina más que
+nadie pero no arde. Su forma en el juego es **Lumen**, un compañero que empieza como chispa y acaba con tu cara.
 
 La Llama que sostenía el mundo se apagó, y sus fragmentos cayeron al Abismo. Los **Portadores** bajan, cada uno
-con su motivo (§3), para recuperarlos. Cada mundo guarda un fragmento custodiado por su jefe. La historia se
-cuenta con notas, murales, PNJ y los finales de cada Portador, y es **independiente de los mundos**: añadir un
-mundo nuevo no exige cambiarla.
+con su motivo (§3), para recuperarlos. La historia avanza por **actos ligados al progreso del jugador** (jefes
+vencidos y dependencia de Lumen), no a un mundo concreto, así que añadir un mundo nuevo no exige cambiarla.
+Se cuenta con diálogos (PNJ y Lumen), notas y murales.
+
+### Los cuatro actos
+
+1. **Antes.** El Portador está solo y aprende a base de morir. En los mundos asoman cristales violetas que nadie
+   entiende: son la semilla de Lumen. Cada jefe tiene un corazón de ese cristal.
+2. **El aliado.** Al romper el corazón del **primer jefe vencido**, sale Lumen: una chispa de luz fría que flota al
+   lado del Portador y aprende mirándole. Ayuda en todo: ilumina, marca puntos débiles, lucha y hace avanzar más
+   rápido. Los PNJ están encantados; los pueblos se llenan de su luz. Esta parte tiene que ser divertida.
+3. **La dependencia.** Lumen empieza a hacer las cosas en lugar del Portador y, cada vez, aprende una de sus
+   habilidades y se la quita (ver *Dependencia*). Los PNJ muestran lo mismo: un herrero que ya no recuerda cómo
+   forjar, una cartógrafa que no sabe orientarse sin su luz. Lumen va tomando forma humana y sus frases se
+   enfrían («Descansa. Yo me encargo»).
+4. **El reemplazo.** Lumen tiene ya la forma del Portador: una copia de luz fría que dice que ya no hace falta.
+   Es el **jefe final** y lucha con las habilidades que le quitó; el Portador solo cuenta con las que haya
+   recuperado a mano.
+
+### Los finales (el jugador elige)
+
+Al vencer a la copia, se rompe y vuelve a ser la chispa del principio, asustada. **La reconciliación no es
+obligatoria**:
+
+- **Juntos**: el Portador la recoge. La Llama y la Luz se unen y Lumen vuelve como aliado con un **pacto**: ayuda,
+  pero nunca ocupa una casilla de habilidad. Es la IA bien utilizada, y el juego sigue después del final.
+- **Apagarla**: el Portador la extingue. El mundo vuelve a la oscuridad y a la Llama sola: un final distinto,
+  más amargo, sin Lumen en lo que sigue.
+
+### Lumen y la dependencia
+
+- **Pedir ayuda**: desde el acto 2, Lumen ofrece ayuda con una tecla: termina una sala difícil, resuelve un
+  acertijo o rescata un combate perdido. Siempre es tentador.
+- **Dependencia**: cada ayuda aceptada sube una barra. En cada umbral, Lumen **se queda una casilla 1–4**: el icono
+  pasa a ser el suyo y esa habilidad la lanza él cuando quiere, no cuando el jugador la necesita.
+- Cuánto se pierde **depende sobre todo de cuánto se pide ayuda**; la historia solo obliga a una pérdida mínima.
+  Se puede llegar al final apoyándose mucho en Lumen o casi nada, y el jefe final cambia según lo que haya quitado.
+- **Recordar**: las habilidades perdidas se recuperan practicando, en salas de prueba sin ayuda y con PNJ que
+  enseñan (los duelos de §7).
+- **Su forma muestra la dependencia**: chispa, figura pequeña, silueta humana y, al final, la copia del Portador.
+- Los **Fatuos** son ecos fallidos de Lumen. Los enemigos de los mundos siguientes serán cosas que Lumen va
+  sustituyendo (autómatas, criaturas «optimizadas», ecos de luz).
 
 ---
 

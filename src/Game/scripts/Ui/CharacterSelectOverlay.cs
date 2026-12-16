@@ -102,7 +102,7 @@ public partial class CharacterSelectOverlay(IReadOnlyList<CharacterClass> charac
         CharacterRole.Control => "Hechicera de control",
         CharacterRole.AreaMage => "Mago oscuro de área",
         CharacterRole.Archer => "Arquera móvil",
-        CharacterRole.Support => "Apoyo e invocador",
+        CharacterRole.Support => "Apoyo y control de zona",
         _ => "",
     };
 
