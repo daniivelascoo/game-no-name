@@ -76,7 +76,7 @@ public class PortadorTests
         meter.Tick(5);
         Assert.Equal(0, meter.Value);
         meter.OnMoved(100);
-        Assert.Equal(12, meter.Value, 3);
+        Assert.Equal(12f, meter.Value, 0.001f);
         meter.OnDealtHit(critical: true);
         Assert.Equal(100, meter.Value);
     }
@@ -111,7 +111,7 @@ public class PortadorTests
         shield.Raise(2);
         Assert.True(shield.TryAbsorb());
         Assert.True(shield.TryAbsorb());
-        Assert.Equal(1.8f, shield.ConsumeBonus(), 3);
+        Assert.Equal(1.8f, shield.ConsumeBonus(), 0.001f);
         Assert.Equal(1f, shield.ConsumeBonus());
         shield.Tick(2.1f);
         Assert.False(shield.IsRaised);
