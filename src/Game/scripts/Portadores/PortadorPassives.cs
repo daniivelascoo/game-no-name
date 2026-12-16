@@ -74,7 +74,7 @@ public sealed class StarShieldPassive : IPortadorPassive
     {
         if (!Shield.TryAbsorb()) return false;
         arena.Run.Player.Resource.OnProjectileAbsorbed();
-        arena.Popup($"Fragmento {Shield.Shards}", arena.Hero.Position + new Vector2(0, -18), new Color("6AE8FF"));
+        arena.Popup(Loc.T("SHARD", Shield.Shards), arena.Hero.Position + new Vector2(0, -18), new Color("6AE8FF"));
         return true;
     }
 }
@@ -96,7 +96,7 @@ public sealed class CrystalPassive : IPortadorPassive
         {
             if (enemy.Model.IsDefeated) continue;
             if (Garden.Trigger(enemy.Model, enemy.Position.ToVec(), enemy.Radius) is not null)
-                arena.Popup("¡Congelado!", enemy.Position + new Vector2(0, -enemy.Radius - 10), UiStyle.For(DamageType.Frost));
+                arena.Popup(Loc.T("COMBO_FROZEN"), enemy.Position + new Vector2(0, -enemy.Radius - 10), UiStyle.For(DamageType.Frost));
         }
     }
 }
@@ -126,7 +126,7 @@ public sealed class CampLanternPassive : IPortadorPassive
     public const int HitsPerEmber = 2;
 
     private static readonly AttackDefinition LanternBolt = new(
-        new AttackId("brasa"), "Farol de campaña", DamageType.Fire, 5, 2, 0, TimeSpan.Zero);
+        new AttackId("brasa"), "ATTACK_BRASA", DamageType.Fire, 5, 2, 0, TimeSpan.Zero);
 
     private readonly CampLantern _lantern = new();
     private LanternNode? _node;

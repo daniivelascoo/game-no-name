@@ -84,7 +84,7 @@ public partial class Hud : Control
 
         if (SanctuaryHold > 0)
         {
-            DrawString(font, new Vector2(168, Screen.Height - 56), "Al Santuario...", HorizontalAlignment.Left, -1, 8, UiStyle.Gold);
+            DrawString(font, new Vector2(168, Screen.Height - 56), Loc.T("HUD_TO_SANCTUARY"), HorizontalAlignment.Left, -1, 8, UiStyle.Gold);
             DrawRect(new Rect2(168, Screen.Height - 52, 144, 3), new Color(0.04f, 0.03f, 0.06f));
             DrawRect(new Rect2(168, Screen.Height - 52, 144 * SanctuaryHold, 3), UiStyle.Gold);
         }

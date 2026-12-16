@@ -1,6 +1,9 @@
 namespace LaUltimaLlama.Domain.Shared;
 
-/// <summary>Resultado de una operación que puede fallar por una regla del juego (no por un error del programa).</summary>
+/// <summary>
+/// Resultado de una operación que puede fallar por una regla del juego (no por un error del programa).
+/// Si el jugador va a ver el error, <see cref="Error"/> es una clave de traducción (GDD §15), como ERROR_TOO_MANY.
+/// </summary>
 public readonly record struct Result
 {
     private Result(bool ok, string? error) { IsSuccess = ok; Error = error; }

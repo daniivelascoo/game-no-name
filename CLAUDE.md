@@ -25,6 +25,9 @@ traducción (ES, EN, PT, FR; GDD §15), nunca escritos en el código.
   para eso.
 - Si cambias un record de `Application/Saves`, sube la versión y añade la migración con su prueba.
 - Cada regla y cada caso de uso nuevos llegan con pruebas xUnit.
+- Texto visible = **clave** en los cuatro `src/Game/i18n/<idioma>.po` (es, en, pt, fr) y `Loc.T("CLAVE")` en Godot.
+  Los datos (nombres de enemigos, habilidades, salas) y los errores que ve el jugador también son claves.
+  `TranslationTests` falla si falta una clave en algún idioma.
 
 ## Comandos
 

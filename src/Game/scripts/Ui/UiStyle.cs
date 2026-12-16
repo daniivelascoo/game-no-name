@@ -55,29 +55,9 @@ public static class UiStyle
         _ => Ink,
     };
 
-    public static string Name(DamageType type) => type switch
-    {
-        DamageType.Slash => "Corte",
-        DamageType.Impact => "Impacto",
-        DamageType.Pierce => "Perforación",
-        DamageType.Fire => "Fuego",
-        DamageType.Frost => "Escarcha",
-        DamageType.Lightning => "Rayo",
-        DamageType.Light => "Luz",
-        DamageType.Poison => "Veneno",
-        _ => type.ToString(),
-    };
+    public static string Name(DamageType type) => Loc.T($"DAMAGE_{type switch { DamageType.Slash => "SLASH", DamageType.Impact => "IMPACT", DamageType.Pierce => "PIERCE", DamageType.Fire => "FIRE", DamageType.Frost => "FROST", DamageType.Lightning => "LIGHTNING", DamageType.Light => "LIGHT", _ => "POISON" }}");
 
-    public static string Name(ComboKind combo) => combo switch
-    {
-        ComboKind.Electrocuted => "¡Electrocutado!",
-        ComboKind.Frozen => "¡Congelado!",
-        ComboKind.Shattered => "¡Hecho añicos!",
-        ComboKind.Explosion => "¡Explosión!",
-        ComboKind.Brittle => "¡Quebradizo!",
-        ComboKind.Exposed => "¡Expuesto!",
-        _ => combo.ToString(),
-    };
+    public static string Name(ComboKind combo) => Loc.T($"COMBO_{combo.ToString().ToUpperInvariant()}");
 
     /// <summary>Estilo de la etiqueta de nivel según la forma: gris, dorada o roja.</summary>
     public static (Color Fill, Color Border, Color Text) Tier(int formIndex) => formIndex switch

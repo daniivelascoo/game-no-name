@@ -61,7 +61,7 @@ public sealed class Expedition
 
     public Result<DeathSummary> Die(string killedBy, int killerLevel, DateTimeOffset at)
     {
-        if (State == ExpeditionState.Ended) return Result<DeathSummary>.Fail("La expedición ya ha terminado.");
+        if (State == ExpeditionState.Ended) return Result<DeathSummary>.Fail("ERROR_EXPEDITION_ENDED");
         State = ExpeditionState.Ended;
         return Result<DeathSummary>.Ok(new DeathSummary(
             Number, Character, World, CurrentRoom, at - StartedAt,

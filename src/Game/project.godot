@@ -33,3 +33,8 @@ renderer/rendering_method.mobile="gl_compatibility"
 textures/canvas_textures/default_texture_filter=0
 2d/snap/snap_2d_transforms_to_pixel=true
 environment/defaults/default_clear_color=Color(0.055, 0.118, 0.094, 1)
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://i18n/es.po", "res://i18n/en.po", "res://i18n/pt.po", "res://i18n/fr.po")
+locale/fallback="en"

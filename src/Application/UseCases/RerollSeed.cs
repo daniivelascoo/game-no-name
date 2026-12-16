@@ -13,9 +13,9 @@ public sealed class RerollSeed(ISaveRepository saves, ISeedSource seeds)
     {
         var order = await saves.LoadOrderAsync(ct);
         if (!order.Tickets.Any(t => !t.Consumed))
-            return Result<int>.Fail("Reiniciar la semilla requiere reavivar la llama.");
+            return Result<int>.Fail("ERROR_REROLL_NEEDS_PAYMENT");
         if (await saves.LoadExpeditionAsync(ct) is not null)
-            return Result<int>.Fail("Solo se puede reiniciar la semilla tras morir.");
+            return Result<int>.Fail("ERROR_REROLL_ONLY_AFTER_DEATH");
 
         var seed = seeds.NewSeed();
         while (seed == order.Seed) seed = seeds.NewSeed();

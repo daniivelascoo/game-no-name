@@ -24,8 +24,8 @@ public sealed class Loadout
     /// <summary>Equipa un ataque aprendido en un hueco. Si ya estaba en otro, intercambia los dos huecos.</summary>
     public Result Equip(int slot, AttackId attack, IReadOnlySet<AttackId> learned)
     {
-        if (slot is < 0 or >= ActiveSlots) return Result.Fail($"El hueco {slot + 1} no existe.");
-        if (!learned.Contains(attack)) return Result.Fail("Ese ataque todavía no está aprendido.");
+        if (slot is < 0 or >= ActiveSlots) return Result.Fail("ERROR_SLOT_MISSING");
+        if (!learned.Contains(attack)) return Result.Fail("ERROR_ATTACK_NOT_LEARNED");
 
         var current = Array.IndexOf(_active, attack);
         if (current >= 0) _active[current] = _active[slot];
@@ -40,18 +40,18 @@ public sealed class Loadout
 
     public Result SetUltimate(AttackId attack, IReadOnlySet<AttackId> learnedUltimates)
     {
-        if (!learnedUltimates.Contains(attack)) return Result.Fail("Ese definitivo todavía no está aprendido.");
+        if (!learnedUltimates.Contains(attack)) return Result.Fail("ERROR_ULTIMATE_NOT_LEARNED");
         Ultimate = attack;
         return Result.Ok();
     }
 
-    public Result SetRelics(IReadOnlyList<string> relics) => Fill(_relics, relics, RelicSlots, "reliquias");
+    public Result SetRelics(IReadOnlyList<string> relics) => Fill(_relics, relics, RelicSlots);
 
-    public Result SetPotions(IReadOnlyList<string> potions) => Fill(_potions, potions, PotionSlots, "pociones");
+    public Result SetPotions(IReadOnlyList<string> potions) => Fill(_potions, potions, PotionSlots);
 
-    private static Result Fill(List<string> target, IReadOnlyList<string> items, int max, string what)
+    private static Result Fill(List<string> target, IReadOnlyList<string> items, int max)
     {
-        if (items.Count > max) return Result.Fail($"Solo caben {max} {what}.");
+        if (items.Count > max) return Result.Fail("ERROR_TOO_MANY");
         target.Clear();
         target.AddRange(items);
         return Result.Ok();

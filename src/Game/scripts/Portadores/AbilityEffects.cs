@@ -98,7 +98,7 @@ public sealed class BurstCrystals : IAbilityEffect
     {
         if (use.Arena.Passive is not CrystalPassive selene) return;
         var crystals = selene.Garden.BurstAll();
-        if (crystals.Count == 0) use.Arena.Popup("Sin cristales", use.Arena.Hero.Position + new Vector2(0, -18), UiStyle.Muted);
+        if (crystals.Count == 0) use.Arena.Popup(Loc.T("NO_CRYSTALS"), use.Arena.Hero.Position + new Vector2(0, -18), UiStyle.Muted);
         foreach (var crystal in crystals)
             use.Arena.StrikeArea(crystal.ToGodot(), CrystalGarden.BurstRadius, use.Hit, UiStyle.For(DamageType.Frost));
     }
@@ -137,7 +137,7 @@ public sealed class Ward : IAbilityEffect
         use.Arena.Run.Player.GrantWard();
         use.Arena.Run.Player.Heal(1);
         use.Arena.Room.Effects.AddChild(new ShieldRing(new Color("FF9A3A"), 1.2f));
-        use.Arena.Popup("Salvaguarda", use.Arena.Hero.Position + new Vector2(0, -18), new Color("FF9A3A"));
+        use.Arena.Popup(Loc.T("WARD"), use.Arena.Hero.Position + new Vector2(0, -18), new Color("FF9A3A"));
     }
 }
 

@@ -1,0 +1,575 @@
+# La Última Llama · textos del juego (GDD §15). Un archivo por idioma; las claves son las mismas en todos.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en\n"
+
+msgid "SELECT_TITLE"
+msgstr "Choose your Bearer"
+
+msgid "SELECT_SEED_NEW"
+msgstr "New seed"
+
+msgid "SELECT_SEED"
+msgstr "Seed {0}"
+
+msgid "SELECT_START"
+msgstr "[E] Start expedition"
+
+msgid "ROLE_TANK"
+msgstr "Tank"
+
+msgid "ROLE_CONTROL"
+msgstr "Control sorceress"
+
+msgid "ROLE_AREAMAGE"
+msgstr "Dark area mage"
+
+msgid "ROLE_ARCHER"
+msgstr "Mobile archer"
+
+msgid "ROLE_SUPPORT"
+msgstr "Support and zone control"
+
+msgid "STATUS_LIGHTING"
+msgstr "Lighting the lantern..."
+
+msgid "STATUS_STORE"
+msgstr "Connecting to the store..."
+
+msgid "RESOURCE_EGIDA"
+msgstr "Bulwark"
+
+msgid "RESOURCE_MANA_CRISTALINO"
+msgstr "Crystal mana"
+
+msgid "RESOURCE_CORRUPCION"
+msgstr "Corruption"
+
+msgid "RESOURCE_IMPULSO"
+msgstr "Momentum"
+
+msgid "RESOURCE_ASCUAS"
+msgstr "Embers"
+
+msgid "NO_RESOURCE"
+msgstr "No {0}"
+
+msgid "PASSIVE_ESCUDO_ESTELAR"
+msgstr "Star shield: Bastion absorbs projectiles; each one empowers the next strike."
+
+msgid "PASSIVE_SIEMBRA_CRISTALES"
+msgstr "Crystal sowing: her abilities leave crystals that freeze or burst."
+
+msgid "PASSIVE_MARCA_VACIO"
+msgstr "Void mark: his hits mark foes and his abilities detonate the marks. At full Corruption he hits harder and hurts himself."
+
+msgid "PASSIVE_ESTELA_COMETA"
+msgstr "Comet trail: double dodge; every critical refills Momentum."
+
+msgid "PASSIVE_FAROL_CAMPANA"
+msgstr "Camp lantern: she plants her lantern in every room; it shoots embers and heals as she gathers them."
+
+msgid "ATTACK_TAJO_LUZ"
+msgstr "Light Slash"
+
+msgid "ATTACK_GOLPE_ESCUDO"
+msgstr "Shield Bash"
+
+msgid "ATTACK_EMBESTIDA_ESTELAR"
+msgstr "Star Charge"
+
+msgid "ATTACK_JUICIO_ESTELAR"
+msgstr "Star Judgment"
+
+msgid "ATTACK_BASTION"
+msgstr "Bastion"
+
+msgid "ATTACK_ESQUIRLA"
+msgstr "Shard"
+
+msgid "ATTACK_PRISION_CRISTAL"
+msgstr "Crystal Prison"
+
+msgid "ATTACK_LANZA_CRISTAL"
+msgstr "Crystal Lance"
+
+msgid "ATTACK_ESTALLIDO"
+msgstr "Shatterburst"
+
+msgid "ATTACK_DESTELLO_PRISMATICO"
+msgstr "Prismatic Flash"
+
+msgid "ATTACK_ORBE_VACIO"
+msgstr "Void Orb"
+
+msgid "ATTACK_GRIETA"
+msgstr "Rift"
+
+msgid "ATTACK_LLAMA_NEGRA"
+msgstr "Black Flame"
+
+msgid "ATTACK_CADENAS_VACIO"
+msgstr "Void Chains"
+
+msgid "ATTACK_COLAPSO"
+msgstr "Collapse"
+
+msgid "ATTACK_FLECHA_LUZ"
+msgstr "Light Arrow"
+
+msgid "ATTACK_FLECHA_HELADA"
+msgstr "Frost Arrow"
+
+msgid "ATTACK_LLUVIA_FLECHAS"
+msgstr "Arrow Rain"
+
+msgid "ATTACK_FLECHA_IGNEA"
+msgstr "Fire Arrow"
+
+msgid "ATTACK_COMETA"
+msgstr "Comet"
+
+msgid "ATTACK_BRASA"
+msgstr "Ember"
+
+msgid "ATTACK_FAROL_ARDIENTE"
+msgstr "Burning Lantern"
+
+msgid "ATTACK_HUMO_VENENOSO"
+msgstr "Poison Smoke"
+
+msgid "ATTACK_ABRIGO_BRASAS"
+msgstr "Ember Cloak"
+
+msgid "ATTACK_LUZ_FAROL"
+msgstr "Lantern Light"
+
+msgid "ATTACK_TAJO"
+msgstr "Lantern Slash"
+
+msgid "ATTACK_VOLTEO"
+msgstr "Upheaval"
+
+msgid "ATTACK_LANZA_LUZ"
+msgstr "Light Spear"
+
+msgid "ATTACK_LLAMARADA"
+msgstr "Blaze"
+
+msgid "ATTACK_VENTISCA"
+msgstr "Short Blizzard"
+
+msgid "ATTACK_CHISPA"
+msgstr "Chain Spark"
+
+msgid "ATTACK_DESTELLO"
+msgstr "Flash"
+
+msgid "ATTACK_ESPORAS"
+msgstr "Spore Flask"
+
+msgid "ATTACK_RAICES"
+msgstr "Snaring Roots"
+
+msgid "ATTACK_MAREA"
+msgstr "Tide"
+
+msgid "UNLOCK_REY_CIERVO"
+msgstr "Defeat the Stag King"
+
+msgid "UNLOCK_SACERDOTISA"
+msgstr "Defeat the Drowned Priestess"
+
+msgid "ENEMY_FATUO_1"
+msgstr "Wisp"
+
+msgid "ENEMY_FATUO_2"
+msgstr "Ravenous Wisp"
+
+msgid "ENEMY_FATUO_3"
+msgstr "Abyssal Wisp"
+
+msgid "ENEMY_ESCARABAJO_1"
+msgstr "Obsidian Beetle"
+
+msgid "ENEMY_ESCARABAJO_2"
+msgstr "Crystal Beetle"
+
+msgid "ENEMY_ESCARABAJO_3"
+msgstr "Crowned Beetle"
+
+msgid "ENEMY_CORTEZA_1"
+msgstr "Hollow Bark"
+
+msgid "ENEMY_CORTEZA_2"
+msgstr "Gnarled Bark"
+
+msgid "ENEMY_CORTEZA_3"
+msgstr "Ancient Bark"
+
+msgid "ENEMY_JABALI_1"
+msgstr "Thorny Boar"
+
+msgid "ENEMY_JABALI_2"
+msgstr "Quartz Boar"
+
+msgid "ENEMY_JABALI_3"
+msgstr "Voidtusk Boar"
+
+msgid "ENEMY_BUHO_1"
+msgstr "Rune Owl"
+
+msgid "ENEMY_BUHO_2"
+msgstr "Watcher Owl"
+
+msgid "ENEMY_BUHO_3"
+msgstr "Great Rune Owl"
+
+msgid "ENEMY_OSO_1"
+msgstr "Moss Bear"
+
+msgid "ENEMY_OSO_2"
+msgstr "Crystal Bear"
+
+msgid "ENEMY_OSO_3"
+msgstr "Abyssal Bear"
+
+msgid "ENEMY_REY_CIERVO"
+msgstr "The Stag King"
+
+msgid "FAMILY_FATUOS"
+msgstr "Wisps"
+
+msgid "FAMILY_ESCARABAJOS"
+msgstr "Beetles"
+
+msgid "FAMILY_CORTEZAS"
+msgstr "Barks"
+
+msgid "FAMILY_JABALIES"
+msgstr "Boars"
+
+msgid "FAMILY_BUHOS"
+msgstr "Owls"
+
+msgid "FAMILY_OSOS"
+msgstr "Bears"
+
+msgid "FAMILY_REY_CIERVO"
+msgstr "The Stag King"
+
+msgid "LEVEL_SHORT"
+msgstr "Lv{0}"
+
+msgid "WORLD_BOSQUE"
+msgstr "Gloomwood"
+
+msgid "ROOM_SANTUARIO_BOSQUE"
+msgstr "The Root Hut"
+
+msgid "ROOM_ANILLO"
+msgstr "Old Oak Ring"
+
+msgid "ROOM_ARENA_GUARDIAN"
+msgstr "Rune Clearing"
+
+msgid "ROOM_BIFURCACION"
+msgstr "Root Fork"
+
+msgid "ROOM_CLARO_ROCAS"
+msgstr "Mossy Scree"
+
+msgid "ROOM_CODO"
+msgstr "Elbow Path"
+
+msgid "ROOM_CRUCE"
+msgstr "Crossroads"
+
+msgid "ROOM_DIAMANTE"
+msgstr "Diamond Clearing"
+
+msgid "ROOM_ELE"
+msgstr "Fern Bend"
+
+msgid "ROOM_ESTANQUE"
+msgstr "Lily Pond"
+
+msgid "ROOM_INICIO_CLARO"
+msgstr "Lantern Clearing"
+
+msgid "ROOM_MUSGO"
+msgstr "Moss Hollow"
+
+msgid "ROOM_SENDERO"
+msgstr "Narrow Path"
+
+msgid "ROOM_TESORO"
+msgstr "Chest Nook"
+
+msgid "SANCTUARY_BANNER"
+msgstr "Sanctuary: {0}"
+
+msgid "ROOM_CLEARED"
+msgstr "Room cleared"
+
+msgid "PROMPT_MESA"
+msgstr "[E] Attack Table"
+
+msgid "PROMPT_BACK"
+msgstr "[F] Back"
+
+msgid "PROMPT_CHEST"
+msgstr "[E] Open the chest"
+
+msgid "CHEST_REWARD"
+msgstr "+ Hearts and resource"
+
+msgid "REFLECTED"
+msgstr "Reflected"
+
+msgid "IMMATERIAL"
+msgstr "Immaterial"
+
+msgid "GUARD_BROKEN"
+msgstr "Guard broken!"
+
+msgid "CRITICAL"
+msgstr "Critical!"
+
+msgid "BLOCKED"
+msgstr "Blocked!"
+
+msgid "RUNE_OFF"
+msgstr "RUNE OUT!"
+
+msgid "BOSS_RUNES"
+msgstr "The runes ignite!"
+
+msgid "BOSS_HEART"
+msgstr "The Stag King's heart lies bare!"
+
+msgid "SHARD"
+msgstr "Shard {0}"
+
+msgid "NO_CRYSTALS"
+msgstr "No crystals"
+
+msgid "WARD"
+msgstr "Ward"
+
+msgid "HUD_TO_SANCTUARY"
+msgstr "To the Sanctuary..."
+
+msgid "DAMAGE_SLASH"
+msgstr "Slash"
+
+msgid "DAMAGE_IMPACT"
+msgstr "Impact"
+
+msgid "DAMAGE_PIERCE"
+msgstr "Pierce"
+
+msgid "DAMAGE_FIRE"
+msgstr "Fire"
+
+msgid "DAMAGE_FROST"
+msgstr "Frost"
+
+msgid "DAMAGE_LIGHTNING"
+msgstr "Lightning"
+
+msgid "DAMAGE_LIGHT"
+msgstr "Light"
+
+msgid "DAMAGE_POISON"
+msgstr "Poison"
+
+msgid "COMBO_ELECTROCUTED"
+msgstr "Electrocuted!"
+
+msgid "COMBO_FROZEN"
+msgstr "Frozen!"
+
+msgid "COMBO_SHATTERED"
+msgstr "Shattered!"
+
+msgid "COMBO_EXPLOSION"
+msgstr "Explosion!"
+
+msgid "COMBO_BRITTLE"
+msgstr "Brittle!"
+
+msgid "COMBO_EXPOSED"
+msgstr "Exposed!"
+
+msgid "HINT_FATUO_1"
+msgstr "Hint: kill it from afar."
+
+msgid "HINT_FATUO_2"
+msgstr "Hint: Frost snuffs it out, no burst."
+
+msgid "HINT_ESCARABAJO_1"
+msgstr "Hint: flip it with Impact."
+
+msgid "HINT_ESCARABAJO_2"
+msgstr "Hint: Poison eats through its shell."
+
+msgid "HINT_CORTEZA_1"
+msgstr "Hint: circle it, strike from behind."
+
+msgid "HINT_CORTEZA_2"
+msgstr "Hint: Fire burns its shield."
+
+msgid "HINT_JABALI_1"
+msgstr "Hint: dodge and let it crash."
+
+msgid "HINT_JABALI_2"
+msgstr "Hint: stop it with Frost or Impact."
+
+msgid "HINT_BUHO_1"
+msgstr "Hint: it reflects magic; use blows."
+
+msgid "HINT_BUHO_2"
+msgstr "Hint: Light dims its runes."
+
+msgid "HINT_OSO_1"
+msgstr "Hint: burn the moss with Fire."
+
+msgid "HINT_OSO_2"
+msgstr "Hint: lure it off the moss, use Light."
+
+msgid "HINT_REY_CIERVO_1"
+msgstr "Hint: shoot out its runes."
+
+msgid "HINT_REY_CIERVO_2"
+msgstr "Hint: hit its heart as it charges."
+
+msgid "DEATH_START_NEW"
+msgstr "Start · new seed"
+
+msgid "DEATH_RETRY"
+msgstr "Retry · same seed {0}"
+
+msgid "DEATH_REROLL"
+msgstr "Reset seed · new map"
+
+msgid "PAY_ALREADY"
+msgstr "already paid"
+
+msgid "PAY_REKINDLE"
+msgstr "[E] Rekindle the flame · {0}"
+
+msgid "FLAME_OUT"
+msgstr "The flame is out"
+
+msgid "FLAME_KEEP"
+msgstr "What you learned stays with you."
+
+msgid "DEATH_TITLE"
+msgstr "Your lantern has gone out"
+
+msgid "DEATH_ROOM"
+msgstr "Room {0} · Expedition {1}"
+
+msgid "DEATH_TIME"
+msgstr "Time  {0}"
+
+msgid "DEATH_ENEMIES"
+msgstr "Enemies  {0}"
+
+msgid "DEATH_ROOMS"
+msgstr "Rooms  {0}"
+
+msgid "DEATH_GUARDS"
+msgstr "Guards  {0}"
+
+msgid "DEATH_KILLED_BY"
+msgstr "Defeated by"
+
+msgid "DEATH_KILLER"
+msgstr "{0} · Lv {1}"
+
+msgid "DEATH_KEEP"
+msgstr "You keep everything you learned."
+
+msgid "VICTORY_FRAGMENT"
+msgstr "A shard of the Flame recovered!"
+
+msgid "VICTORY_BOSS_REST"
+msgstr "The Stag King rests at last."
+
+msgid "VICTORY_END"
+msgstr "End of {0} (test version)"
+
+msgid "VICTORY_CONTINUE"
+msgstr "[E] Keep exploring"
+
+msgid "MESA_TITLE"
+msgstr "Attack Table"
+
+msgid "MESA_HELP"
+msgstr "A/D slot  W/S attack  E equip"
+
+msgid "MESA_ALL_COVERED"
+msgstr "You cover the Forest's known weaknesses."
+
+msgid "ADVICE_NO_IMPACT"
+msgstr "No Impact: you can't flip Beetles or stop Boars."
+
+msgid "ADVICE_NO_FIRE"
+msgstr "No Fire: Bears heal on moss and Barks will block you."
+
+msgid "ADVICE_NO_LIGHT"
+msgstr "No Light: Rune Owls will reflect your magic."
+
+msgid "ERROR_UNKNOWN_BEARER"
+msgstr "That Bearer doesn't exist."
+
+msgid "ERROR_NEED_REKINDLE"
+msgstr "Rekindle the flame to start another expedition."
+
+msgid "ERROR_TICKET_INVALID"
+msgstr "The ticket isn't valid."
+
+msgid "ERROR_PURCHASE_CANCELLED"
+msgstr "Purchase cancelled."
+
+msgid "ERROR_PURCHASE_PENDING"
+msgstr "The store is processing the payment."
+
+msgid "ERROR_PURCHASE_FAILED"
+msgstr "The purchase could not be completed."
+
+msgid "ERROR_PAYMENT_INCOMPLETE"
+msgstr "The payment was not completed."
+
+msgid "ERROR_RECEIPT_INVALID"
+msgstr "The receipt isn't valid."
+
+msgid "ERROR_RECEIPT_EMPTY"
+msgstr "Empty receipt."
+
+msgid "ERROR_RECEIPT_USED"
+msgstr "This receipt was already used."
+
+msgid "ERROR_REROLL_NEEDS_PAYMENT"
+msgstr "Resetting the seed requires rekindling the flame."
+
+msgid "ERROR_REROLL_ONLY_AFTER_DEATH"
+msgstr "You can only reset the seed after dying."
+
+msgid "ERROR_SLOT_MISSING"
+msgstr "That slot doesn't exist."
+
+msgid "ERROR_ATTACK_NOT_LEARNED"
+msgstr "You haven't learned that attack yet."
+
+msgid "ERROR_ULTIMATE_NOT_LEARNED"
+msgstr "You haven't learned that ultimate yet."
+
+msgid "ERROR_TOO_MANY"
+msgstr "No room for more."
+
+msgid "ERROR_EXPEDITION_ENDED"
+msgstr "The expedition has already ended."

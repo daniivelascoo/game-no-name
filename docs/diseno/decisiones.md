@@ -51,3 +51,4 @@ Estados: **Vigente** · **Sustituida** · **Propuesta** (pendiente de que la con
 | D-041 | 2026-12-16 | Lumen quita casillas de habilidad según **cuánto se le pide ayuda**, con una pérdida mínima por historia; se recuperan practicando. | Vigente |
 | D-042 | 2026-12-16 | **Dos finales**: reconciliarse con Lumen (pacto: ayuda sin ocupar casillas) o apagarlo. La reconciliación no es obligatoria. | Vigente |
 | D-043 | 2026-12-16 | El espíritu del farol de Ash pasa a ser un **farol de campaña** hecho a mano: Lumen es el único compañero mágico. | Vigente |
+| D-044 | 2026-12-16 | Traducciones en **un archivo .po por idioma** con claves comunes; idioma por defecto el del sistema (o inglés); selector en los ajustes de la pausa. | Vigente |

@@ -353,3 +353,9 @@ Referencia: `tools/concepto3d` (escenas `hd2d` y `grupo`, `ANCHO=1920 RES=480 CA
 - Los nombres y títulos de los Portadores son los mismos en todos los idiomas (Aegis, *the Starbound*…). Los
   nombres de los enemigos, objetos y lugares se traducen.
 - La interfaz tiene que caber con el texto más largo de los cuatro idiomas (normalmente el francés o el portugués).
+- Los textos están en `src/Game/i18n/<idioma>.po` (es, en, pt, fr), con las **mismas claves** en todos
+  (`ENEMY_FATUO_1`, `ATTACK_GRIETA`, `ERROR_TOO_MANY`…). El contenido y los errores que ve el jugador guardan la
+  clave, nunca la frase.
+- Al empezar, el juego usa el **idioma del sistema** si es uno de los cuatro y, si no, el inglés. El selector de
+  idioma estará en los ajustes del menú de pausa (tarea 03).
+- En inglés, los Portadores son *Bearers*.
