@@ -46,25 +46,33 @@ content/worlds/     Salas .room y el contenido de cada mundo.
 art/                Sprites, iconos, héroes, fx, ui y fuentes (tools/art).
 shaders/            pixel_art.gdshader: filtro de pixel art del escenario 3D.
 scripts/Boot/       InputSetup (acciones) y DevCapture (opciones de desarrollo).
-scripts/World/      GameRoot (flujo de partida), RoomView, RunState, Hd2dView y RoomMeshes (presentación HD-2D), TileAtlas y SpriteSheets.
+scripts/World/      GameRoot (flujo de partida), RoomView, RunState, World3DView y RoomMeshes (presentación 3D), TileAtlas y SpriteSheets.
+scripts/Render3D/   MaterialLibrary (materiales PBR por nombre), ModelLibrary y ActorModel (modelos con esqueleto),
+                    PlanarReflection (agua) y ColorGrade (LUT).
+scripts/Audio/      Sfx (efectos de sonido y ambiente).
 scripts/Actors/     PlayerNode y EnemyNode.
 scripts/Combat/     AttackVisuals y efectos de combate.
 scripts/Ui/         HUD, pantallas superpuestas, selección de Portador, mira y estilo.
 ```
 
-## Presentación HD-2D
+## Presentación 3D (D-046)
 
-La lógica del juego (salas, colisiones, IA y efectos) sigue en 2D, en píxeles, dentro de `Hd2dView.Play`, una
-SubViewport que no se ve directamente. `Hd2dView` la enseña en tres capas:
+La lógica del juego (salas, colisiones, IA y efectos) sigue en 2D, en píxeles, dentro de `World3DView.Play`, una
+SubViewport que no se ve directamente. `World3DView` la enseña así (render Forward+):
 
-1. **Escenario 3D** (`RoomMeshes`, construido a partir de las casillas de la sala), renderizado a 480×270 y pasado
-   por `shaders/pixel_art.gdshader`.
-2. **Efectos en el suelo**: la imagen de `Play` proyectada sobre un plano en el suelo 3D, en otra vista sin filtro.
-3. **Sprites**: los dibujos de cada actor (sprite, barras y avisos) se llevan a una capa 2D y se colocan cada fotograma
-   en la posición proyectada de sus pies, nítidos y ordenados por Y.
+1. **Escenario 3D** (`RoomMeshes`, a partir de las casillas de la sala): suelo (`ground.gdshader`), piezas de
+   `art/models/props` repetidas con MultiMesh, agua con reflejo planar, runas, cofres y zarzas. Materiales de
+   `MaterialLibrary` (sombreador `weathered_pbr` con desgaste procedural).
+2. **Actores**: cada `IModelActor` (Portador y enemigos) tiene su `ActorModel` con esqueleto, que lo sigue, mira hacia
+   donde mira y reproduce idle/walk y las acciones (attack, cast, hurt, death). El cuerpo 2D se oculta.
+3. **Luz y posproceso**: luna direccional con sombras, farol del Portador, SSR, SSAO, sonda de reflejos, bloom,
+   niebla volumétrica y gradación de color (`ColorGrade`). Las copas se aclaran alrededor del Portador.
+4. **Efectos en el suelo**: la imagen de `Play` proyectada sobre un plano en el suelo, en otra vista.
+5. **Pantalla**: barras, niveles y avisos de cada actor en una capa 2D, en la posición proyectada de sus pies.
 
-Escala: 1 casilla (16 px) = 1 unidad 3D. `ToWorld`, `ToScreen` y `ToPlay` convierten entre el mundo 2D, el 3D y la
-pantalla; el ratón apunta con un rayo desde la cámara hasta el suelo.
+La escena 3D se pinta a la resolución de la ventana; la interfaz se diseña a 480×270 y se escala (stretch
+`canvas_items`). Escala: 1 casilla (16 px) = 1 unidad 3D. `ToWorld`, `ToScreen` y `ToPlay` convierten entre el mundo
+2D, el 3D y la pantalla; el ratón apunta con un rayo desde la cámara hasta el suelo.
 
 ## Guardado
 

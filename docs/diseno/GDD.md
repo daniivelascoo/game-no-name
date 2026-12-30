@@ -327,33 +327,45 @@ obligatoria**:
 
 ---
 
-## 14. Estilo visual: HD-2D
+## 14. Estilo visual: 3D realista de fantasía oscura
 
-Referencia: `tools/concepto3d` (escenas `hd2d` y `grupo`, `ANCHO=1920 RES=480 CAM=0.82`) y los sprites de
-`tools/art/heroes.py`, del 16-12-2026.
+Sustituye al HD-2D (D-046, 30-12-2026). Referencias: las capturas de `tools/modelos3d/salida/` y `--galeria` en Godot.
 
-- **HD-2D**, como en *Octopath Traveler*: **escenarios en 3D renderizados como pixel art**, con **personajes y
-  enemigos como sprites 2D dibujados a mano** dentro de ese escenario.
-- **Escenario 3D pixelado**: se dibuja a una resolución interna de **480×270** y se amplía con escala entera y sin
-  suavizado. Caras planas, paleta limitada, contorno oscuro de 1 px y tramado ordenado suave. **Nunca debe parecer
-  plastilina.**
-- **Sprites**: pixel art nítido, con contorno oscuro y brillos, alineado a la rejilla de 480×270. Se dibuja después
-  del filtro del escenario, así que no lleva tramado. Los Portadores miden **unos 27 px de alto**. Los enemigos
-  pequeños miden unas 0,6 veces el Portador, los medianos 0,9 y los grandes 1,3; solo los jefes son claramente
-  más grandes. Las animaciones cubren cuatro direcciones (reposo, caminar, ataque, esquiva, golpe y muerte).
-- **Paleta de los Portadores**: azul noche, índigo y violeta, con un acento propio para cada uno (Aegis cian,
-  Selene azul cristal, Hollow violeta, Wren dorado y Ash naranja) y magia que brilla (cristales, galaxias y brasas).
-- **Cámara cenital fija**, elevada unos 57°, a la distancia a la que un Portador mide unos 27 px. Sigue al Portador
-  y no se gira.
-- **Iluminación atmosférica**: noche por defecto en el Bosque y la Cripta. La luz la ponen las runas, las setas,
-  las velas, la lava y la magia de los Portadores. Hay niebla de color por mundo, sombras y brillo suave.
+- **Todo en 3D**: escenario y personajes son modelos 3D iluminados en tiempo real, con la cámara cenital fija de
+  siempre (unos 57°, sigue al Portador y no se gira). Nada de pixel art ni de aspecto de plastilina: materiales
+  realistas, mucho detalle de superficie y una noche oscura bien iluminada.
+- **Proceso de arte** (en este orden, todo procedural y en el repositorio):
+  1. **Construcción de mallas**: `tools/modelos3d` con Blender (bpy). Cuerpos con el modificador Skin a partir de un
+     grafo de articulaciones, accesorios rígidos y piezas del escenario.
+  2. **Mallas con esqueleto**: el mismo grafo da el esqueleto; pesos por distancia a los huesos; animaciones
+     idle, walk, attack, cast, hurt y death por tipo de cuerpo (bípedo, cuadrúpedo, hexápodo, ave, fatuo).
+  3. **Texturas PBR**: `tools/modelos3d/texturas.py` genera albedo, normal y rugosidad tileables por material
+     (corteza, piedra, musgo, acero, oro, tela, cuero, pelaje, plumas, quitina, cristal, madera, hueso, agua).
+  4. **Desgaste procedural**: un único sombreador (`weathered_pbr`) proyecta las texturas sin UVs y añade musgo en
+     las caras que miran arriba, mugre cerca del suelo y humedad; el suelo mezcla musgo, caminos de tierra y musgo
+     vivo sin casillas.
+  5. **Luz direccional**: la luna, fría y rasante, con sombras en cascada.
+  6. **Reflejos especulares**: metal y rugosidad PBR, reflejos en pantalla (SSR) y una sonda de reflejos por sala.
+  7. **Reflejos planares**: el agua refleja la escena con una cámara reflejada, ondas y efecto Fresnel.
+  8. **Bloom emisivo**: cristales del Vacío, runas, setas, ascuas, el farol y la magia brillan por encima del
+     umbral HDR.
+  9. **Luz volumétrica**: niebla que recoge la luz de la luna y del farol del Portador.
+  10. **Gradación de color**: sombras verde azuladas, luces cálidas, curva S y algo menos de saturación (LUT 3D).
+  11. **Efectos de sonido**: originales y sintetizados en `tools/audio/sonidos.py` (golpes, habilidades por tipo,
+      pasos, cofres, runas, rugidos, menús y el ambiente del bosque en bucle).
+- **Tamaños**: el Portador mide unos 1,8 casillas y se ve un 50 % mayor que su colisión para leerse desde la cámara
+  alta; las criaturas pequeñas 0,6, las medianas 0,9 y las grandes 1,3 veces el Portador; los jefes, mucho más
+  (El Rey Ciervo unas 3,5 casillas).
+- **Paleta de los Portadores**: azul noche, índigo y violeta, con un acento propio (Aegis cian, Selene azul
+  cristal, Hollow violeta, Wren dorado y Ash naranja). Los personajes llevan un contraluz suave para destacar.
 - **Paleta por mundo**: el Bosque en verdes nocturnos con acentos dorados y cian; las Ruinas en azules y turquesas;
   la Cripta en morados con velas cálidas; la Fragua en negros y naranjas de lava.
 - **Lectura del combate**: los avisos, los efectos y los números de daño se ven por encima del ambiente, y cada
   enemigo tiene su nivel y su barra de vida encima.
-- **Interfaz**: se dibuja a la resolución de la pantalla, por encima de la imagen pixelada, para que los textos se
-  lean bien. Corazones y barra de recurso arriba a la izquierda, minimapa arriba a la derecha y barra de
-  habilidades abajo en el centro. Títulos en una serif clásica y textos en una sans-serif legible.
+- **Interfaz**: en 2D por encima del 3D, diseñada a 480×270 y escalada a la pantalla. Corazones y barra de recurso
+  arriba a la izquierda, minimapa arriba a la derecha y barra de habilidades abajo en el centro.
+- **Plataformas**: el render completo (Forward+) es para ordenador; móvil usará el render ligero de Godot sin luz
+  volumétrica (tarea 12).
 
 ---
 

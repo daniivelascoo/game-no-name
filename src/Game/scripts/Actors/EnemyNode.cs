@@ -11,7 +11,7 @@ namespace LaUltimaLlama.Game.Actors;
 /// Un enemigo en pantalla. El comportamiento del dominio decide; este nodo se mueve, choca, hace daño por contacto
 /// y se dibuja con su etiqueta de nivel, su barra de vida y el color de sus estados.
 /// </summary>
-public partial class EnemyNode : CharacterBody2D
+public partial class EnemyNode : CharacterBody2D, IModelActor
 {
     /// <summary>Hoja de la forma en art/enemies: ENEMY_FATUO_2 → fatuo_2 (tools/art/enemigos.py).</summary>
     private static string SpriteOf(string formKey) =>
@@ -37,6 +37,20 @@ public partial class EnemyNode : CharacterBody2D
     public float Radius { get; private set; }
     public EnemyNode? Summoner { get; set; }
     public string Pose { get; private set; } = "quieto";
+
+    public string ModelId => SpriteOf(Model.Name);
+    public Vector2 Facing => new(Brain.Facing.X, Brain.Facing.Y);
+    public bool Moving => Velocity.Length() > 4 && !Flipped && !Model.IsStunned;
+    public float MoveSpeedRatio => Math.Clamp(Velocity.Length() / 40f, 0.7f, 2.5f);
+    public int ActionSerial { get; private set; }
+    public string LastAction { get; private set; } = "";
+    public bool Flipped => Pose is "volteado" or "volteada";
+
+    private void Act(string action)
+    {
+        LastAction = action;
+        ActionSerial++;
+    }
 
     public void Setup(IArena arena, Enemy model, IEnemyBrain brain, int formIndex, bool isBoss)
     {
@@ -80,6 +94,7 @@ public partial class EnemyNode : CharacterBody2D
 
     public void Flash()
     {
+        Act("hurt");
         _flash = 0.12f;
         _sprite.Scale = new Vector2(1.25f, 0.8f);
     }
@@ -88,6 +103,7 @@ public partial class EnemyNode : CharacterBody2D
     public void PlayDeath()
     {
         _dying = true;
+        Act("death");
         _warning.Visible = false;
         _stars.Visible = false;
         var burst = new CpuParticles2D
@@ -133,6 +149,8 @@ public partial class EnemyNode : CharacterBody2D
             new Vec2(Position.X, Position.Y), new Vec2(hero.Position.X, hero.Position.Y), dt,
             _arena.Room.IsOnLiveMoss(Position), _hitWall, minions, _arena.Room.RunesLit);
         var intent = Brain.Think(Model, perception);
+        if (intent.Pose != Pose && intent.Pose is "embestir" or "lanzar" or "conjurar")
+            Act(intent.Pose == "conjurar" ? "cast" : "attack");
         Pose = intent.Pose;
 
         Velocity = new Vector2(intent.Velocity.X, intent.Velocity.Y);

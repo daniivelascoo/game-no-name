@@ -10,7 +10,7 @@ namespace LaUltimaLlama.Game.Actors;
 /// (o el stick derecho): ahí salen sus ataques. Anima en cuatro direcciones, deja estela al esquivar,
 /// se inclina al atacar y da un respingo al recibir daño.
 /// </summary>
-public partial class PlayerNode : CharacterBody2D
+public partial class PlayerNode : CharacterBody2D, IModelActor
 {
     public const float Speed = 88f, DashSpeed = 240f, DashTime = 0.16f, Radius = 5f;
 
@@ -46,6 +46,21 @@ public partial class PlayerNode : CharacterBody2D
     public Func<Vector2, Vector2>? ScreenOf { get; set; }
 
     private string _spriteId = "aegis";
+    private bool _deathShown;
+    private float _stepTimer;
+
+    public string ModelId => _spriteId;
+    public bool Moving => Velocity.Length() > 1;
+    public float MoveSpeedRatio => Math.Clamp(Velocity.Length() / Speed, 0.6f, 1.6f);
+    public int ActionSerial { get; private set; }
+    public string LastAction { get; private set; } = "";
+    public bool Flipped => false;
+
+    private void Act(string action)
+    {
+        LastAction = action;
+        ActionSerial++;
+    }
 
     public void Setup(Player model, string spriteId)
     {
@@ -88,6 +103,7 @@ public partial class PlayerNode : CharacterBody2D
         var input = Input.GetVector(InputSetup.Left, InputSetup.Right, InputSetup.Up, InputSetup.Down);
         if (Input.IsActionJustPressed(InputSetup.Dash) && Model.TryDash())
         {
+            Audio.Sfx.Play("esquiva", -4);
             _dashLeft = DashTime;
             _dashDirection = input.Length() > 0.2f ? input.Normalized() : Facing;
         }
@@ -109,6 +125,12 @@ public partial class PlayerNode : CharacterBody2D
         }
         var before = Position;
         MoveAndSlide();
+        _stepTimer -= dt;
+        if (Velocity.Length() > 20 && _stepTimer <= 0)
+        {
+            _stepTimer = 0.3f;
+            Audio.Sfx.Play("paso", -16, 0.15f);
+        }
         Model.Resource.OnMoved(Position.DistanceTo(before));
         Animate();
         _lantern.Energy = 0.35f + 0.45f * Model.Resource.Ratio;
@@ -138,6 +160,11 @@ public partial class PlayerNode : CharacterBody2D
 
     private void Animate()
     {
+        if (Model.IsDead && !_deathShown)
+        {
+            _deathShown = true;
+            Act("death");
+        }
         var dir = MathF.Abs(Facing.X) > MathF.Abs(Facing.Y) * 0.9f ? "side" : Facing.Y > 0 ? "down" : "up";
         var moving = Velocity.Length() > 1;
         var anim = $"{(moving ? "walk" : "idle")}_{dir}";
@@ -150,8 +177,9 @@ public partial class PlayerNode : CharacterBody2D
     }
 
     /// <summary>Se inclina hacia la mira al atacar.</summary>
-    public void PlayAttack()
+    public void PlayAttack(bool cast = false)
     {
+        Act(cast ? "cast" : "attack");
         _poseTween?.Kill();
         _sprite.Position = Vector2.Zero;
         _sprite.Scale = Vector2.One;
@@ -165,6 +193,7 @@ public partial class PlayerNode : CharacterBody2D
     /// <summary>Respingo al recibir daño.</summary>
     public void PlayHurt()
     {
+        Act("hurt");
         _poseTween?.Kill();
         _poseTween = CreateTween();
         _sprite.Scale = new Vector2(0.8f, 1.2f);
