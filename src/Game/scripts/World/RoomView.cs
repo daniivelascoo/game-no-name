@@ -48,7 +48,7 @@ public partial class RoomView : Node2D
         AddChild(_ground);
         AddChild(_rims);
         AddChild(_gates);
-        // HD-2D: la sala se ve en 3D (Hd2dView). Las capas de casillas solo dan colisiones y lógica.
+        // La sala se ve en 3D (World3DView). Las capas de casillas solo dan colisiones y lógica.
         _ground.Visible = _rims.Visible = _gates.Visible = false;
         if (chestOpened) foreach (var chest in template.Chests) _openChests.Add(chest);
 

@@ -216,7 +216,7 @@ public partial class Hud : Control
         var font = UiStyle.Font;
         var x = (Screen.Width - 240) / 2f;
         var y = 22f;
-        DrawString(font, new Vector2(x, y - 2), boss.Model.Name, HorizontalAlignment.Left, -1, 8, UiStyle.Ink);
+        DrawString(font, new Vector2(x, y - 2), Loc.T(boss.Model.Name), HorizontalAlignment.Left, -1, 8, UiStyle.Ink);
         DrawRect(new Rect2(x - 1, y + 1, 242, 7), new Color(0.04f, 0.03f, 0.06f));
         DrawRect(new Rect2(x, y + 2, 240f * boss.Model.Health / boss.Model.MaxHealth, 5), new Color("E0303C"));
         DrawLine(new Vector2(x + 80, y + 2), new Vector2(x + 80, y + 7), new Color(0.04f, 0.03f, 0.06f));

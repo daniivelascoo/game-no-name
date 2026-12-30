@@ -17,6 +17,7 @@ using LaUltimaLlama.Game.Actors;
 using LaUltimaLlama.Game.Boot;
 using LaUltimaLlama.Game.Combat;
 using LaUltimaLlama.Game.Composition;
+using LaUltimaLlama.Game.Audio;
 using LaUltimaLlama.Game.Portadores;
 using LaUltimaLlama.Game.Ui;
 using LaUltimaLlama.Infrastructure.Content;
@@ -47,7 +48,7 @@ public partial class GameRoot : Node2D, IPortadorArena
     private readonly ResourceRegistry _resources = ResourceRegistry.Default();
     private RoomView? _room;
     private PlayerNode _hero = null!;
-    private Hd2dView _hd = null!;
+    private World3DView _hd = null!;
     private Hud _hud = null!;
     private CanvasLayer _ui = null!;
     private ColorRect _fade = null!;
@@ -74,6 +75,8 @@ public partial class GameRoot : Node2D, IPortadorArena
     public override void _Ready()
     {
         Loc.Init();
+        Sfx.Init(this);
+        Sfx.Ambience("ambiente_bosque");
         InputSetup.Register();
         _services = CompositionRoot.Services;
         _templates = ContentFiles.Rooms(World);
@@ -83,7 +86,7 @@ public partial class GameRoot : Node2D, IPortadorArena
         _combat = new EnemyCombat(new CombatResolver(ComboResolver.Default()));
         _world = new WorldDefinitionView(_services.Content.GetWorld(_worldId));
 
-        _hd = new Hd2dView { Name = "HD2D" };
+        _hd = new World3DView { Name = "Vista3D" };
         AddChild(_hd);
         _ui = new CanvasLayer { Layer = 10 };
         AddChild(_ui);
@@ -278,6 +281,7 @@ public partial class GameRoot : Node2D, IPortadorArena
     public override void _Process(double delta)
     {
         UpdateReticle();
+        if (_overlay is not null) MenuSounds();
         if (_run is null || _room is null || _overlay is not null) return;
         var dt = (float)delta;
         _hud.BigMap = Input.IsActionPressed(InputSetup.Map);
@@ -325,6 +329,7 @@ public partial class GameRoot : Node2D, IPortadorArena
             room.Enemies.Remove(enemy);
             _run!.Expedition.RecordEnemyDefeated();
             enemy.PlayDeath();
+            Sfx.Play(enemy.IsBoss ? "rugido" : "muerte", -2);
             if (enemy.IsBoss) OnBossDefeated();
         }
         if (room.Locked && room.Enemies.Count == 0 && !_inSanctuary)
@@ -359,6 +364,7 @@ public partial class GameRoot : Node2D, IPortadorArena
                 {
                     _run.ChestsOpened.Add(_run.Current);
                     _room!.OpenChest(chest);
+                    Sfx.Play("cofre", -2, 0);
                     _run.Player.Heal(_run.Player.MaxHalfHearts);
                     Popup(Loc.T("CHEST_REWARD"), RoomView.TileCenter(chest), UiStyle.Gold);
                 }
@@ -401,8 +407,11 @@ public partial class GameRoot : Node2D, IPortadorArena
         }
         // La Corrupción de Hollow al máximo multiplica el daño de todo lo que lanza.
         var hit = attack.Resolve(new AttackContext(run.Player.Resource.PowerMultiplier));
-        _hero.PlayAttack();
         var visual = AttackVisuals.For(id);
+        _hero.PlayAttack(cast: visual.Shape is AttackShape.Nova or AttackShape.Self
+            || (visual.Shape == AttackShape.Projectile && definition.Type is not (DamageType.Slash or DamageType.Pierce or DamageType.Impact)));
+        Sfx.Play(SoundFor(definition.Type), definition.IsBasic ? -6 : -2);
+        if (visual.Shape == AttackShape.Projectile) Sfx.Play("proyectil", -10);
         var effect = AbilityEffects.For(definition.Effect);
         var use = new AbilityUse(this, definition, hit, _hero.Facing, visual);
         effect.Before(use);
@@ -461,6 +470,26 @@ public partial class GameRoot : Node2D, IPortadorArena
 
     public bool TryAbsorbProjectile() => _passive.TryAbsorbProjectile(this);
 
+    /// <summary>Sonidos de los menús y diálogos: mover la selección y aceptar.</summary>
+    private static void MenuSounds()
+    {
+        if (Input.IsActionJustPressed(InputSetup.Up) || Input.IsActionJustPressed(InputSetup.Down)
+            || Input.IsActionJustPressed(InputSetup.Left) || Input.IsActionJustPressed(InputSetup.Right))
+            Sfx.Play("ui_mover", -10, 0.02f);
+        if (Input.IsActionJustPressed(InputSetup.Interact)) Sfx.Play("ui_aceptar", -8, 0);
+    }
+
+    /// <summary>Sonido de una habilidad según su tipo de daño.</summary>
+    private static string SoundFor(DamageType type) => type switch
+    {
+        DamageType.Fire => "fuego",
+        DamageType.Frost => "hielo",
+        DamageType.Lightning => "rayo",
+        DamageType.Light => "hechizo",
+        DamageType.Poison => "vacio",
+        _ => "tajo",
+    };
+
     private static Color ResourceColor(string resourceId) => resourceId switch
     {
         "egida" => new Color("6AE8FF"),
@@ -491,6 +520,7 @@ public partial class GameRoot : Node2D, IPortadorArena
         if (result.Outcome.Combo is { } combo) Popup(UiStyle.Name(combo), at + new Vector2(0, -20), new Color("FFE45C"));
         foreach (var action in result.DeathActions) Execute(action, enemy);
         if (result.Outcome.DamageDealt > 0) _run!.Player.Resource.OnDealtHit(critical);
+        Sfx.Play(result.Reflected || result.Outcome.DamageDealt < hit.Damage / 2 ? "golpe_duro" : "golpe", -4, 0.12f);
         if (critical && result.Outcome.DamageDealt > 0) Popup(Loc.T("CRITICAL"), at + new Vector2(0, -30), UiStyle.Gold);
         _passive.AfterStrike(this, enemy, result.Outcome.DamageDealt);
         var knock = (enemy.Position - from).Normalized() * (enemy.IsBoss ? 2 : 6);
@@ -507,6 +537,7 @@ public partial class GameRoot : Node2D, IPortadorArena
                     { Position = source.Position });
                 break;
             case SporeCloud c:
+                Sfx.Play("estallido", -4);
                 room.Effects.AddChild(new SporeCloudNode(this, c.Radius, c.Duration, c.HalfHeartsPerSecond) { Position = new Vector2(c.At.X, c.At.Y) });
                 break;
             case RootSpikes r:
@@ -521,6 +552,7 @@ public partial class GameRoot : Node2D, IPortadorArena
                 room.SetLocked(true);
                 break;
             case BossPhaseChanged phase:
+                Sfx.Play("rugido", 0, 0.02f);
                 room.SetRunesLit(phase.Phase == 2);
                 _hud.ShowBanner(Loc.T(phase.Phase == 2 ? "BOSS_RUNES" : "BOSS_HEART"));
                 break;
@@ -538,6 +570,7 @@ public partial class GameRoot : Node2D, IPortadorArena
         else
         {
             _hero.PlayHurt();
+            Sfx.Play("herido", -3);
             Popup($"-{halfHearts}", _hero.Position + new Vector2(0, -14), UiStyle.Danger);
             _hd.Shake(1f);
         }
@@ -565,6 +598,22 @@ public partial class GameRoot : Node2D, IPortadorArena
     }
 
     // ---------------------------------------------------------------- historia
+
+    /// <summary>Solo para pruebas (--zoom): acerca o aleja la cámara.</summary>
+    public void DebugZoom(float zoom) => _hd.Zoom = zoom;
+
+    /// <summary>Solo para pruebas (--galeria): todos los modelos 3D en fila.</summary>
+    public void DebugGallery(string which)
+    {
+        string[] creatures = [.. new[] { "fatuo", "escarabajo", "corteza", "jabali", "buho", "oso" }.SelectMany(f => new[] { $"{f}_1", $"{f}_2", $"{f}_3" })];
+        string[] heroes = ["aegis", "selene", "hollow", "wren", "ash"];
+        _hd.ShowGallery(which switch
+        {
+            "heroes" => heroes,
+            "criaturas" => creatures,
+            _ => [.. heroes, "rey_ciervo", .. creatures],
+        });
+    }
 
     /// <summary>Solo para pruebas (--dialogo=id): pone un diálogo concreto aunque ya se haya visto.</summary>
     public void DebugDialogue(string id)

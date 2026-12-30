@@ -36,10 +36,10 @@ Estados: **Vigente** · **Sustituida** · **Propuesta** (pendiente de que la con
 | D-026 | 2026-12-16 | Portadores, PNJ y enemigos humanoides con **proporciones realistas**, al estilo de WoW (no cabezones). | **Sustituida por D-031** |
 | D-027 | 2026-12-16 | Cámara algo más alejada que en la primera prueba 3D, para ver la sala casi entera. | **Sustituida por D-030** |
 | D-028 | 2026-12-16 | Se mantiene el estilo de la interfaz de las imágenes de concepto: corazones, barra de recurso, minimapa y barra de habilidades. | Vigente |
-| D-029 | 2026-12-16 | El 3D se **renderiza como pixel art** (baja resolución, caras planas, paleta limitada, contorno y tramado) porque el 3D suave parecía plastilina. | Vigente |
-| D-030 | 2026-12-16 | Más detalle de pixel art: resolución interna de **480×270** y Portadores de **unos 32 px**. La distancia de la cámara se fija para cumplirlo. | **Sustituida por D-032** (se mantiene la resolución de 480×270) |
-| D-031 | 2026-12-16 | **HD-2D**: escenarios en 3D pixelado y personajes y enemigos como sprites 2D dibujados a mano, siguiendo las referencias del autor (caballero estelar, maga de cristal y mago encapuchado). | Vigente |
-| D-032 | 2026-12-16 | Portadores de **unos 27 px** de alto. Enemigos a escala: pequeños 0,6, medianos 0,9 y grandes 1,3 veces el Portador; solo los jefes son claramente más grandes. | Vigente |
+| D-029 | 2026-12-16 | El 3D se **renderiza como pixel art** (baja resolución, caras planas, paleta limitada, contorno y tramado) porque el 3D suave parecía plastilina. | Sustituida por D-046 |
+| D-030 | 2026-12-16 | Más detalle de pixel art: resolución interna de **480×270** y Portadores de **unos 32 px**. La distancia de la cámara se fija para cumplirlo. | Sustituida por D-046 |
+| D-031 | 2026-12-16 | **HD-2D**: escenarios en 3D pixelado y personajes y enemigos como sprites 2D dibujados a mano, siguiendo las referencias del autor (caballero estelar, maga de cristal y mago encapuchado). | Sustituida por D-046 |
+| D-032 | 2026-12-16 | Portadores de **unos 27 px** de alto. Enemigos a escala: pequeños 0,6, medianos 0,9 y grandes 1,3 veces el Portador; solo los jefes son claramente más grandes. | Sustituida por D-046 |
 | D-033 | 2026-12-16 | **Portadores nuevos**, desde cero: Aegis (tanque), Selene (control), Hollow (mago del Vacío), Wren (arquera) y Ash (apoyo e invocador). Sustituyen a Tilo, Brena, Ix, Nox y Maela. Sigue vigente D-016: los cinco están disponibles desde el principio. | Vigente |
 | D-034 | 2026-12-16 | Nombres de los Portadores en inglés, iguales en todos los idiomas. | Vigente |
 | D-035 | 2026-12-16 | Juego en **español, inglés, portugués y francés** desde el principio, con todos los textos en archivos de traducción. | Vigente |
@@ -53,3 +53,4 @@ Estados: **Vigente** · **Sustituida** · **Propuesta** (pendiente de que la con
 | D-043 | 2026-12-16 | El espíritu del farol de Ash pasa a ser un **farol de campaña** hecho a mano: Lumen es el único compañero mágico. | Vigente |
 | D-044 | 2026-12-16 | Traducciones en **un archivo .po por idioma** con claves comunes; idioma por defecto el del sistema (o inglés); selector en los ajustes de la pausa. | Vigente |
 | D-045 | 2026-12-16 | **Diálogos** en archivos `.dlg` con claves de traducción, respuestas que ramifican y un disparador por momento; cada escena se ve una vez y se guarda en la Orden (guardado v4). | Vigente |
+| D-046 | 2026-12-30 | **3D realista** en lugar de HD-2D: mallas y esqueletos procedurales en Blender, texturas PBR, desgaste procedural, luna direccional, reflejos especulares y planares, bloom, luz volumétrica, gradación de color y sonidos originales (GDD §14). Sustituye a D-029 a D-032. | Vigente |

@@ -1,51 +1,46 @@
 ---
 name: arte-3d
-description: Crear o cambiar el arte HD-2D de La Última Llama (escenarios 3D renderizados como pixel art, sprites 2D de Portadores y enemigos, imágenes de concepto e iconos de habilidad). Úsala siempre que haga falta arte nuevo o una imagen de cómo se verá algo.
+description: Crear o cambiar el arte 3D realista de La Última Llama (modelos con esqueleto y animaciones, piezas del escenario, texturas PBR, materiales, iluminación, efectos de sonido e iconos). Úsala siempre que haga falta arte nuevo o una imagen de cómo se verá algo.
 ---
 
-# Arte HD-2D
+# Arte 3D realista (GDD §14, D-046)
 
-## Estilo (GDD §14, decisiones D-029 a D-036)
+Todo el arte se genera con código desde el repositorio: nada se pinta a mano ni se descarga.
 
-- **HD-2D**, como en *Octopath Traveler*: escenarios en **3D renderizados como pixel art** y personajes y enemigos
-  como **sprites 2D dibujados a mano**.
-- Escenario a 480×270 con escala entera: caras planas, paleta limitada, contorno de 1 px y tramado suave. Si algo
-  parece blando o de plastilina, está mal.
-- Sprites nítidos, sin tramado, alineados a la rejilla de 480×270. Los Portadores miden unos 27 px; los enemigos
-  van a escala (0,6, 0,9 y 1,3 veces el Portador) y solo los jefes son claramente más grandes.
-- Paleta de los Portadores: azul noche, índigo y violeta, con un acento propio y magia que brilla. Las referencias
-  del autor son un caballero estelar con escudo de galaxia, una maga de cristal y un mago encapuchado. Son imágenes
-  de stock: se usan solo como inspiración, nunca se copian.
-
-## Sprites (`tools/art`, Python 3 con numpy y Pillow)
+## Herramientas
 
 | Script | Qué hace |
 | --- | --- |
-| `spr.py` | `native(rejilla, paleta)`: convierte una rejilla de caracteres en RGBA, con contorno y sombreado de 3 tonos |
-| `heroes.py` | Sprites de frente de los Portadores (Aegis, Selene, Hollow, Wren y Ash) en `src/Game/art/heroes/<id>.png` (retrato de la selección) y una lámina en `tools/art/salida/` |
-| `heroes_anim.py` | Hojas de animación de los Portadores (`<id>_sheet.png`): frente, espalda y lado, en reposo y andando |
-| `enemigos.py`, `formas.py` | Bestiario del Bosque: 3 formas por familia y el jefe, con sus hojas de animación en `src/Game/art/enemies/` |
-| `iconos.py` | Iconos de habilidad de 16×16 en `src/Game/art/icons/` (dibujados o teñidos a partir de otro) |
-| `personajes.py`, `bosque.py` | Tiles 2D heredados del Bosque (el escenario ya es 3D; quedan como referencia) |
+| `tools/modelos3d/texturas.py` (python3 + numpy) | Juegos PBR tileables en `src/Game/art/pbr/<material>_{albedo,normal,rough}.png` |
+| `tools/modelos3d/kit.py` (bpy) | Kit de Blender: `Body` (grafo de articulaciones → malla Skin + esqueleto + pesos), accesorios (`box`, `cyl`, `cone`, `sphere`, `ico`, `crystal`, `torus`, `plane_strip`), `Clip` para animar y la exportación a glb |
+| `tools/modelos3d/personajes.py` (bpy) | Portadores, las 3 formas de cada criatura y El Rey Ciervo en `src/Game/art/models/<id>.glb`, con idle, walk, attack, cast, hurt y death |
+| `tools/modelos3d/escenario.py` (bpy) | Piezas del escenario en `src/Game/art/models/props/<id>.glb` (una malla por pieza) |
+| `tools/audio/sonidos.py` (python3 + numpy) | Efectos de sonido originales en `src/Game/audio/sfx/<id>.wav` |
+| `tools/art/iconos.py` | Iconos de habilidad de 16×16 en `src/Game/art/icons/` |
 
-Cómo dibujar un sprite:
-1. Una rejilla en la que cada carácter es un píxel y cada letra, un color de la paleta. Un color con tres tonos
-   (oscuro, medio, claro) recibe sombreado automático; uno de un solo tono, como el cian de una veta, brilla plano.
-2. Silueta primero: tiene que leerse a 1× desde la cámara cenital. Después, los detalles de acento y la magia.
-3. Ejecuta el script y revisa la lámina ampliada con Read. Es determinista: si cambia un PNG que no querías tocar,
-   revisa el diff.
+Blender como módulo: `python3 -m venv /opt/bpyenv && /opt/bpyenv/bin/pip install bpy numpy`, y después
+`/opt/bpyenv/bin/python tools/modelos3d/personajes.py [id ...]`.
 
-## Imágenes de concepto (`tools/concepto3d`)
+## Materiales
 
-1. Escenas en `escenas.html` (funciones de `SCENES`). Los sprites se colocan con `heroSprite(id, x, z, flip, escala)`
-   y se dibujan por encima del filtro de pixel art, como hará el motor.
-2. Render en el estilo del juego: `ANCHO=1920 RES=480 CAM=0.82 python3 tools/concepto3d/render.py <escena>`
-   (480×270 ampliado ×4, con los Portadores a unos 27 px). La salida va a `tools/concepto3d/salida/`.
-3. Revisa la imagen y envíala al autor. SwiftShader exagera el brillo: ajústalo a la baja.
+- En Blender un material solo lleva un **nombre**: `textura[__rrggbb][__emit][__cut]` (p. ej. `steel__a8b4c8`,
+  `crystal__8a4ad8__emit`, `leaves__cut`). `Render3D/MaterialLibrary.cs` lo convierte en el material PBR del juego
+  (sombreador `weathered_pbr`, triplanar, sin UVs): el color recolorea el detalle de la textura, `emit` brilla con
+  bloom y `cut` recorta hojas por transparencia.
+- En el escenario el mismo sombreador añade **desgaste**: musgo arriba, mugre abajo, humedad. El suelo usa
+  `ground.gdshader`, pintado por color de vértice (camino, musgo vivo, humedad).
+- El agua usa `water.gdshader` con el **reflejo planar** de `Render3D/PlanarReflection.cs`.
 
-## En Godot (tarea 18)
+## Personajes
 
-- Escenario 3D en un SubViewport de 480×270 con el filtro de pixel art y escalado entero a la ventana.
-- Sprites en `Sprite3D` (o en una capa 2D por encima del SubViewport), con filtro nearest, alineados a la rejilla y
-  sin el filtro de tramado.
-- Interfaz a resolución nativa, por encima de todo.
+1. Cuerpo como grafo de articulaciones con radio (`biped`, `quadruped` o propio). Mira a -Y, Z arriba, 1 unidad = 1
+   casilla. Los huesos son los segmentos del grafo.
+2. Accesorios pegados a un hueso con `b.attach(objeto, "hueso")`.
+3. Animaciones con `Clip` (rotación sobre ejes del esqueleto, posición, `wave` y `bob` para bucles). Las de bucle
+   acaban en `_loop`.
+4. El juego carga el modelo por su id (`ENEMY_FATUO_2` → `fatuo_2`); sin glb, avisa en el registro.
+
+## Comprobar
+
+`verificar-en-godot` con `--rendering-driver vulkan` (Forward+). Opciones útiles: `--galeria[=heroes|criaturas]`,
+`--zoom=0.5`, `--sin-dialogos`. En la máquina sin GPU cada captura tarda minutos: pide pocas y a 1280×720.

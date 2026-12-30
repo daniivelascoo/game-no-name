@@ -10,7 +10,7 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⚠️ el código contrad
 | Área | Estado | Notas |
 | --- | --- | --- |
 | Arquitectura limpia (Domain, Application, Infrastructure y Game) | ✅ | .NET 10 y Godot 4.8 |
-| Presentación HD-2D (escenario 3D pixelado, efectos en el suelo, sprites y mira) | ✅ | `Hd2dView` y `RoomMeshes`; la lógica sigue en 2D |
+| Presentación 3D (`World3DView` y `RoomMeshes`); la lógica sigue en 2D y los efectos se proyectan en el suelo | ✅ | D-046 |
 | Combate: tipos de daño, resistencias, guardia, combos y afinidad | ✅ | |
 | Generador de mapas por semilla y salas `.room` de forma libre | ✅ | 13 salas del Bosque |
 | Bestiario del Bosque en HD-2D: 6 familias con 3 formas y El Rey Ciervo con 3 fases | ✅ | Dos formas de vencer a cada uno (D-023, D-037) |
@@ -19,6 +19,7 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⚠️ el código contrad
 | Santuario y Mesa de Ataques | 🟡 | Funciona, pero elige entre habilidades fijas, no entre las conseguidas en la partida |
 | Flujo de partida: elegir Portador, semilla guardada, reintentar o reiniciar | ✅ | |
 | Muerte y pago (tienda de prueba) y tickets | ✅ | Faltan las tiendas reales |
+| **3D realista** (D-046): escenario y 24 modelos con esqueleto y animaciones, PBR, desgaste, reflejos, bloom, niebla volumétrica, gradación de color y sonido | ✅ | Ver GDD §14 |
 | Textos en cuatro idiomas (`src/Game/i18n/*.po`) con prueba de coherencia | ✅ | D-044 |
 | Los cinco Portadores jugables con recurso, pasiva, básico, 4 habilidades y sprites animados en 4 direcciones | ✅ | D-039 |
 | Guardado en JSON con migraciones (v1 → v4) | ✅ | v3: Portadores retirados; v4: diálogos vistos |
@@ -61,7 +62,7 @@ Orden: 18, 19, 01, 21, 20 y 24 hechas; siguen 22 y 23 (Lumen), 03 (pausa) y el r
 | 07 | Casetas en las que se entra, con su interior | `feature/07-casetas` | ⬜ |
 | 08 | PNJ con duelos 1 contra 1 y objetos exclusivos | `feature/08-duelos-pnj` | ⬜ |
 | 09 | Salas de evento y secretas, y estructura de mapa más variada | `feature/09-eventos-y-secretos` | ⬜ |
-| 10 | Sonido y música | `feature/10-audio` | ⬜ |
+| 10 | Sonido y música | `feature/10-audio` | 🟡 Efectos de sonido y ambiente hechos (D-046); falta la música |
 | 11 | Tiendas reales (Steam, Google Play y App Store) y servidor de tickets | `feature/11-tiendas` | ⬜ |
 | 12 | Controles táctiles para móvil | `feature/12-tactil` | ⬜ |
 | 13 | Mundos 2 a 4 | `feature/13-…` | ⬜ |

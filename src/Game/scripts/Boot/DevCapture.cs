@@ -8,7 +8,7 @@ namespace LaUltimaLlama.Game.Dev;
 /// <summary>
 /// Herramienta de desarrollo. Solo actúa si se arranca con argumentos tras «--»:
 /// --capture=carpeta --at=1,3,6 hace capturas en esos segundos y cierra;
-/// --dialogo=id abre ese diálogo a los 3 s;
+/// --dialogo=id abre ese diálogo a los 3 s; --galeria[=heroes|criaturas] pone los modelos 3D en fila; --sin-dialogos marca la historia como vista; --zoom=0.5 acerca la cámara;
 /// --autoplay mueve al Portador hacia el enemigo más cercano y ataca, para probar el combate sin manos.
 /// </summary>
 public partial class DevCapture : Node
@@ -24,6 +24,8 @@ public partial class DevCapture : Node
     private bool _mesa;
     private bool _talking;
     private string? _dialogue;
+    private string? _gallery;
+    private float _zoom = 1f;
     private Vector2? _mouse;
     private readonly List<float> _deaths = [];
     private readonly List<(float At, string Action)> _keys = [];
@@ -43,6 +45,13 @@ public partial class DevCapture : Node
             if (arg == "--god") _god = true;
             if (arg == "--mesa") _mesa = true;
             if (arg.StartsWith("--dialogo=")) _dialogue = arg["--dialogo=".Length..];
+            if (arg.StartsWith("--galeria")) _gallery = arg.Contains('=') ? arg[(arg.IndexOf('=') + 1)..] : "todo";
+            if (arg == "--sin-dialogos")
+            {
+                var story = Composition.CompositionRoot.Services.Story;
+                Task.Run(() => story.MarkSeenAsync(story.All.Keys)).Wait();
+            }
+            if (arg.StartsWith("--zoom=")) _zoom = float.Parse(arg["--zoom=".Length..], System.Globalization.CultureInfo.InvariantCulture);
             if (arg.StartsWith("--die="))
             {
                 foreach (var t in arg["--die=".Length..].Split(','))
@@ -73,6 +82,12 @@ public partial class DevCapture : Node
         {
             root.DebugGoTo(_goto);
             _goto = null;
+        }
+        if (root is not null && _zoom != 1f) root.DebugZoom(_zoom);
+        if (root is not null && _gallery is not null && _time > 3f && root.Room is not null)
+        {
+            root.DebugGallery(_gallery);
+            _gallery = null;
         }
         if (root is not null && _dialogue is not null && _time > 3f && root.Room is not null)
         {

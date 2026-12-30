@@ -1,18 +1,20 @@
 using Godot;
 using LaUltimaLlama.Domain.Rooms;
 using LaUltimaLlama.Domain.Shared;
+using LaUltimaLlama.Game.Render3D;
 
 namespace LaUltimaLlama.Game.World;
 
 /// <summary>
-/// Escenario 3D de una sala del Bosque, a partir de sus casillas: suelo, bosque, árboles, rocas, agua, hierba alta,
-/// runas, cofres y zarzas. Caras planas y colores por casilla, para que el filtro de pixel art no parezca plastilina.
-/// Todo es determinista: la variación sale de la posición de cada casilla, no de números al azar.
+/// Escenario 3D realista de una sala del Bosque (D-046), a partir de sus casillas: suelo con relieve y caminos,
+/// árboles, rocas, hierba, helechos, setas, cristales del Vacío, agua con reflejo planar, runas, cofres y zarzas.
+/// Las piezas salen de tools/modelos3d/escenario.py y se repiten con MultiMesh. Todo es determinista: la variación
+/// sale de la posición de cada casilla, no de números al azar.
 /// </summary>
 public static class RoomMeshes
 {
-    private static readonly Color GrassDark = new("27482A"), GrassLight = new("33592F");
-    private static readonly Color[] Leaves = [new("1A4424"), new("1F4E2A"), new("255A31"), new("1C4827")];
+    public const float WaterHeight = -0.1f;
+    private const int Margin = 14; // bosque de relleno hasta los bordes de la pantalla (solo visual)
 
     /// <summary>Número pseudoaleatorio estable en [0, 1) para una casilla y un canal.</summary>
     private static float Hash(int x, int y, int channel)
@@ -25,220 +27,269 @@ public static class RoomMeshes
         }
     }
 
-    public static void Build(Node3D root, RoomView room, int layer)
+    /// <summary>Construye la sala. Devuelve true si tiene agua (necesita reflejo planar).</summary>
+    public static bool Build(Node3D root, RoomView room, uint layer)
     {
         var t = room.Template;
-        const int m = 14; // bosque de relleno hasta los bordes de la pantalla (solo visual)
-        var floor = new SurfaceTool();
-        floor.Begin(Mesh.PrimitiveType.Triangles);
+        var ground = Ground(); var bed = Ground();
+        // Qué hay en cada esquina del suelo: r camino, g musgo vivo, b humedad (junto al agua).
+        var paint = new Dictionary<(int, int), Color>();
+        void Paint(int x, int y, Color c)
+        {
+            foreach (var corner in new[] { (x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1) })
+                paint[corner] = paint.TryGetValue(corner, out var old) ? new Color(Mathf.Max(old.R, c.R), Mathf.Max(old.G, c.G), Mathf.Max(old.B, c.B)) : c;
+        }
+        var tiles = new List<(int X, int Y)>();
         var water = new SurfaceTool();
         water.Begin(Mesh.PrimitiveType.Triangles);
-        var trunks = new List<Transform3D>();
-        var canopies = new List<(Transform3D, Color)>();
-        var rocks = new List<(Transform3D, Color)>();
-        var blades = new List<(Transform3D, Color)>();
-
-        for (var y = -m; y < t.Height + m; y++)
+        var props = new Dictionary<string, List<Transform3D>>();
+        void Put(string id, float x, float z, float scale, float spin, float y = 0)
         {
-            for (var x = -m; x < t.Width + m; x++)
+            if (!props.TryGetValue(id, out var list)) props[id] = list = [];
+            list.Add(new Transform3D(new Basis(Vector3.Up, spin * Mathf.Tau).Scaled(Vector3.One * scale), new Vector3(x, y, z)));
+        }
+        var hasWater = false;
+
+        for (var y = -Margin; y < t.Height + Margin; y++)
+        {
+            for (var x = -Margin; x < t.Width + Margin; x++)
             {
                 var p = new GridPos(x, y);
                 var kind = room.KindAt(p);
                 var h = Hash(x, y, 0);
-                var color = kind switch
-                {
-                    TileKind.Moss => new Color("2E5A2C").Lerp(new Color("3A6A34"), h),
-                    TileKind.Void or TileKind.Wall => new Color("142A16"),
-                    TileKind.Door => new Color("4A3A26").Lerp(new Color("54422C"), h),
-                    _ => GrassDark,
-                };
-                if (kind == TileKind.Water) Quad(water, x, y, -0.12f, new Color("1B4A6A"), null);
-                else Quad(floor, x, y, 0, color, kind is TileKind.Floor or TileKind.TallGrass ? GrassLight : null);
+                var cx = x + 0.5f + (Hash(x, y, 1) - 0.5f) * 0.5f;
+                var cz = y + 0.5f + (Hash(x, y, 2) - 0.5f) * 0.5f;
+                // Lo del borde sur es más bajo para no tapar al jugador desde la cámara.
+                var south = y >= t.Height ? 0.5f : y >= t.Height - 3 ? 0.7f : 1f;
 
-                var cx = x + 0.5f + (Hash(x, y, 1) - 0.5f) * 0.4f;
-                var cz = y + 0.5f + (Hash(x, y, 2) - 0.5f) * 0.4f;
-                // Los árboles del borde sur son más bajos para no tapar al jugador desde la cámara.
-                var south = y >= t.Height ? 0.45f : y >= t.Height - 3 ? 0.7f : 1f;
                 switch (kind)
                 {
-                    case TileKind.Wall when !room.IsThicket(p):
-                        Tree(trunks, canopies, cx, cz, (0.7f + Hash(x, y, 3) * 0.35f) * south, x, y);
-                        break;
+                    case TileKind.Water:
+                        hasWater = true;
+                        Tile(bed, x, y, -0.35f);
+                        Tile(water, x, y, WaterHeight, flat: true);
+                        for (var dy = -1; dy <= 1; dy++)
+                            for (var dx = -1; dx <= 1; dx++) Paint(x + dx, y + dy, new Color(0, 0, 1));
+                        continue;
+                    case TileKind.Door:
+                        Paint(x, y, new Color(1, 0, 0));
+                        tiles.Add((x, y));
+                        continue;
+                    case TileKind.Moss:
+                        Paint(x, y, new Color(0, 1, 0));
+                        tiles.Add((x, y));
+                        if (h < 0.12f) Put("setas", cx, cz, 0.8f + h, Hash(x, y, 3));
+                        continue;
+                }
+                // Caminos de tierra: de cada puerta al centro de la sala, más anchos en el centro.
+                if (kind is TileKind.Floor or TileKind.TallGrass)
+                {
+                    var path = Paths(t).Select(seg => SegmentDistance(new Vector2(x + 0.5f, y + 0.5f), seg.A, seg.B)).DefaultIfEmpty(99).Min();
+                    if (path < 2f) Paint(x, y, new Color(Mathf.Clamp(1.4f - path * 0.6f, 0, 1), 0, 0));
+                }
+                tiles.Add((x, y));
+
+                switch (kind)
+                {
                     case TileKind.Wall or TileKind.Void:
-                        if (Hash(x, y, 4) < 0.55f) Tree(trunks, canopies, cx, cz, (0.8f + Hash(x, y, 3) * 0.45f) * south, x, y);
-                        else canopies.Add((At(cx, 0.9f * south, cz, 1.1f * south, Hash(x, y, 5)), Leaves[(int)(Hash(x, y, 6) * Leaves.Length)]));
+                        var thicket = kind == TileKind.Wall && room.IsThicket(p);
+                        var r = Hash(x, y, 4);
+                        // Bosque espeso: árboles en casi todas las casillas, con rocas, ruinas y algún árbol muerto.
+                        // Dentro de la sala los árboles son más bajos: el bosque alto queda en el borde.
+                        var inside = x >= 0 && y >= 0 && x < t.Width && y < t.Height;
+                        var size = (inside ? 0.5f : 0.65f) + Hash(x, y, 3) * 0.3f;
+                        if (r < 0.42f || thicket) Put($"arbol_{1 + (int)(Hash(x, y, 5) * 3)}", cx, cz, size * south, Hash(x, y, 6));
+                        else if (r < 0.58f) Put($"roca_{1 + (int)(Hash(x, y, 5) * 3)}", cx, cz, 0.9f + Hash(x, y, 3) * 0.6f, Hash(x, y, 6));
+                        else if (r < 0.61f) Put($"ruina_{1 + (int)(Hash(x, y, 5) * 2)}", cx, cz, south, Hash(x, y, 6));
+                        else if (r < 0.63f) Put("arbol_muerto", cx, cz, south, Hash(x, y, 6));
+                        else if (r < 0.75f) Put($"helecho_{1 + (int)(Hash(x, y, 5) * 2)}", cx, cz, 1.2f, Hash(x, y, 6));
+                        else if (r < 0.8f) Put("tocon", cx, cz, 1, Hash(x, y, 6));
                         break;
                     case TileKind.Rock:
-                        rocks.Add((At(x + 0.5f, 0.25f, y + 0.5f, 0.55f + h * 0.2f, Hash(x, y, 5)), new Color("5D6460")));
-                        rocks.Add((At(x + 0.5f, 0.45f, y + 0.5f, 0.45f + h * 0.15f, Hash(x, y, 6)).ScaledLocal(new Vector3(1, 0.35f, 1)), new Color("3F7A3A")));
+                        Put($"roca_{1 + (int)(Hash(x, y, 5) * 3)}", x + 0.5f, y + 0.5f, 0.7f + h * 0.3f, Hash(x, y, 6));
                         break;
                     case TileKind.TallGrass:
-                        for (var i = 0; i < 7; i++)
-                            blades.Add((At(x + Hash(x, y, 10 + i), 0, y + Hash(x, y, 20 + i), 0.7f + Hash(x, y, 30 + i) * 0.6f, Hash(x, y, 40 + i)),
-                                new Color("3D7A3A").Lerp(new Color("6AA050"), Hash(x, y, 50 + i))));
+                        Put($"hierba_{1 + (int)(Hash(x, y, 5) * 2)}", cx, cz, 1.1f + h * 0.4f, Hash(x, y, 6));
+                        if (h < 0.25f) Put($"helecho_{1 + (int)(Hash(x, y, 7) * 2)}", x + Hash(x, y, 8), y + Hash(x, y, 9), 0.6f, Hash(x, y, 10));
+                        break;
+                    case TileKind.Floor:
+                        if (h > 0.9f) Put($"hierba_{1 + (int)(Hash(x, y, 5) * 2)}", cx, cz, 0.6f, Hash(x, y, 6));
+                        else if (h > 0.885f) Put("setas", cx, cz, 0.6f, Hash(x, y, 6));
+                        else if (h < 0.006f && t.Type != RoomType.Start) Put("cristales_1", cx, cz, 0.7f, Hash(x, y, 6));
                         break;
                 }
             }
         }
 
-        floor.GenerateNormals();
-        root.AddChild(new MeshInstance3D { Name = "Suelo", Mesh = floor.Commit(), Layers = (uint)layer, MaterialOverride = VertexColored(1f) });
-        water.GenerateNormals();
-        root.AddChild(new MeshInstance3D
+        foreach (var (x, y) in tiles) Tile(ground, x, y, 0, colors: paint);
+        AddGround(root, ground, layer);
+        AddBed(root, bed, layer);
+        if (hasWater)
         {
-            Name = "Agua", Mesh = water.Commit(), Layers = (uint)layer,
-            MaterialOverride = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Metallic = 0.6f, Roughness = 0.08f },
-        });
-        AddInstances(root, "Troncos", new CylinderMesh { TopRadius = 0.1f, BottomRadius = 0.18f, Height = 1.1f, RadialSegments = 6, Rings = 0 },
-            trunks.Select(tr => (tr, new Color("3A2A1C"))).ToList(), layer);
-        AddInstances(root, "Copas", FlatIcosahedron(0.62f), canopies, layer);
-        AddInstances(root, "Rocas", FlatIcosahedron(0.5f), rocks, layer);
-        AddInstances(root, "Hierba", new PrismMesh { Size = new Vector3(0.08f, 0.45f, 0.08f) }, blades.Select(b => (b.Item1.Translated(new Vector3(0, 0.22f, 0)), b.Item2)).ToList(), layer);
+            water.GenerateNormals();
+            root.AddChild(new MeshInstance3D
+            {
+                Name = "Agua", Mesh = water.Commit(), Layers = PlanarReflection.WaterLayer,
+                MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/water.gdshader") },
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+        }
+        if (t.Id.StartsWith("santuario")) Put("cabana", t.Width / 2f, -2.6f, 1, 0);
+        foreach (var (id, list) in props) AddProps(root, id, list, layer);
         AddFireflies(root, room, layer);
+        return hasWater;
+    }
+
+    /// <summary>Pone en el agua el reflejo que pinta la cámara reflejada.</summary>
+    public static void SetReflection(Node3D root, Texture2D reflection)
+    {
+        if (root.GetNodeOrNull<MeshInstance3D>("Agua")?.MaterialOverride is ShaderMaterial m)
+        {
+            m.SetShaderParameter("reflection_tex", reflection);
+            m.SetShaderParameter("ripple_tex", MaterialLibrary.Tex("water", "normal"));
+        }
     }
 
     /// <summary>Lo que cambia durante la partida: runas, cofres, zarzas y musgo quemado.</summary>
-    public static void BuildDynamic(Node3D root, RoomView room, int layer)
+    public static void BuildDynamic(Node3D root, RoomView room, uint layer)
     {
         foreach (var (rune, lit) in room.Runes)
         {
-            var c = Center(rune);
-            Add(root, new BoxMesh { Size = new Vector3(0.8f, 1.5f, 0.7f) }, c + new Vector3(0, 0.75f, 0), new StandardMaterial3D { AlbedoColor = new Color("6C706A"), Roughness = 1 }, layer);
-            Add(root, new BoxMesh { Size = new Vector3(0.85f, 0.25f, 0.75f) }, c + new Vector3(0, 1.45f, 0), new StandardMaterial3D { AlbedoColor = new Color("3F7A3A"), Roughness = 1 }, layer);
-            var face = lit
-                ? new StandardMaterial3D { AlbedoColor = new Color("D8FF60"), EmissionEnabled = true, Emission = new Color("D8FF60"), EmissionEnergyMultiplier = 2.5f }
-                : new StandardMaterial3D { AlbedoColor = new Color("2A3A40") };
-            Add(root, new BoxMesh { Size = new Vector3(0.4f, 0.4f, 0.04f) }, c + new Vector3(0, 0.95f, 0.36f), face, layer);
-            if (lit) root.AddChild(new OmniLight3D { Position = c + new Vector3(0, 1, 0.8f), LightColor = new Color("D8FF60"), OmniRange = 4, LightEnergy = 1.2f });
+            var stone = Prop(root, "piedra_runica", Center(rune), 0, layer);
+            var names = ModelLibrary.Surfaces("piedra_runica");
+            for (var s = 0; s < names.Length; s++)
+                if (names[s] == "rune") stone.SetSurfaceOverrideMaterial(s, MaterialLibrary.Rune(lit));
+            if (lit) root.AddChild(new OmniLight3D { Position = Center(rune) + new Vector3(0, 1.2f, 0.6f), LightColor = new Color("3CE0FF"), OmniRange = 4.5f, LightEnergy = 1.6f, LightVolumetricFogEnergy = 2f });
         }
 
         foreach (var chest in room.Template.Chests)
         {
             var c = Center(chest);
             var open = room.OpenChests.Contains(chest);
-            var wood = new StandardMaterial3D { AlbedoColor = new Color("7A4A2A"), Roughness = 1 };
-            Add(root, new BoxMesh { Size = new Vector3(0.8f, 0.45f, 0.55f) }, c + new Vector3(0, 0.22f, 0), wood, layer);
-            var lid = Add(root, new BoxMesh { Size = new Vector3(0.82f, 0.2f, 0.57f) }, c + new Vector3(0, open ? 0.62f : 0.55f, open ? -0.25f : 0), wood, layer);
+            Prop(root, "cofre", c, 0, layer);
+            var lid = Prop(root, "cofre_tapa", c + new Vector3(0, 0.5f, open ? 0.25f : 0), 0, layer);
             if (open)
             {
-                lid.RotationDegrees = new Vector3(-60, 0, 0);
-                root.AddChild(new OmniLight3D { Position = c + new Vector3(0, 0.9f, 0), LightColor = new Color("FFD34D"), OmniRange = 3, LightEnergy = 1.2f });
+                lid.RotationDegrees = new Vector3(-70, 0, 0);
+                root.AddChild(new OmniLight3D { Position = c + new Vector3(0, 1, 0), LightColor = new Color("FFD34D"), OmniRange = 3.5f, LightEnergy = 1.6f, LightVolumetricFogEnergy = 1.5f });
             }
-            Add(root, new BoxMesh { Size = new Vector3(0.12f, 0.15f, 0.04f) }, c + new Vector3(0, 0.38f, 0.29f),
-                new StandardMaterial3D { AlbedoColor = new Color("FFC23C"), Metallic = 0.9f, Roughness = 0.2f }, layer);
         }
 
         if (room.Locked)
         {
-            var thorn = new StandardMaterial3D { AlbedoColor = new Color("2A1E16"), Roughness = 1 };
+            var thorn = MaterialLibrary.For("bark", scenery: true);
             foreach (var door in room.Template.Doors.Where(d => room.UsedDoors.Contains(d.Direction)))
                 foreach (var tile in door.Tiles)
-                    for (var i = 0; i < 4; i++)
+                    for (var i = 0; i < 5; i++)
                     {
-                        var spike = Add(root, new CylinderMesh { TopRadius = 0, BottomRadius = 0.12f, Height = 0.9f, RadialSegments = 5, Rings = 0 },
-                            Center(tile) + new Vector3(Hash(tile.X, tile.Y, i) - 0.5f, 0.4f, Hash(tile.X, tile.Y, i + 9) - 0.5f) * new Vector3(0.7f, 1, 0.7f), thorn, layer);
-                        spike.RotationDegrees = new Vector3((Hash(tile.X, tile.Y, i + 3) - 0.5f) * 50, 0, (Hash(tile.X, tile.Y, i + 5) - 0.5f) * 50);
+                        var spike = new MeshInstance3D
+                        {
+                            Mesh = new CylinderMesh { TopRadius = 0, BottomRadius = 0.09f, Height = 1.1f, RadialSegments = 6, Rings = 1 },
+                            MaterialOverride = thorn, Layers = layer,
+                            Position = Center(tile) + new Vector3(Hash(tile.X, tile.Y, i) - 0.5f, 0.45f, Hash(tile.X, tile.Y, i + 9) - 0.5f) * new Vector3(0.8f, 1, 0.8f),
+                            RotationDegrees = new Vector3((Hash(tile.X, tile.Y, i + 3) - 0.5f) * 60, 0, (Hash(tile.X, tile.Y, i + 5) - 0.5f) * 60),
+                        };
+                        root.AddChild(spike);
                     }
         }
 
-        var ash = new StandardMaterial3D { AlbedoColor = new Color("3A3020"), Roughness = 1 };
+        // Musgo quemado: ceniza y brasas que aún brillan.
+        var ash = MaterialLibrary.For("ground_dirt__1a1410", scenery: true);
         foreach (var burned in room.BurnedMoss)
-            Add(root, new BoxMesh { Size = new Vector3(1, 0.02f, 1) }, Center(burned) + new Vector3(0, 0.01f, 0), ash, layer);
+            root.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(1, 0.03f, 1) }, MaterialOverride = ash, Position = Center(burned) + new Vector3(0, 0.01f, 0), Layers = layer });
+    }
+
+    private static IEnumerable<(Vector2 A, Vector2 B)> Paths(RoomTemplate t)
+    {
+        var center = new Vector2(t.Width / 2f, t.Height / 2f);
+        foreach (var door in t.Doors) yield return (new Vector2(door.Entry.X + 0.5f, door.Entry.Y + 0.5f), center);
+        if (t.PlayerStart is { } p) yield return (new Vector2(p.X + 0.5f, p.Y + 0.5f), center);
+    }
+
+    private static float SegmentDistance(Vector2 p, Vector2 a, Vector2 b)
+    {
+        var ab = b - a;
+        var k = ab.LengthSquared() < 1e-6f ? 0 : Mathf.Clamp((p - a).Dot(ab) / ab.LengthSquared(), 0, 1);
+        return p.DistanceTo(a + ab * k);
     }
 
     // ---------------------------------------------------------------- piezas
 
     private static Vector3 Center(GridPos p) => new(p.X + 0.5f, 0, p.Y + 0.5f);
 
-    private static void Tree(List<Transform3D> trunks, List<(Transform3D, Color)> canopies, float x, float z, float s, int cx, int cy)
+    private static MeshInstance3D Prop(Node3D root, string id, Vector3 at, float spin, uint layer)
     {
-        trunks.Add(new Transform3D(Basis.Identity.Scaled(Vector3.One * s), new Vector3(x, 0.55f * s, z)));
-        for (var i = 0; i < 3; i++)
-        {
-            var off = new Vector3(Hash(cx, cy, 60 + i) - 0.5f, 0, Hash(cx, cy, 70 + i) - 0.5f) * 0.6f * s;
-            canopies.Add((At(x + off.X, (1.35f + i * 0.4f) * s, z + off.Z, (0.95f - i * 0.2f) * s, Hash(cx, cy, 80 + i)), Leaves[(int)(Hash(cx, cy, 90 + i) * Leaves.Length)]));
-        }
+        var mi = new MeshInstance3D { Mesh = ModelLibrary.Prop(id), Position = at, Layers = layer, RotationDegrees = new Vector3(0, spin, 0) };
+        root.AddChild(mi);
+        return mi;
     }
 
-    private static Transform3D At(float x, float y, float z, float scale, float spin) =>
-        new(new Basis(Vector3.Up, spin * Mathf.Tau).Scaled(Vector3.One * scale), new Vector3(x, y, z));
-
-    /// <summary>Casilla de suelo. Con <paramref name="light"/>, cada esquina mezcla los dos tonos según su posición,
-    /// así la hierba varía con suavidad y no sale a cuadros.</summary>
-    private static void Quad(SurfaceTool st, int x, int y, float h, Color c, Color? light)
+    private static void AddProps(Node3D root, string id, List<Transform3D> items, uint layer)
     {
+        var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = ModelLibrary.Prop(id), InstanceCount = items.Count };
+        for (var i = 0; i < items.Count; i++) mm.SetInstanceTransform(i, items[i]);
+        root.AddChild(new MultiMeshInstance3D { Name = id, Multimesh = mm, Layers = layer, CastShadow = GeometryInstance3D.ShadowCastingSetting.On });
+    }
+
+    private static SurfaceTool Ground()
+    {
+        var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+        return st;
+    }
+
+    /// <summary>Casilla de suelo con un relieve suave (la misma altura en las esquinas compartidas).</summary>
+    private static void Tile(SurfaceTool st, int x, int y, float h, bool flat = false, Dictionary<(int, int), Color>? colors = null)
+    {
+        float H(int vx, int vy) => flat ? h : h + (Hash(vx, vy, 11) - 0.5f) * 0.12f;
         void V(int vx, int vy)
         {
-            st.SetColor(light is { } l ? c.Lerp(l, Hash(vx, vy, 7) * 0.8f) : c);
-            st.AddVertex(new Vector3(vx, h, vy));
+            if (colors is not null) st.SetColor(colors.GetValueOrDefault((vx, vy), Colors.Black));
+            st.AddVertex(new Vector3(vx, H(vx, vy), vy));
         }
         V(x, y); V(x + 1, y); V(x + 1, y + 1);
         V(x, y); V(x + 1, y + 1); V(x, y + 1);
     }
 
-    private static MeshInstance3D Add(Node3D root, Mesh mesh, Vector3 at, Material material, int layer)
+    private static void AddGround(Node3D root, SurfaceTool st, uint layer)
     {
-        var mi = new MeshInstance3D { Mesh = mesh, Position = at, MaterialOverride = material, Layers = (uint)layer };
-        root.AddChild(mi);
-        return mi;
-    }
-
-    private static StandardMaterial3D VertexColored(float roughness) => new() { VertexColorUseAsAlbedo = true, Roughness = roughness };
-
-    private static void AddInstances(Node3D root, string name, Mesh mesh, List<(Transform3D Transform, Color Color)> items, int layer)
-    {
-        if (items.Count == 0) return;
-        var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh, InstanceCount = items.Count };
-        for (var i = 0; i < items.Count; i++)
-        {
-            mm.SetInstanceTransform(i, items[i].Transform);
-            mm.SetInstanceColor(i, items[i].Color);
-        }
-        root.AddChild(new MultiMeshInstance3D { Name = name, Multimesh = mm, Layers = (uint)layer, MaterialOverride = VertexColored(1f) });
-    }
-
-    /// <summary>Icosaedro con caras planas (cada cara con su normal): la base del aspecto facetado, nada de plastilina.</summary>
-    private static ArrayMesh FlatIcosahedron(float radius)
-    {
-        var t = (1 + Mathf.Sqrt(5)) / 2;
-        Vector3[] v =
-        [
-            new(-1, t, 0), new(1, t, 0), new(-1, -t, 0), new(1, -t, 0), new(0, -1, t), new(0, 1, t),
-            new(0, -1, -t), new(0, 1, -t), new(t, 0, -1), new(t, 0, 1), new(-t, 0, -1), new(-t, 0, 1),
-        ];
-        int[] f = [0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8,
-            3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1];
-        var st = new SurfaceTool();
-        st.Begin(Mesh.PrimitiveType.Triangles);
-        st.SetSmoothGroup(uint.MaxValue);
-        for (var i = 0; i < f.Length; i += 3)
-        {
-            // Orden de vértices para que las caras miren hacia fuera en Godot.
-            st.AddVertex(v[f[i]].Normalized() * radius);
-            st.AddVertex(v[f[i + 2]].Normalized() * radius);
-            st.AddVertex(v[f[i + 1]].Normalized() * radius);
-        }
         st.GenerateNormals();
-        return st.Commit();
+        var m = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/ground.gdshader") };
+        foreach (var (param, set) in new[] { ("moss", "ground_moss"), ("dirt", "ground_dirt"), ("lush", "moss") })
+        {
+            m.SetShaderParameter($"{param}_albedo", MaterialLibrary.Tex(set, "albedo"));
+            m.SetShaderParameter($"{param}_normal", MaterialLibrary.Tex(set, "normal"));
+        }
+        root.AddChild(new MeshInstance3D { Name = "Suelo", Mesh = st.Commit(), Layers = layer, MaterialOverride = m });
     }
 
-    private static void AddFireflies(Node3D root, RoomView room, int layer)
+    private static void AddBed(Node3D root, SurfaceTool st, uint layer)
+    {
+        st.GenerateNormals();
+        var mesh = st.Commit();
+        if (mesh.GetSurfaceCount() == 0) return;
+        var mat = (ShaderMaterial)MaterialLibrary.For("stone", scenery: true).Duplicate();
+        mat.SetShaderParameter("wetness", 0.8f);
+        root.AddChild(new MeshInstance3D { Name = "Lecho", Mesh = mesh, Layers = layer, MaterialOverride = mat });
+    }
+
+    private static void AddFireflies(Node3D root, RoomView room, uint layer)
     {
         var b = room.Bounds;
-        var size = b.Size / Hd2dView.TilePx;
+        var size = b.Size / World3DView.TilePx;
         root.AddChild(new CpuParticles3D
         {
-            Name = "Luciernagas", Layers = (uint)layer, Amount = 40, Lifetime = 6, Preprocess = 6,
-            Position = Hd2dView.ToWorld(b.GetCenter(), 1.5f),
-            EmissionShape = CpuParticles3D.EmissionShapeEnum.Box, EmissionBoxExtents = new Vector3(size.X / 2, 1, size.Y / 2),
+            Name = "Luciernagas", Layers = layer, Amount = 50, Lifetime = 6, Preprocess = 6,
+            Position = World3DView.ToWorld(b.GetCenter(), 1.5f),
+            EmissionShape = CpuParticles3D.EmissionShapeEnum.Box, EmissionBoxExtents = new Vector3(size.X / 2, 1.2f, size.Y / 2),
             Gravity = Vector3.Zero, InitialVelocityMin = 0.05f, InitialVelocityMax = 0.25f, Spread = 180,
-            Mesh = new QuadMesh
+            Mesh = new SphereMesh
             {
-                Size = new Vector2(0.08f, 0.08f),
+                Radius = 0.035f, Height = 0.07f, RadialSegments = 6, Rings = 3,
                 Material = new StandardMaterial3D
                 {
-                    ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color("E8FF90"),
-                    BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled,
+                    ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color("D8FF90"),
+                    EmissionEnabled = true, Emission = new Color("D8FF90"), EmissionEnergyMultiplier = 4,
                 },
             },
         });

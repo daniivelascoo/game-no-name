@@ -14,7 +14,7 @@ godot --headless --path src/Game --import              # importa el arte nuevo (
 - Si borras `src/Game/.godot`, vuelve a compilar antes de ejecutar: el ensamblado compilado vive ahí.
 - Para empezar desde cero, borra el guardado: Linux `~/.local/share/godot/app_userdata/La Última Llama`,
   Windows `%APPDATA%\Godot\app_userdata\La Última Llama`.
-- Sin pantalla (servidor o CI): `xvfb-run -a -s "-screen 0 1920x1080x24" godot --rendering-driver opengl3 …`. Los avisos de ALSA (audio) no son errores.
+- Sin pantalla (servidor o CI): `xvfb-run -a -s "-screen 0 1920x1080x24" godot --rendering-driver vulkan --resolution 1280x720 …`. El render es Forward+ (D-046): sin GPU hace falta el Vulkan por software (`apt install mesa-vulkan-drivers`) y cada captura tarda minutos. Los avisos de ALSA (audio) no son errores.
 - Las capturas salen a 480×270 (la resolución interna). Amplíalas ×2–×4 con NEAREST para revisarlas.
 - Para depurar la presentación HD-2D, vuelca a PNG `Hd2dView.Play` (mundo 2D) o la vista de efectos y compara.
 
